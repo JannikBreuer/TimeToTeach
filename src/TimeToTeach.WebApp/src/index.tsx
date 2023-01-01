@@ -21,7 +21,7 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           '&:hover': {
-            color: '#000000'
+            color: blue[500]
           },
           color: '#FFFFFF'
         }
