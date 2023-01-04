@@ -1,13 +1,18 @@
 import { Avatar, Box, Button, TextField, Typography } from '@mui/material';
+import React, { useCallback } from 'react';
 
 import { ContentContainer } from '../../components/Container/ContentContainer';
 import { ContentLink } from '../../components/Links/ContentLink';
 
-function handleSubmit() {
-  console.log('handle submit');
-}
 
 export const Login = () => {
+
+  const handleSumbit = useCallback((event: React.FormEvent<HTMLFormElement>) => {
+    event?.preventDefault();
+
+
+  })
+
   return (
     <ContentContainer maxWidth="xs">
       <Box
