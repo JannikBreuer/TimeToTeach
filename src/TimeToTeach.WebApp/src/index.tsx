@@ -1,61 +1,48 @@
-import { Box, ThemeProvider, createTheme } from "@mui/material";
-import { blue } from "@mui/material/colors";
-import React from "react";
-import ReactDOM from "react-dom/client";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { Footer } from "./components/Footer";
-import { Header } from "./components/Header";
-import { Home } from "./sites/Home";
+import { Box, CssBaseline } from '@mui/material';
+import { QueryClient } from '@tanstack/react-query';
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 
-const root = ReactDOM.createRoot(
-  document.getElementById("root") as HTMLElement
-);
+import { ThemeProvider } from './components/context/ThemeProvider';
+import { Footer } from './components/Footer';
+import { Header } from './components/Header';
+import { Home } from './sites/Home';
+import { Login } from './sites/Authentication/Login';
+import { SignUp } from './sites/Authentication/SignUp';
 
-const theme = createTheme({
-  palette: {},
-  typography: {
-    allVariants: {
-      fontFamily: ['"Arial"', "sans-serif"].join(","),
-    },
-  },
-  components: {
-    MuiLink: {
-      styleOverrides: {
-        root: {
-          "&:hover": {
-            color: blue[500],
-          },
-          textDecoration: "none",
-          color: "#FFFFFF",
-          fontFamily: "Arial",
-        },
-      },
-    },
-    MuiButton: {
-      styleOverrides: {
-        root: {
-          "&:hover": {
-            color: blue[500],
-          },
-          color: "#FFFFFF",
-        },
-      },
-    },
-  },
-});
+const root = createRoot(document.getElementById('root') as HTMLElement);
+
+// const queryClient = new QueryClient({
+//   defaultOptions: {
+//     queries: {
+//       retry: false,
+//       refetchOnWindowFocus: false,
+//       staleTime: 60 * 15 * 1000,
+//     },
+//   },
+// });
 
 root.render(
   <React.StrictMode>
-    <ThemeProvider theme={theme}>
-      <Header />
-      <Box component="main" position="relative">
-        <BrowserRouter>
-          <Routes>
-            <Route index path="/" element={<Home />} />
-          </Routes>
-        </BrowserRouter>
-      </Box>
-      <Footer />
-    </ThemeProvider>
-  </React.StrictMode>
+    <BrowserRouter>
+      <ThemeProvider>
+        <CssBaseline />
+        <Box
+          className="wrapper"
+          sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}
+        >
+          <Header />
+          <Box component="main">
+            <Routes>
+              <Route element={<Home />} path="/" index />
+              <Route element={<Login />} path="/Login" />
+              <Route element={<SignUp />} path="/SignUp" />
+            </Routes>
+          </Box>
+          <Footer />
+        </Box>
+      </ThemeProvider>
+    </BrowserRouter>
+  </React.StrictMode>,
 );

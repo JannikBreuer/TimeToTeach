@@ -12,6 +12,6 @@ public sealed class UserRepository : BaseRepository<User>, IUserRepository
 
     public async Task<User> FindByUserNameAsync(string userName)
     {
-        return await this.DbSet.FirstOrDefaultAsync(x => x.UserName == userName);
+        return await this.DbSet.FirstOrDefaultAsync(x => x.Email == userName);
     }
 }

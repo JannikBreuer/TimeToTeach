@@ -12,16 +12,10 @@ public class TimeToTeachContext : DbContext
 
     public DbSet<User> Users { get; set; }
 
-    public DbSet<TestEntity> TestEntities { get; set; }
-
-    protected override void OnModelCreating(ModelBuilder builder)
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        base.OnModelCreating(builder);
+        base.OnModelCreating(modelBuilder);
+
+        // Add model configuration in here
     }
-}
-
-
-public class TestEntity
-{
-    public string Name { get; set; }
 }

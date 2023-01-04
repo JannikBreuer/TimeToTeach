@@ -3,7 +3,7 @@ using TimeToTeach.Core.Interfaces.Repositories;
 
 namespace TimeToTeach.Infrastructure.Data;
 
-public class UnitOfWork : IUnitOfWork, IDisposable
+public sealed class UnitOfWork : IUnitOfWork, IDisposable
 {
     private readonly TimeToTeachContext timeToTeachContext;
 

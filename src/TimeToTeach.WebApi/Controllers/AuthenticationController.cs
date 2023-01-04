@@ -1,8 +1,10 @@
 ﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.Tokens;
-using TimeToTeach.Infrastructure.Interfaces.Services;
 using TimeToTeach.Infrastructure.Models;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+
 
 namespace TimeToTeach.WebApi.Controllers;
 
@@ -10,14 +12,14 @@ namespace TimeToTeach.WebApi.Controllers;
 [Route("api/authentication")]
 public class AuthController : ControllerBase
 {
-    private readonly IAuthenticationService authenticationService;
+    private readonly Infrastructure.Interfaces.Services.IAuthenticationService authenticationService;
 
-    public AuthController(IAuthenticationService authenticationService)
+    public AuthController(Infrastructure.Interfaces.Services.IAuthenticationService authenticationService)
     {
         this.authenticationService = authenticationService;
     }
 
-    [HttpPost]
+    [HttpPost("register")]
     public async Task<ActionResult<UserDto>> Register(UserDto request)
     {
         await this.authenticationService.RegisterUserAsync(request);
@@ -26,26 +28,43 @@ public class AuthController : ControllerBase
         return request;
     }
 
-    [HttpPost]
+    [HttpPost("login")]
     public async Task<ActionResult> LogIn(UserDto request)
     {
-        var result = await this.authenticationService.AuthenticateUserAsync(request);
+        var isAuthenticated = await this.authenticationService.AuthenticateUserAsync(request);
 
-        if (result)
+        if (!isAuthenticated)
         {
-
-            return
+            // Todo: Check if returning unauthorized is correct
+            return Unauthorized();
         }
+
+        await this.HttpContext.SignInAsync(
+            new ClaimsPrincipal(
+                new ClaimsIdentity(
+                    new[]
+                    {
+                        new Claim(ClaimTypes.Email, request.Email)
+                    },
+                    CookieAuthenticationDefaults.AuthenticationScheme
+                )
+            ));
+
+        return this.Ok();
     }
 
-
-    private string CreateToken(UserDto user)
+    [HttpPost("signout")]
+    public async Task<ActionResult> SignOut()
     {
-        List<Claim> claims = new List<Claim>()
-        {
-            new Claim(ClaimTypes.Name, user.UserName)
-        };
+        await this.HttpContext.SignOutAsync();
 
-        var key = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes())
+        return Ok();
+    }
+
+    [Authorize]
+    [HttpGet("test")]
+    public ActionResult Test()
+    {
+        return Ok();
     }
 }

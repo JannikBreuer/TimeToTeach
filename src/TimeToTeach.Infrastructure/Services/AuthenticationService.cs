@@ -21,7 +21,7 @@ public class AuthenticationService : IAuthenticationService
 
         await this.unitOfWork.UserRepository.AddAsync(new User
         {
-            UserName = user.UserName,
+            Email = user.Email,
             PasswordHash = encryptedPassword.PasswordHash,
             PasswordSalt = encryptedPassword.PasswordSalt
         });
@@ -31,7 +31,7 @@ public class AuthenticationService : IAuthenticationService
 
     public async Task<bool> AuthenticateUserAsync(UserDto user)
     {
-        var dbUser = await this.unitOfWork.UserRepository.FindByUserNameAsync(user.UserName);
+        var dbUser = await this.unitOfWork.UserRepository.FindByUserNameAsync(user.Email);
 
         if (dbUser == null)
         {
