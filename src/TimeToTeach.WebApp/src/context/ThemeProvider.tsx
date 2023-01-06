@@ -3,7 +3,7 @@ import { blue } from '@mui/material/colors';
 import { FunctionComponent, PropsWithChildren, useMemo } from 'react';
 import { ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
 
-import { LinkBehavior } from '../Links/LinkBehavior';
+import { LinkBehavior } from '../components/Links/LinkBehavior';
 
 export const ThemeProvider: FunctionComponent<PropsWithChildren> = ({
   children,
@@ -39,6 +39,7 @@ export const ThemeProvider: FunctionComponent<PropsWithChildren> = ({
                 textDecoration: 'none',
                 color: '#FFFFFF',
                 fontFamily: 'Arial',
+                fontSize: '16px',
               },
             },
           },
@@ -51,7 +52,7 @@ export const ThemeProvider: FunctionComponent<PropsWithChildren> = ({
             styleOverrides: {
               root: {
                 '&:hover': {
-                  color: blue[500],
+                  color: blue[300],
                 },
                 color: '#FFFFFF',
               },

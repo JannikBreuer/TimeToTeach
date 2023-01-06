@@ -2,6 +2,7 @@ import axios from 'axios';
 
 // todo: Find a better way of providing a base url.
 export const httpClient = axios.create({
+  withCredentials: true,
   baseURL: 'https://localhost:44320/api',
   timeout: 10000,
 });

@@ -1,6 +1,8 @@
 import { Box, Container, Link, Stack } from '@mui/material';
 import { blue } from '@mui/material/colors';
 
+import { routes } from '../../routes';
+
 import { FooterHeadLine } from './FooterHeadLine';
 
 export const Footer = () => {
@@ -29,15 +31,15 @@ export const Footer = () => {
           <Box gridArea="legal" sx={{ mt: 3 }}>
             <Stack spacing={{ xs: 3 }}>
               <FooterHeadLine text="Legal" />
-              <Link href="/Imprint"> Imprint </Link>
-              <Link href="/privacy"> Privacy </Link>
+              <Link href={routes.public.imprint}> Imprint </Link>
+              <Link href={routes.public.privacy}> Privacy </Link>
             </Stack>
           </Box>
           <Box gridArea="contact" sx={{ mt: 3 }}>
             <Stack spacing={{ xs: 3 }}>
               <FooterHeadLine text="Contacts" />
-              <Link href="/Imprint"> Imprint </Link>
-              <Link href="/privacy"> Privacy </Link>
+              <Link href="#"> Contact1 </Link>
+              <Link href="#"> Contact2 </Link>
             </Stack>
           </Box>
         </Container>

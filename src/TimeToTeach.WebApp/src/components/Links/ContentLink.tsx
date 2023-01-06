@@ -10,7 +10,7 @@ export const ContentLink: FunctionComponent<LinkProps> = ({
   ...linkProps
 }) => {
   return (
-    <Link sx={{ color: 'primary.main' }} {...linkProps}>
+    <Link sx={{ color: 'primary.main', ...sx }} {...linkProps}>
       {children}
     </Link>
   );

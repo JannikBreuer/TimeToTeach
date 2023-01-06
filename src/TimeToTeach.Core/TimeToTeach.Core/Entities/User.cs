@@ -7,4 +7,6 @@ public class User : BaseEntity
     public byte[] PasswordHash { get; set; }
 
     public byte[] PasswordSalt { get; set; }
+
+    public List<Subject> Subjects { get; set; }
 }

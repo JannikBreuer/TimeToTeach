@@ -1,22 +1,24 @@
 import { httpClient } from '../../httpClient';
-import { UserProfile } from '../../types/user';
+import { User, UserProfile } from '../../types/user';
 
 const authenticationUrl = '/authentication';
 
-export function login(email: string, password: string) {
+export function login(user: User) {
   return httpClient.post<UserProfile>(`${authenticationUrl}/login`, {
-    email,
-    password,
+    ...user,
   });
 }
 
-export function register(email: string, password: string) {
+export function register(user: User) {
   return httpClient.post<UserProfile>(`${authenticationUrl}/register`, {
-    email,
-    password,
+    user,
   });
 }
 
 export function signOut() {
   return httpClient.post(`${authenticationUrl}/signOut`);
+}
+
+export function getProfile() {
+  return httpClient.get<UserProfile>(`${authenticationUrl}/profile`);
 }

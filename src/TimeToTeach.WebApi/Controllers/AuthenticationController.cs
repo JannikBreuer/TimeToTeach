@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Infrastructure.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using TimeToTeach.Core.Entities;
+using TimeToTeach.WebApi.Models;
 
 
 namespace TimeToTeach.WebApi.Controllers;
@@ -29,9 +31,9 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
-    public async Task<ActionResult> LogIn(UserDto request)
+    public async Task<ActionResult> LogIn(UserDto user)
     {
-        var isAuthenticated = await this.authenticationService.AuthenticateUserAsync(request);
+        var isAuthenticated = await this.authenticationService.AuthenticateUserAsync(user);
 
         if (!isAuthenticated)
         {
@@ -44,7 +46,7 @@ public class AuthController : ControllerBase
                 new ClaimsIdentity(
                     new[]
                     {
-                        new Claim(ClaimTypes.Email, request.Email)
+                        new Claim(ClaimTypes.Email, user.Email)
                     },
                     CookieAuthenticationDefaults.AuthenticationScheme
                 )
@@ -59,6 +61,23 @@ public class AuthController : ControllerBase
         await this.HttpContext.SignOutAsync();
 
         return Ok();
+    }
+
+    [HttpGet("profile")]
+    public ActionResult<UserProfile> GetProfile()
+    {
+        if (this.User.Identity?.IsAuthenticated != true)
+        {
+            return new UserProfile { IsAuthenticated = false };
+        }
+
+        var email = this.HttpContext.User.Claims.First(x => x.Type == ClaimTypes.Email).Value;
+
+        return Ok(new UserProfile
+        {
+            Email = email,
+            IsAuthenticated = true
+        });
     }
 
     [Authorize]

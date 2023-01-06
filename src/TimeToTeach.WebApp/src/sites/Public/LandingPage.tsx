@@ -1,8 +1,8 @@
 import { Typography } from '@mui/material';
 
-import { ContentContainer } from '../components/Container/ContentContainer';
+import { ContentContainer } from '../../components/Container/ContentContainer';
 
-export const Home = () => {
+export const LandingPage = () => {
   return (
     <ContentContainer>
       <Typography variant="h4">Über uns:</Typography>

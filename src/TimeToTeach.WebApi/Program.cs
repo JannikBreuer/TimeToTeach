@@ -10,13 +10,6 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-var tokenKey = builder.Configuration.GetValue<string>("TokenKey");
-
-if (string.IsNullOrEmpty(tokenKey))
-{
-    throw new Exception("The configuration value 'TokenKey' must exist and can't be null!");
-}
-
 builder.Services.AddInfrastructureServices(builder.Configuration.GetConnectionString("TimeToLearn"));
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -24,9 +17,14 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     {
         options.ExpireTimeSpan = TimeSpan.FromHours(20);
         options.SlidingExpiration = true;
+        options.Cookie.SameSite = SameSiteMode.None;
     });
 
-    var app = builder.Build();
+builder.Services.AddCors(o => o.AddPolicy("fe", pb => pb.WithOrigins("http://localhost:3000").AllowCredentials().AllowAnyMethod().AllowAnyHeader()));
+
+var app = builder.Build();
+
+app.UseCors("fe");
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
