@@ -21,7 +21,7 @@ public static class DependencyInjectionConfiguration
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IIdentityUserRepository, IdentityUserRepository>();
 
         services.AddScoped<IAuthenticationService, AuthenticationService>();
 

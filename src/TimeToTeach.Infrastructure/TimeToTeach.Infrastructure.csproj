@@ -7,7 +7,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\TimeToTeach.Core\TimeToTeach.Core\TimeToTeach.Core.csproj" />
+      <ProjectReference Include="..\TimeToTeach.Core\TimeToTeach.Core.csproj" />
     </ItemGroup>
 
     <ItemGroup>

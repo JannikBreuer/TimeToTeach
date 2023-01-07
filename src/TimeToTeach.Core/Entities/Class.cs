@@ -1,0 +1,13 @@
+﻿namespace TimeToTeach.Core.Entities;
+
+public class Class : BaseEntity
+{
+    public string Name { get; set; }
+
+    public IList<Student> Students { get; set; }
+
+    public Guid UserId { get; set; }
+    
+    // It was a business decision that one class always belongs to one subject. So the teacher can manage his things better.
+    public Guid SubjectId { get; set; }
+}

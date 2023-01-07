@@ -4,7 +4,7 @@ namespace TimeToTeach.Core.Interfaces;
 
 public interface IUnitOfWork
 {
-    IUserRepository UserRepository { get; }
+    IIdentityUserRepository IdentityUserRepository { get; }
 
     Task<int> SaveChanges();
 }

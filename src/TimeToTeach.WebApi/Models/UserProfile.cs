@@ -1,6 +1,6 @@
 ﻿namespace TimeToTeach.WebApi.Models;
 
-public class UserProfile
+public class UserProfileDto
 {
     public string Email { get; set; }
 

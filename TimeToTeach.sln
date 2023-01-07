@@ -2,7 +2,7 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimeToTeach.WebApi", "src\TimeToTeach.WebApi\TimeToTeach.WebApi.csproj", "{3CC75808-8AAD-4386-8ADD-ABD2ECAEE6ED}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimeToTeach.Core", "src\TimeToTeach.Core\TimeToTeach.Core\TimeToTeach.Core.csproj", "{C43A9BB1-F6E6-4A15-94CA-057DD9A8BD37}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimeToTeach.Core", "src\TimeToTeach.Core\TimeToTeach.Core.csproj", "{C43A9BB1-F6E6-4A15-94CA-057DD9A8BD37}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimeToTeach.Infrastructure", "src\TimeToTeach.Infrastructure\TimeToTeach.Infrastructure.csproj", "{0A104D5F-D2CA-47FF-BED1-1EB4419AF4E9}"
 EndProject

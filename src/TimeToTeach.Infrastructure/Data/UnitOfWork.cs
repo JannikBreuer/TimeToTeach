@@ -7,12 +7,12 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
 {
     private readonly TimeToTeachContext timeToTeachContext;
 
-    public IUserRepository UserRepository { get; }
+    public IIdentityUserRepository IdentityUserRepository { get; }
 
-    public UnitOfWork(TimeToTeachContext timeToTeachContext, IUserRepository userRepository)
+    public UnitOfWork(TimeToTeachContext timeToTeachContext, IIdentityUserRepository identityUserRepository)
     {
         this.timeToTeachContext = timeToTeachContext;
-        this.UserRepository = userRepository;
+        this.IdentityUserRepository = identityUserRepository;
 
     }
 

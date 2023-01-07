@@ -56,7 +56,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("signout")]
-    public async Task<ActionResult> SignOut()
+    public async Task<ActionResult> Logout()
     {
         await this.HttpContext.SignOutAsync();
 
@@ -64,16 +64,16 @@ public class AuthController : ControllerBase
     }
 
     [HttpGet("profile")]
-    public ActionResult<UserProfile> GetProfile()
+    public ActionResult<UserProfileDto> GetProfile()
     {
         if (this.User.Identity?.IsAuthenticated != true)
         {
-            return new UserProfile { IsAuthenticated = false };
+            return new UserProfileDto { IsAuthenticated = false };
         }
 
         var email = this.HttpContext.User.Claims.First(x => x.Type == ClaimTypes.Email).Value;
 
-        return Ok(new UserProfile
+        return Ok(new UserProfileDto
         {
             Email = email,
             IsAuthenticated = true
