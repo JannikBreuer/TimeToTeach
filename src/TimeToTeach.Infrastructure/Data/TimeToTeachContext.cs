@@ -9,9 +9,7 @@ public class TimeToTeachContext : DbContext
         : base(options)
     {
     }
-
-    public DbSet<IdentityUser> Users { get; set; }
-
+    
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

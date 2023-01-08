@@ -21,9 +21,27 @@ public static class DependencyInjectionConfiguration
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
+        services = AddRepositories(services);
+        
+        services.AddScoped<IAuthenticationService, AuthenticationService>();
+
+        return services;
+    }
+
+
+    private static IServiceCollection AddRepositories(IServiceCollection services)
+    {
         services.AddScoped<IIdentityUserRepository, IdentityUserRepository>();
 
-        services.AddScoped<IAuthenticationService, AuthenticationService>();
+        services.AddScoped<IUserProfileRepository, UserProfileRepository>();
+
+        services.AddScoped<IClassRepository, ClassRepository>();
+
+        services.AddScoped<ISubjectRepository, SubjectRepository>();
+
+        services.AddScoped<IGradeRepository, GradeRepository>();
+
+        services.AddScoped<IStudentRepository, StudentRepository>();
 
         return services;
     }

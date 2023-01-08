@@ -9,6 +9,5 @@ public class IdentityUser : BaseEntity
     public byte[] PasswordSalt { get; set; }
     
     public Guid UserProfileId { get; set; }
-    
     public UserProfile UserProfile { get; set; }
 }

@@ -1,6 +1,8 @@
-﻿namespace TimeToTeach.Core.Interfaces.Repositories;
+﻿using TimeToTeach.Core.Entities;
 
-public class ISubjectRepository
+namespace TimeToTeach.Core.Interfaces.Repositories;
+
+public interface ISubjectRepository : IBaseRepository<Subject>
 {
     
 }

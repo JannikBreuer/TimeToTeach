@@ -1,6 +1,6 @@
 ﻿namespace TimeToTeach.Core.Entities;
 
-public class Student
+public class Student : BaseEntity
 {
     public string Name { get; set; }
 
