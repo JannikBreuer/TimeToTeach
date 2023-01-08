@@ -16,6 +16,6 @@ public class TimeToTeachContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        // Add model configuration in here
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(TimeToTeachContext).Assembly);
     }
 }

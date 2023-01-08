@@ -7,13 +7,16 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
 {
     private readonly TimeToTeachContext timeToTeachContext;
 
+    public IUserProfileRepository UserProfileRepository { get; }
     public IIdentityUserRepository IdentityUserRepository { get; }
 
-    public UnitOfWork(TimeToTeachContext timeToTeachContext, IIdentityUserRepository identityUserRepository)
+    public UnitOfWork(TimeToTeachContext timeToTeachContext,
+        IIdentityUserRepository identityUserRepository,
+        IUserProfileRepository userProfileRepository)
     {
         this.timeToTeachContext = timeToTeachContext;
+        this.UserProfileRepository = userProfileRepository;
         this.IdentityUserRepository = identityUserRepository;
-
     }
 
     public async Task<int> SaveChanges()
