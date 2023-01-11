@@ -1,4 +1,6 @@
-﻿using TimeToTeach.Core.Entities;
+﻿using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Repositories;
 
 namespace TimeToTeach.Infrastructure.Data.Repositories;
@@ -7,5 +9,12 @@ public class SubjectRepository: BaseRepository<Subject>, ISubjectRepository
 {
     public SubjectRepository(TimeToTeachContext dbContext) : base(dbContext)
     {
+    }
+
+    public async Task<IList<Subject>> FindMultipleIncludeClassesAsync(Expression<Func<Subject, bool>> expression)
+    {
+        return await this.DbSet.Where(expression)
+            .Include(x => x.Classes)
+            .ToListAsync();
     }
 }

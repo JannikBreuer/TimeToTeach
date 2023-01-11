@@ -30,7 +30,7 @@ public class BaseRepository<TEntity> : IBaseRepository<TEntity>
         await this.DbSet.AddAsync(entity);
     }
 
-    public async Task<IList<TEntity>> FindAsync(Expression<Func<TEntity, bool>> expression)
+    public async Task<IList<TEntity>> FindMultipleAsync(Expression<Func<TEntity, bool>> expression)
     {
         return await this.DbSet.Where(expression).ToListAsync();
     }

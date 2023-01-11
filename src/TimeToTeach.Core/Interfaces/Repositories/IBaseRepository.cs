@@ -10,7 +10,7 @@ public interface IBaseRepository<TEntity> where TEntity : IBaseEntity
 
     Task AddAsync(TEntity entity);
 
-    Task<IList<TEntity>> FindAsync(Expression<Func<TEntity, bool>> expression);
+    Task<IList<TEntity>> FindMultipleAsync(Expression<Func<TEntity, bool>> expression);
 
     public Task<IList<TEntity>> GetAllAsync();
 

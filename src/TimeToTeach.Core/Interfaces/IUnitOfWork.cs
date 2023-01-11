@@ -5,10 +5,10 @@ namespace TimeToTeach.Core.Interfaces;
 public interface IUnitOfWork
 {
     IIdentityUserRepository IdentityUserRepository { get; }
-    IUserProfileRepository UserProfileRepository { get; }
+    ITeacherRepository TeacherRepository { get; }
     IGradeRepository GradeRepository { get; }
     IClassRepository ClassRepository { get; }
     ISubjectRepository SubjectRepository { get; }
 
-    Task<int> SaveChanges();
+    Task<int> SaveChangesAsync();
 }

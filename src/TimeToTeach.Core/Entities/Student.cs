@@ -6,5 +6,9 @@ public class Student : BaseEntity
 
     public List<Class> Classes { get; set; }
 
-    public Guid UserId { get; set; }
+    public Guid TeacherId { get; set; }
+
+    public Teacher Teacher { get; set; }
+
+    public List<Grade> Grades { get; set; }
 }

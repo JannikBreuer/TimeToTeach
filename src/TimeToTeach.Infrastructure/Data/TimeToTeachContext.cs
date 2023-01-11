@@ -1,15 +1,15 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using TimeToTeach.Core.Entities;
 
 namespace TimeToTeach.Infrastructure.Data;
 
-public class TimeToTeachContext : DbContext
+public sealed class TimeToTeachContext : DbContext
 {
     public TimeToTeachContext(DbContextOptions<TimeToTeachContext> options)
         : base(options)
     {
+        this.ChangeTracker.LazyLoadingEnabled = false;
     }
-    
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

@@ -1,12 +1,16 @@
 ﻿
-using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Components;
+using TimeToTeach.Core.Interfaces.Services;
 
 namespace TimeToTeach.WebApi.Controllers;
 
-public class CourseController : ControllerBase
+[Route("api/courses")]
+public class CourseController : ApiControllerBase
 {
-    // public ActionResult Create()
-    // {
-    //
-    // }
+    public CourseController(ITeacherService teacherService)
+     : base(teacherService)
+    {
+
+    }
+
 }

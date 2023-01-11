@@ -24,13 +24,13 @@ public class AuthenticationService : IAuthenticationService
             Email = user.Email,
             PasswordHash = encryptedPassword.PasswordHash,
             PasswordSalt = encryptedPassword.PasswordSalt,
-            UserProfile = new UserProfile
+            Teacher = new Teacher
             {
                 Email = user.Email,
             }
         });
 
-        await this.unitOfWork.SaveChanges();
+        await this.unitOfWork.SaveChangesAsync();
     }
 
     public async Task<bool> AuthenticateUserAsync(UserDto user)

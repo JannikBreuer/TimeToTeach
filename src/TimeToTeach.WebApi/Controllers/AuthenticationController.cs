@@ -4,19 +4,20 @@ using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Infrastructure.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using TimeToTeach.Core.Entities;
+using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.WebApi.Models;
 
 
 namespace TimeToTeach.WebApi.Controllers;
 
-[ApiController]
 [Route("api/authentication")]
-public class AuthController : ControllerBase
+public class AuthController : ApiControllerBase
 {
     private readonly Infrastructure.Interfaces.Services.IAuthenticationService authenticationService;
 
-    public AuthController(Infrastructure.Interfaces.Services.IAuthenticationService authenticationService)
+    public AuthController(Infrastructure.Interfaces.Services.IAuthenticationService authenticationService,
+        ITeacherService teacherService)
+        : base(teacherService)
     {
         this.authenticationService = authenticationService;
     }
@@ -37,7 +38,6 @@ public class AuthController : ControllerBase
 
         if (!isAuthenticated)
         {
-            // Todo: Check if returning unauthorized is correct
             return Unauthorized();
         }
 

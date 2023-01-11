@@ -3,10 +3,12 @@
 public class Grade : BaseEntity
 {
     public string Number { get; set; }
-    
+
     public Student Student { get; set; }
-    
+
     public Guid StudentId { get; set; }
-    
+
     public Guid ClassId { get; set; }
+
+    public Class Class { get; set; }
 }

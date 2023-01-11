@@ -4,13 +4,13 @@ using TimeToTeach.Core.Interfaces.Repositories;
 
 namespace TimeToTeach.Infrastructure.Data.Repositories;
 
-public class UserProfileRepository : BaseRepository<UserProfile>, IUserProfileRepository
+public class TeacherRepository : BaseRepository<Teacher>, ITeacherRepository
 {
-    public UserProfileRepository(TimeToTeachContext dbContext) : base(dbContext)
+    public TeacherRepository(TimeToTeachContext dbContext) : base(dbContext)
     {
     }
     
-    public async Task<UserProfile> GetByEmailAsync(string email)
+    public async Task<Teacher> GetByEmailAsync(string email)
     {
         return await this.DbSet.FirstAsync(x => x.Email == email);
     }

@@ -7,7 +7,7 @@ public class IdentityUser : BaseEntity
     public byte[] PasswordHash { get; set; }
 
     public byte[] PasswordSalt { get; set; }
-    
-    public Guid UserProfileId { get; set; }
-    public UserProfile UserProfile { get; set; }
+
+    public Guid TeacherId { get; set; }
+    public Teacher Teacher { get; set; }
 }

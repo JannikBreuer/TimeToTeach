@@ -4,5 +4,5 @@ public interface IBaseEntity
 {
     Guid Id { get; set; }
 
-    DateTime Created { get; set; }
+    DateTime DateCreated { get; }
 }

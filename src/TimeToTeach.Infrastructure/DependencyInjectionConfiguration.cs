@@ -2,6 +2,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using TimeToTeach.Core.Interfaces;
 using TimeToTeach.Core.Interfaces.Repositories;
+using TimeToTeach.Core.Interfaces.Services;
+using TimeToTeach.Core.Services;
 using TimeToTeach.Infrastructure.Data;
 using TimeToTeach.Infrastructure.Data.Repositories;
 using TimeToTeach.Infrastructure.Interfaces.Services;
@@ -22,8 +24,8 @@ public static class DependencyInjectionConfiguration
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services = AddRepositories(services);
-        
-        services.AddScoped<IAuthenticationService, AuthenticationService>();
+
+        services = AddServices(services);
 
         return services;
     }
@@ -33,7 +35,7 @@ public static class DependencyInjectionConfiguration
     {
         services.AddScoped<IIdentityUserRepository, IdentityUserRepository>();
 
-        services.AddScoped<IUserProfileRepository, UserProfileRepository>();
+        services.AddScoped<ITeacherRepository, TeacherRepository>();
 
         services.AddScoped<IClassRepository, ClassRepository>();
 
@@ -42,6 +44,19 @@ public static class DependencyInjectionConfiguration
         services.AddScoped<IGradeRepository, GradeRepository>();
 
         services.AddScoped<IStudentRepository, StudentRepository>();
+
+        return services;
+    }
+
+    private static IServiceCollection AddServices(IServiceCollection services)
+    {
+        services.AddScoped<IAuthenticationService, AuthenticationService>();
+
+        services.AddScoped<ISubjectService, SubjectService>();
+
+        services.AddScoped<ITeacherService, TeacherService>();
+
+        services.AddScoped<IClassService, ClassService>();
 
         return services;
     }
