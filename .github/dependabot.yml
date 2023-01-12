@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/src/TimeToTeach.WebApp"
+    schedule:
+      interval: "weekly"
+      
+  - package-ecosystem: "NuGet"
+    directory: "/src/TimeToTeach.Api"
+    schedule:
+      interval: "weekly"
+      
+  - package-ecosystem: "NuGet"
+    directory: "/src/TimeToTeach.Infrastructure"
+    schedule:
+      interval: "weekly"
+      
+      
+  - package-ecosystem: "NuGet"
+    directory: "/src/TimeToTeach.Core"
+    schedule:
+      interval: "weekly"
