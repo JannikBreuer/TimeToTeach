@@ -1,6 +1,7 @@
 ﻿using System.Security.Cryptography;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces;
+using TimeToTeach.Core.Services;
 using TimeToTeach.Infrastructure.Interfaces.Services;
 using TimeToTeach.Infrastructure.Models;
 
@@ -15,8 +16,13 @@ public class AuthenticationService : IAuthenticationService
         this.unitOfWork = unitOfWork;
     }
 
-    public async Task RegisterUserAsync(UserDto user)
+    public async Task<Result> RegisterUserAsync(UserDto user)
     {
+        if (await this.unitOfWork.IdentityUserRepository.AnyAsync(x => x.Email == user.Email))
+        {
+            return Result.Conflict("The email address you have entered is already registered. Please enter a different email address.");
+        }
+
         var encryptedPassword = this.GetEncryptPassword(user.Password);
 
         await this.unitOfWork.IdentityUserRepository.AddAsync(new IdentityUser
@@ -31,20 +37,27 @@ public class AuthenticationService : IAuthenticationService
         });
 
         await this.unitOfWork.SaveChangesAsync();
+
+        return Result.Success();
     }
 
-    public async Task<bool> AuthenticateUserAsync(UserDto user)
+    public async Task<Result<Teacher>> AuthenticateUserAsync(UserDto user)
     {
-        var dbUser = await this.unitOfWork.IdentityUserRepository.FindByEmailAsync(user.Email);
+        var identityUser = await this.unitOfWork.IdentityUserRepository.FindByEmailIncludeTeacherProfileAsync(user.Email);
 
-        if (dbUser == null)
+        if (identityUser == null)
         {
-            return false;
+            return new Result<Teacher>(ResultStatus.Unauthorized, "Email or password wrong.");
         }
 
         this.GetEncryptPassword(user.Password);
 
-        return this.VerifyPassword(user.Password, dbUser.PasswordHash, dbUser.PasswordSalt);
+        if (this.VerifyPassword(user.Password, identityUser.PasswordHash, identityUser.PasswordSalt))
+        {
+            return new Result<Teacher>(identityUser.Teacher);
+        }
+
+        return new Result<Teacher>(ResultStatus.Unauthorized, "Email or password wrong.");
     }
 
     private bool VerifyPassword(string password, byte[] passwordHash, byte[] passwordSalt)

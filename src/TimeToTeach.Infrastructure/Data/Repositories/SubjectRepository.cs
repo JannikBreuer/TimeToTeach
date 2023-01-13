@@ -17,4 +17,9 @@ public class SubjectRepository: BaseRepository<Subject>, ISubjectRepository
             .Include(x => x.Classes)
             .ToListAsync();
     }
+
+    public async Task<Subject> GetByNameAsync(string name)
+    {
+        return await this.DbSet.FirstAsync(x => x.Name == name);
+    }
 }

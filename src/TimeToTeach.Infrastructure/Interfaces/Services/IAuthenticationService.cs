@@ -1,10 +1,12 @@
-﻿using TimeToTeach.Infrastructure.Models;
+﻿using TimeToTeach.Core.Entities;
+using TimeToTeach.Core.Services;
+using TimeToTeach.Infrastructure.Models;
 
 namespace TimeToTeach.Infrastructure.Interfaces.Services;
 
 public interface IAuthenticationService
 {
-    Task RegisterUserAsync(UserDto user);
+    Task<Result> RegisterUserAsync(UserDto user);
 
-    Task<bool> AuthenticateUserAsync(UserDto user);
+    Task<Result<Teacher>> AuthenticateUserAsync(UserDto user);
 }

@@ -8,8 +8,8 @@ export const httpClient = axios.create({
 });
 
 // Todo: Use this method.
-export const attachAxiosInterceptors = () => {
-  httpClient.interceptors.request.use(
+const attachAxiosInterceptors = () => {
+  httpClient.interceptors.response.use(
     (response) => response,
     (error) => {
       if (!axios.isAxiosError(error)) {
@@ -31,8 +31,13 @@ export const attachAxiosInterceptors = () => {
       }
 
       switch (response.status) {
-        case 401: {
-          console.log('unauthorized');
+        case 401:
+          {
+            console.log('unauthorized');
+          }
+          break;
+        case 409: {
+          console.log('conflict happend');
         }
       }
 
@@ -40,3 +45,5 @@ export const attachAxiosInterceptors = () => {
     },
   );
 };
+
+attachAxiosInterceptors();

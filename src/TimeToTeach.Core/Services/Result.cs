@@ -2,6 +2,8 @@
 
 public class Result<T>
 {
+    public Result() { }
+
     public Result(T value)
     {
         this.Value = value;

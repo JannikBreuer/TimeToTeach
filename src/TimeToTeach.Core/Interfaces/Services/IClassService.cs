@@ -5,7 +5,11 @@ namespace TimeToTeach.Core.Interfaces.Services;
 
 public interface IClassService
 {
-    Task<IList<Class>> GetListBySubjectAsync(Guid subjectId);
+    Task<Result<IList<Class>>> GetListBySubjectAsync(string subjectName, Guid teacherId);
 
-    Task<Result<Class>> CreateAsync(string name, Guid subjectId);
+    Task<Result<Class>> CreateAsync(string name, string subjectName, Guid teacherId);
+
+    Task<Result> DeleteAsync(string name, Guid subjectId);
+
+    Task DeleteClassesAsync(IList<Class> classesToDelete);
 }

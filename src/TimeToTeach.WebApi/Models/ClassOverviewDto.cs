@@ -6,5 +6,5 @@ public class ClassOverviewDto
 {
     public string Name { get; set; }
 
-    public DateTime DateCreated { get; set; }
+    public DateTime CreatedAt { get; set; }
 }

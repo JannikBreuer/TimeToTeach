@@ -11,23 +11,32 @@ public class ClassService : IClassService
     public ClassService(IUnitOfWork unitOfWork)
     {
         this.unitOfWork = unitOfWork;
-
     }
 
-    public async Task<IList<Class>> GetListBySubjectAsync(Guid subjectId)
+    public async Task<Result<IList<Class>>> GetListBySubjectAsync(string subjectName, Guid teacherId)
     {
-        ArgumentNullException.ThrowIfNull(subjectId);
+        var subject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == subjectName && x.TeacherId == teacherId);
 
-        return await this.unitOfWork.ClassRepository.FindMultipleAsync(x => x.SubjectId == subjectId);
+        if (subject == null)
+        {
+            return new Result<IList<Class>>(ResultStatus.NotFound, $"A subject with the name '{subjectName}' does not exist.");
+        }
+
+        var classes = await this.unitOfWork.ClassRepository.FindMultipleAsync(x => x.SubjectId == subject.Id);
+
+        return new Result<IList<Class>>(classes);
     }
 
-    public async Task<Result<Class>> CreateAsync(string name, Guid subjectId)
+    public async Task<Result<Class>> CreateAsync(string name, string subjectName, Guid teacherId)
     {
-        ArgumentNullException.ThrowIfNull(subjectId);
+        var existingSubject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == subjectName);
 
-        var existingClass = this.unitOfWork.ClassRepository.FindMultipleAsync(x => x.Name == name && x.SubjectId == subjectId);
+        if (existingSubject == null)
+        {
+            return new Result<Class>(ResultStatus.NotFound, $"Subject with the name '{subjectName}' does not exist.");
+        }
 
-        if (existingClass != null)
+        if (await this.unitOfWork.ClassRepository.AnyAsync(x => x.Name == name && x.SubjectId == existingSubject.Id))
         {
             return new Result<Class>(ResultStatus.Conflict, "A class with the name already exists!");
         }
@@ -35,7 +44,7 @@ public class ClassService : IClassService
         var newClass = new Class
         {
             Name = name,
-            SubjectId = subjectId,
+            SubjectId = existingSubject.Id,
         };
 
         await this.unitOfWork.ClassRepository.AddAsync(newClass);
@@ -43,5 +52,36 @@ public class ClassService : IClassService
         await this.unitOfWork.SaveChangesAsync();
 
         return new Result<Class>(newClass);
+    }
+
+    public async Task<Result> DeleteAsync(string name, Guid subjectId)
+    {
+        var existingClass = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == name && x.SubjectId == subjectId);
+
+        if (existingClass == null)
+        {
+            return Result.NotFound($"A class with the name '{name}' does not exist.");
+        }
+
+        await this.unitOfWork.GradeRepository.DeleteWhereAsync(x => x.Class.Id == existingClass.Id);
+
+        this.unitOfWork.ClassRepository.Delete(existingClass);
+
+        await this.unitOfWork.SaveChangesAsync();
+
+        return Result.Success();
+    }
+
+    public async Task DeleteClassesAsync(IList<Class> classesToDelete)
+    {
+        ArgumentNullException.ThrowIfNull($"The parameter '{nameof(classesToDelete)}' can not be null.");
+
+        var classNames = classesToDelete.Select(x => x.Name);
+
+        await this.unitOfWork.GradeRepository.DeleteWhereAsync(x => classNames.Contains(x.Class.Name));
+
+        this.unitOfWork.ClassRepository.DeleteRange(classesToDelete);
+
+        await this.unitOfWork.SaveChangesAsync();
     }
 }

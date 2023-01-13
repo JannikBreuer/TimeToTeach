@@ -1,12 +1,14 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Interfaces.Services;
-using TimeToTeach.Core.Services;
 using TimeToTeach.WebApi.Models;
+using TimeToTeach.WebApi.Models.Requests;
 
 namespace TimeToTeach.WebApi.Controllers;
 
 [Route("api/subjects")]
+[Authorize]
 public class SubjectController : ApiControllerBase
 {
     private readonly ISubjectService subjectService;
@@ -15,14 +17,14 @@ public class SubjectController : ApiControllerBase
     public SubjectController(ISubjectService subjectService,
         ITeacherService teacherService,
         IMapper mapper)
-        :base(teacherService)
+        : base(teacherService)
     {
         this.subjectService = subjectService;
         this.mapper = mapper;
     }
 
     [HttpPost]
-    public async Task<ActionResult> Create(CreateSubjectDto request)
+    public async Task<ActionResult> Create(CreateSubjectRequest request)
     {
         var teacherProfile = await this.GetCurrentTeacherProfileAsync();
 
@@ -30,20 +32,15 @@ public class SubjectController : ApiControllerBase
 
         if (result.IsSuccess)
         {
-            return Ok(new SubjectDto
+            return this.Ok(new SubjectDto
             {
                 Classes = new List<ClassOverviewDto>(),
-                DateCreated = result.Value.DateCreated,
+                CreatedAt = result.Value.CreatedAt,
                 Name = result.Value.Name
             });
         }
 
-        if (result.Status == ResultStatus.Conflict)
-        {
-            return this.Conflict(result.ErrorMessage);
-        }
-
-        return BadRequest(result.ErrorMessage);
+        return this.Conflict(result.ErrorMessage);
     }
 
     [HttpGet]
@@ -53,6 +50,21 @@ public class SubjectController : ApiControllerBase
 
         var subjects = await this.subjectService.GetListAsync(teacherProfile.Id);
 
-        return Ok(this.mapper.Map<IList<SubjectDto>>(subjects));
+        return this.Ok(this.mapper.Map<IList<SubjectDto>>(subjects));
+    }
+
+    [HttpDelete("{name}")]
+    public async Task<ActionResult> Delete([FromRoute] string name)
+    {
+        var teacherProfile = await this.GetCurrentTeacherProfileAsync();
+
+        var result = await this.subjectService.DeleteAsync(name, teacherProfile.Id);
+
+        if (result.IsSuccess)
+        {
+            return this.NoContent();
+        }
+
+        return this.NotFound(result.ErrorMessage);
     }
 }

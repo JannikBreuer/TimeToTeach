@@ -25,18 +25,23 @@ public class AuthController : ApiControllerBase
     [HttpPost("register")]
     public async Task<ActionResult<UserDto>> Register(UserDto request)
     {
-        await this.authenticationService.RegisterUserAsync(request);
+        var result = await this.authenticationService.RegisterUserAsync(request);
 
-        // Since we don't want to return the database model we are just returning the request model.
-        return request;
+        if (result.IsSuccess)
+        {
+            // Since we don't want to return the database model we are just returning the request model.
+            return Ok(request);
+        }
+
+        return Conflict(result.ErrorMessage);
     }
 
     [HttpPost("login")]
     public async Task<ActionResult> LogIn(UserDto user)
     {
-        var isAuthenticated = await this.authenticationService.AuthenticateUserAsync(user);
+        var result = await this.authenticationService.AuthenticateUserAsync(user);
 
-        if (!isAuthenticated)
+        if (!result.IsSuccess)
         {
             return Unauthorized();
         }
@@ -52,7 +57,11 @@ public class AuthController : ApiControllerBase
                 )
             ));
 
-        return this.Ok();
+        return this.Ok(new UserProfileDto
+        {
+            IsAuthenticated = true,
+            Email = result.Value.Email
+        });
     }
 
     [HttpPost("signout")]

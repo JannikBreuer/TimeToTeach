@@ -14,4 +14,9 @@ public sealed class IdentityUserRepository : BaseRepository<IdentityUser>, IIden
     {
         return await this.DbSet.FirstOrDefaultAsync(x => x.Email == email);
     }
+
+    public async Task<IdentityUser> FindByEmailIncludeTeacherProfileAsync(string email)
+    {
+        return await this.DbSet.Include(x => x.Teacher).FirstOrDefaultAsync(x => x.Email == email);
+    }
 }

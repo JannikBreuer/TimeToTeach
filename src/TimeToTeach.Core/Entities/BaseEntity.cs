@@ -6,10 +6,10 @@ public abstract class BaseEntity : IBaseEntity
 {
     protected BaseEntity()
     {
-        this.DateCreated = DateTime.UtcNow;
+        this.CreatedAt = DateTime.UtcNow;
     }
 
     public Guid Id { get; set; }
 
-    public DateTime DateCreated { get; }
+    public DateTime CreatedAt { get; }
 }
