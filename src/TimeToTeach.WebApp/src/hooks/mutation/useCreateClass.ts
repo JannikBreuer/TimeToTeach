@@ -6,6 +6,7 @@ import {
 
 import * as classApi from '../../services/classService';
 import { ClassOverview } from '../../types/my/class';
+import { Subject } from '../../types/my/subject';
 
 export type CreateClassRequest = {
   name: string;
@@ -23,10 +24,9 @@ export const useCreateClass = () => {
 
   useMutation<ClassOverview, string, CreateClassRequest>({
     mutationFn: createClass,
-    onSuccess: (data) => {
-      queryClient.setQueriesData(['classes'], (oldData) => oldData ? {
-        ...oldData, 
-      });
+    onSuccess: (newClass) => {
+      queryClient.setQueryData<ClassOverview[]>(['classes'], (old) => old ? [...old, newClass] : [newClass]);
+      queryClient.invalidateQueries({ queryKey: ['subjects'] });
     },
   });
 };

@@ -18,7 +18,7 @@ import EditIcon from '@mui/icons-material/Edit';
 
 import { Subject } from '../../../types/my/subject';
 
-import { AddClassDialog } from './AddClassModal';
+import { AddClassDialog } from './AddClassDialog';
 
 type SubjectItemProps = {
   subject: Subject;
@@ -36,6 +36,8 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
   subject,
 }) => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+
+  const onCreateClass = useCallback()
 
   const closeCreateModal = useCallback(() => {
     setIsCreateModalOpen(false);

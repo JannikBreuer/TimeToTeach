@@ -3,11 +3,7 @@ import {
   FunctionComponent,
   PropsWithChildren,
   useContext,
-  useEffect,
-  useMemo,
-  useState,
 } from 'react';
-import { useLocation } from 'react-router-dom';
 
 import { useProfile } from '../hooks/queries/useProfile';
 import { UserProfile } from '../types/public/user';
