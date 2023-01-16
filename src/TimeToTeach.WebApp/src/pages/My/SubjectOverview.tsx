@@ -1,6 +1,6 @@
 import { Box, Button, Grid, Skeleton, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import { Container } from '@mui/system';
+import { blue } from '@mui/material/colors';
 
 import { useSubjects } from '../../hooks/queries/useSubjects';
 import { SubjectItem } from '../../components/My/SubjectOverview/SubjectItem';
@@ -21,6 +21,14 @@ export const SubjectOverview = () => {
 
   return (
     <Box>
+      <Typography align="center" sx={{ mb: 3, color: blue[800] }} variant="h3">
+        Subjects
+      </Typography>
+      <Box textAlign="right">
+        <Button className="Tester" endIcon={<AddIcon />} variant="contained">
+          Add subject
+        </Button>
+      </Box>
       <Grid direction="column" spacing={3} container>
         {subjects.length > 0 ? (
           subjects.map((subject) => (
@@ -29,9 +37,6 @@ export const SubjectOverview = () => {
         ) : (
           <Typography>No subjects available!</Typography>
         )}
-        <Button className="Tester" endIcon={<AddIcon />} variant="contained">
-          Add new Subject
-        </Button>
       </Grid>
     </Box>
   );

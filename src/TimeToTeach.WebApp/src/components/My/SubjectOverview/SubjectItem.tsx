@@ -11,20 +11,36 @@ import {
 } from '@mui/material';
 import { blue } from '@mui/material/colors';
 import AddIcon from '@mui/icons-material/Add';
-import { FunctionComponent } from 'react';
+import { FunctionComponent, useCallback, useState } from 'react';
 import IconButton from '@mui/material/IconButton';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
 import EditIcon from '@mui/icons-material/Edit';
 
 import { Subject } from '../../../types/my/subject';
 
+import { AddClassDialog } from './AddClassModal';
+
 type SubjectItemProps = {
   subject: Subject;
+};
+
+const classGridAreas = {
+  xs: `'className actions'`,
+};
+
+const classGridColumns = {
+  xs: `4fr 1fr`,
 };
 
 export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
   subject,
 }) => {
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+
+  const closeCreateModal = useCallback(() => {
+    setIsCreateModalOpen(false);
+  }, [setIsCreateModalOpen]);
+
   return (
     <Grid item>
       <Paper elevation={3}>
@@ -36,30 +52,50 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
           {subject.classes.length > 0 ? (
             <List>
               {subject.classes.map((classEntry) => (
-                <Grid key={classEntry.name} container>
-                  <Grid xs={10} item>
+                <Box
+                  key={classEntry.name}
+                  sx={{
+                    display: 'grid',
+                    gridTemplateAreas: classGridAreas,
+                    gridTemplateColumns: classGridColumns,
+                  }}
+                >
+                  <Box gridArea="className">
                     <ListItemButton>
                       <ListItemText primary={classEntry.name} />
                     </ListItemButton>
-                  </Grid>
-                  <Grid alignItems="flex-end" spacing={2} xs={2} item>
+                  </Box>
+                  <Box gridArea="actions">
                     <IconButton aria-label="delete class" color="primary">
                       <DeleteForeverIcon />
                     </IconButton>
                     <IconButton aria-label="rename class" color="primary">
                       <EditIcon />
                     </IconButton>
-                  </Grid>
-                </Grid>
+                  </Box>
+                </Box>
               ))}
             </List>
           ) : (
             <Typography>Currently no classes added to this subject.</Typography>
           )}
           <Divider />
-          <Button endIcon={<AddIcon />} sx={{ mt: 3 }} variant="contained">
-            Add Class
-          </Button>
+          <Box textAlign="center">
+            <Button
+              endIcon={<AddIcon />}
+              sx={{ mt: 3 }}
+              variant="contained"
+              onClick={() => {
+                setIsCreateModalOpen(true);
+              }}
+            >
+              Add Class
+            </Button>
+            <AddClassDialog
+              isOpen={isCreateModalOpen}
+              onClose={closeCreateModal}
+            />
+          </Box>
         </Box>
       </Paper>
     </Grid>

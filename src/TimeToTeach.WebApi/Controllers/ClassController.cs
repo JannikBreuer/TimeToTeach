@@ -63,8 +63,8 @@ public class ClassController : ApiControllerBase
         return this.NotFound(result.ErrorMessage);
     }
 
-    [HttpDelete]
-    public async Task<ActionResult> Delete([FromRoute]string subjectName, DeleteClassRequest request)
+    [HttpDelete("{name}")]
+    public async Task<ActionResult> Delete([FromRoute]string subjectName, [FromRoute]string name)
     {
         var currentTeacherProfile = await this.GetCurrentTeacherProfileAsync();
 
@@ -75,7 +75,7 @@ public class ClassController : ApiControllerBase
             return NotFound($"A subject with the name '{subjectName}' does not exist.");
         }
 
-        var result = await this.classService.DeleteAsync(request.Name, subject.Id);
+        var result = await this.classService.DeleteAsync(name, subject.Id);
 
         if (result.IsSuccess)
         {

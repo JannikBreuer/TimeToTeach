@@ -29,7 +29,7 @@ export const SignIn = () => {
     return <Navigate to={routes.my.root} />;
   }
 
-  const onSubmit = handleSubmit(async (data) => {
+  const onSubmit = handleSubmit((data) => {
     signIn(data);
   });
 
