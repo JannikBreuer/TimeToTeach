@@ -5,18 +5,22 @@ import {
   List,
   ListItemButton,
   ListItemText,
-  Button,
   Divider,
   Box,
+  Skeleton,
+  Button,
+  Stack,
 } from '@mui/material';
 import { blue } from '@mui/material/colors';
-import AddIcon from '@mui/icons-material/Add';
-import { FunctionComponent, useCallback, useState } from 'react';
+import { FunctionComponent } from 'react';
 import IconButton from '@mui/material/IconButton';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
 import EditIcon from '@mui/icons-material/Edit';
+import AddIcon from '@mui/icons-material/Add';
 
 import { Subject } from '../../../types/my/subject';
+import { useClasses } from '../../../hooks/queries/useClasses';
+import { useDialog } from '../../../providers/DialogContext';
 
 import { AddClassDialog } from './AddClassDialog';
 
@@ -35,51 +39,76 @@ const classGridColumns = {
 export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
   subject,
 }) => {
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const {
+    data: correspondingClasses,
+    isLoading,
+    isError,
+  } = useClasses(subject.name);
 
-  const onCreateClass = useCallback()
-
-  const closeCreateModal = useCallback(() => {
-    setIsCreateModalOpen(false);
-  }, [setIsCreateModalOpen]);
+  const { setDialog, closeDialog } = useDialog();
 
   return (
     <Grid item>
       <Paper elevation={3}>
         <Box sx={{ p: 3 }}>
-          <Typography sx={{ color: blue[800], mb: 3 }} variant="h5">
-            {subject.name}
-          </Typography>
+          <Stack direction="row" justifyContent="space-between" mb={2}>
+            <Typography sx={{ color: blue[800], mb: 3 }} variant="h5">
+              {subject.name}
+            </Typography>
+            <Stack direction="row" spacing={2}>
+              <Button
+                color="success"
+                endIcon={<EditIcon />}
+                variant="contained"
+              >
+                Rename
+              </Button>
+              <Button
+                color="error"
+                endIcon={<DeleteForeverIcon />}
+                variant="contained"
+              >
+                Delete Subject
+              </Button>
+            </Stack>
+          </Stack>
           <Divider />
-          {subject.classes.length > 0 ? (
-            <List>
-              {subject.classes.map((classEntry) => (
-                <Box
-                  key={classEntry.name}
-                  sx={{
-                    display: 'grid',
-                    gridTemplateAreas: classGridAreas,
-                    gridTemplateColumns: classGridColumns,
-                  }}
-                >
-                  <Box gridArea="className">
-                    <ListItemButton>
-                      <ListItemText primary={classEntry.name} />
-                    </ListItemButton>
+          {isLoading ? (
+            <Skeleton />
+          ) : !isError ? (
+            correspondingClasses.length > 0 ? (
+              <List>
+                {correspondingClasses.map((classEntry) => (
+                  <Box
+                    key={classEntry.name}
+                    sx={{
+                      display: 'grid',
+                      gridTemplateAreas: classGridAreas,
+                      gridTemplateColumns: classGridColumns,
+                    }}
+                  >
+                    <Box gridArea="className">
+                      <ListItemButton>
+                        <ListItemText primary={classEntry.name} />
+                      </ListItemButton>
+                    </Box>
+                    <Box gridArea="actions">
+                      <IconButton aria-label="delete class" color="error">
+                        <DeleteForeverIcon />
+                      </IconButton>
+                    </Box>
                   </Box>
-                  <Box gridArea="actions">
-                    <IconButton aria-label="delete class" color="primary">
-                      <DeleteForeverIcon />
-                    </IconButton>
-                    <IconButton aria-label="rename class" color="primary">
-                      <EditIcon />
-                    </IconButton>
-                  </Box>
-                </Box>
-              ))}
-            </List>
+                ))}
+              </List>
+            ) : (
+              <Typography>
+                Currently no classes added to this subject.
+              </Typography>
+            )
           ) : (
-            <Typography>Currently no classes added to this subject.</Typography>
+            <Typography>
+              Something went wrong while loading the classes.
+            </Typography>
           )}
           <Divider />
           <Box textAlign="center">
@@ -88,15 +117,14 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
               sx={{ mt: 3 }}
               variant="contained"
               onClick={() => {
-                setIsCreateModalOpen(true);
+                setDialog(AddClassDialog, {
+                  correspondingSubjectName: subject.name,
+                  onClose: () => closeDialog(),
+                });
               }}
             >
               Add Class
             </Button>
-            <AddClassDialog
-              isOpen={isCreateModalOpen}
-              onClose={closeCreateModal}
-            />
           </Box>
         </Box>
       </Paper>

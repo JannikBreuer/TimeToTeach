@@ -2,13 +2,13 @@ import { useMutation } from '@tanstack/react-query';
 
 import * as subjectApi from '../../services/subjectService';
 
-type DeleteSubjectArgs = {
+type DeleteSubjectProps = {
   subjectName: string;
 };
 
-const deleteSubject = async (args: DeleteSubjectArgs) => {
-  await subjectApi.deleteSubject(args.subjectName);
+const deleteSubject = async (props: DeleteSubjectProps) => {
+  await subjectApi.deleteSubject(props.subjectName);
 };
 
 export const useDeleteSubject = () =>
-  useMutation<unknown, unknown, DeleteSubjectArgs>(deleteSubject);
+  useMutation<unknown, unknown, DeleteSubjectProps>(deleteSubject);

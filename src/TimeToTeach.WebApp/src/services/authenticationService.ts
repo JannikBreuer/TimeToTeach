@@ -1,5 +1,3 @@
-import { AxiosRequestConfig } from 'axios';
-
 import { httpClient } from '../httpClient';
 import { User, UserProfile } from '../types/public/user';
 
@@ -21,9 +19,6 @@ export function signOut() {
   return httpClient.post(`${authenticationBaseUrl}/signOut`);
 }
 
-export function getProfile(options?: AxiosRequestConfig) {
-  return httpClient.get<UserProfile>(
-    `${authenticationBaseUrl}/profile`,
-    options,
-  );
+export function getProfile() {
+  return httpClient.get<UserProfile>(`${authenticationBaseUrl}/profile`);
 }

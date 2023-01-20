@@ -45,7 +45,7 @@ public class SubjectService : ISubjectService
     {
         ArgumentNullException.ThrowIfNull(teacherId);
 
-        return await this.unitOfWork.SubjectRepository.FindMultipleIncludeClassesAsync(x => x.TeacherId == teacherId);
+        return await this.unitOfWork.SubjectRepository.FindMultipleAsync(x => x.TeacherId == teacherId);
     }
 
     public async Task<Result> DeleteAsync(string name, Guid teacherId)

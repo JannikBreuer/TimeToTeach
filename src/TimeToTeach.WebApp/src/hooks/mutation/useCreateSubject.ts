@@ -3,15 +3,15 @@ import { useMutation } from '@tanstack/react-query';
 import * as subjectApi from '../../services/subjectService';
 import { Subject } from '../../types/my/subject';
 
-type CreateSubjectArgs = {
+type CreateSubjectProps = {
   subjectName: string;
 };
 
-const createSubject = async (args: CreateSubjectArgs) => {
+const createSubject = async (props: CreateSubjectProps) => {
   return await (
-    await subjectApi.createSubject(args.subjectName)
+    await subjectApi.createSubject(props.subjectName)
   ).data;
 };
 
 export const useCreateSubject = () =>
-  useMutation<Subject, string, CreateSubjectArgs>(createSubject);
+  useMutation<Subject, string, CreateSubjectProps>(createSubject);

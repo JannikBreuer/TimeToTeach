@@ -9,10 +9,6 @@ import { ContentLoadingError } from '../../components/Common/Error/ContentLoadin
 export const SubjectOverview = () => {
   const { data: subjects, isLoading, isError } = useSubjects();
 
-  if (isLoading) {
-    return <Skeleton />;
-  }
-
   if (isError) {
     return (
       <ContentLoadingError errorMessage="Something went wrong while loading the subjects" />
@@ -24,20 +20,32 @@ export const SubjectOverview = () => {
       <Typography align="center" sx={{ mb: 3, color: blue[800] }} variant="h3">
         Subjects
       </Typography>
-      <Box textAlign="right">
-        <Button className="Tester" endIcon={<AddIcon />} variant="contained">
-          Add subject
-        </Button>
-      </Box>
-      <Grid direction="column" spacing={3} container>
-        {subjects.length > 0 ? (
-          subjects.map((subject) => (
-            <SubjectItem key={subject.name} subject={subject} />
-          ))
-        ) : (
-          <Typography>No subjects available!</Typography>
-        )}
-      </Grid>
+
+      {isLoading ? (
+        <Skeleton />
+      ) : (
+        <Box>
+          <Box textAlign="right">
+            <Button
+              className="Tester"
+              endIcon={<AddIcon />}
+              sx={{ mb: 2 }}
+              variant="contained"
+            >
+              Add subject
+            </Button>
+          </Box>
+          <Grid direction="column" spacing={3} container>
+            {subjects.length > 0 ? (
+              subjects.map((subject) => (
+                <SubjectItem key={subject.name} subject={subject} />
+              ))
+            ) : (
+              <Typography>No subjects available!</Typography>
+            )}
+          </Grid>
+        </Box>
+      )}
     </Box>
   );
 };

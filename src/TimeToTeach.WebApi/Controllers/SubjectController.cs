@@ -34,7 +34,6 @@ public class SubjectController : ApiControllerBase
         {
             return this.Ok(new SubjectDto
             {
-                Classes = new List<ClassOverviewDto>(),
                 CreatedAt = result.Value.CreatedAt,
                 Name = result.Value.Name
             });

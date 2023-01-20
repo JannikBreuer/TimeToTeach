@@ -8,6 +8,7 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { ThemeProvider } from './providers/ThemeProvider';
 import { AuthenticationProvider } from './providers/AuthenticationContext';
 import { App } from './app';
+import { DialogProvider } from './providers/DialogContext';
 
 const root = createRoot(document.getElementById('root') as HTMLElement);
 
@@ -30,7 +31,9 @@ root.render(
           <ReactQueryDevtools initialIsOpen />
           <CssBaseline />
           <AuthenticationProvider>
-            <App />
+            <DialogProvider>
+              <App />
+            </DialogProvider>
           </AuthenticationProvider>
         </QueryClientProvider>
       </ThemeProvider>

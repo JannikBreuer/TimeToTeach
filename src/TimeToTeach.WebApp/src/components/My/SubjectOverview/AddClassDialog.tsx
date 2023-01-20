@@ -1,82 +1,70 @@
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  Box,
-  Backdrop,
-  CircularProgress,
-} from '@mui/material';
-import Alert from '@mui/material/Alert';
-import TextField from '@mui/material/TextField';
+import { Alert, TextField } from '@mui/material';
 import { FunctionComponent } from 'react';
 import { useForm } from 'react-hook-form';
 
 import {
-  CreateClassRequest,
+  CreateClassProps,
   useCreateClass,
 } from '../../../hooks/mutation/useCreateClass';
+import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
 
-type AddClassModalProps = {
+export type AddClassModalProps = {
+  correspondingSubjectName: string;
   onClose: () => void;
-  isOpen: boolean;
 };
 
-const dialogContentText =
-  'Please enter a class name that currently does not exists under the selected subject.';
-
-export const AddClassDialog: FunctionComponent<AddClassModalProps> = ({
-  onClose,
-  isOpen,
-
-}) => {
+export const AddClassDialog: FunctionComponent<AddClassModalProps> = (
+  props,
+) => {
   const {
     register,
     formState: { errors },
     handleSubmit,
-  } = useForm<CreateClassRequest>();
+  } = useForm<CreateClassProps>();
 
-  const { mutate: createClass, isLoading } = useCreateClass();
+  const {
+    mutate: createClass,
+    isLoading,
+    isSuccess,
+  } = useCreateClass({ onSuccessCallback: props.onClose });
 
-  const onSubmit = handleSubmit((data: CreateClassRequest) => {
+  const onSubmit = handleSubmit((data: CreateClassProps) => {
+    data.subjectName = props.correspondingSubjectName;
+
+    // Todo: Check if subject already exists
     createClass(data);
-    onClose();
   });
 
   return (
     <>
-      <Dialog open={isOpen} onClose={onClose}>
-        <DialogTitle>Add a new class</DialogTitle>
-        <Box component="form">
-          <DialogContent>
-            <DialogContentText>{dialogContentText}</DialogContentText>
-            <TextField
-              {...register('name', {
-                required: 'Please enter a class name.',
-              })}
-              label="Class name"
-              margin="dense"
-              variant="standard"
-              autoFocus
-              fullWidth
-            />
-            {errors.name && <Alert severity="error">{errors.name.message}</Alert>}
-          </DialogContent>
-          <DialogActions>
-            <Button variant="contained" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button type="submit" variant="contained" onClick={onSubmit}>
-              Submit
-            </Button>
-          </DialogActions>
-        </Box>
-      </Dialog>
-      <Backdrop open={isLoading}>
-        <CircularProgress />
-      </Backdrop>
+      <SimpleFormDialog
+        dialogContentText="Please enter a class name that currently does not exists under the selected subject."
+        dialogTitle={`Add a new class to the subject ${props.correspondingSubjectName}`}
+        isLoading={isLoading}
+        isSuccess={isSuccess}
+        onClose={props.onClose}
+        onSubmit={onSubmit}
+      >
+        <TextField
+          {...register('name', {
+            required: {
+              value: true,
+              message: 'Please enter a class name.',
+            },
+            maxLength: {
+              value: 50,
+              message:
+                'Class name is too long. The max length for a class name is 50 characters.',
+            },
+          })}
+          label="Class name"
+          margin="dense"
+          variant="standard"
+          autoFocus
+          fullWidth
+        />
+        {errors.name && <Alert severity="error">{errors.name.message}</Alert>}
+      </SimpleFormDialog>
     </>
   );
 };

@@ -1,27 +1,46 @@
-import { CreateClassRequest } from '../hooks/mutation/useCreateClass';
-import { DeleteClassArgs } from '../hooks/mutation/useDeleteClass';
+import {
+  CreateClassProps,
+  CreateClassResponse,
+} from '../hooks/mutation/useCreateClass';
+import { DeleteClassProps } from '../hooks/mutation/useDeleteClass';
+import { RenameClassProps } from '../hooks/mutation/useRenameClass';
 import { httpClient } from '../httpClient';
-import { ClassOverview } from '../types/my/class';
+import { ClassDetail } from '../types/my/class';
 
 const subjectBaseUrl = '/subjects';
 
-export function getClasses(subjectName: string) {
-  return httpClient.get<ClassOverview[]>(
-    `${subjectBaseUrl}/${subjectName}/classes`,
-  );
-}
+// export function getClasses(subjectName: string) {
+//   return httpClient.get<ClassOverview[]>(
+//     `${subjectBaseUrl}/${subjectName}/classes`,
+//   );
+// }
 
-export function createClass(args: CreateClassRequest) {
-  return httpClient.post<ClassOverview>(
-    `${subjectBaseUrl}/${args.subjectName}/classes`,
+export function createClass(props: CreateClassProps) {
+  return httpClient.post<CreateClassResponse>(
+    `${subjectBaseUrl}/${props.subjectName}/classes`,
     {
-      ...args,
+      ...props,
     },
   );
 }
 
-export function deleteClass(args: DeleteClassArgs) {
+export function deleteClass(props: DeleteClassProps) {
   return httpClient.delete(
-    `${subjectBaseUrl}/${args.subjectName}/classes/${args.name}`,
+    `${subjectBaseUrl}/${props.subjectName}/classes/${props.name}`,
+  );
+}
+
+export function getClasses(subjectName: string) {
+  return httpClient.get<ClassDetail[]>(
+    `${subjectBaseUrl}/${subjectName}/classes`,
+  );
+}
+
+export function renameClass(props: RenameClassProps) {
+  return httpClient.post<ClassDetail>(
+    `${subjectBaseUrl}/${props.subjectName}/classes/${props.currentClassName}/rename`,
+    {
+      newName: props.newClassName,
+    },
   );
 }

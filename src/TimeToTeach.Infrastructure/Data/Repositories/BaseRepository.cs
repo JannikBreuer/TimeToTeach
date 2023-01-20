@@ -64,4 +64,9 @@ public class BaseRepository<TEntity> : IBaseRepository<TEntity>
     {
         return await this.DbSet.FirstAsync(x => x.Id == id);
     }
+
+    public TEntity Update(TEntity entity)
+    {
+        return this.DbSet.Update(entity).Entity;
+    }
 }

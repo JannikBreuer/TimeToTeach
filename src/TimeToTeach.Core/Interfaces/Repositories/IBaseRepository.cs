@@ -23,4 +23,6 @@ public interface IBaseRepository<TEntity> where TEntity : IBaseEntity
     public Task<IList<TEntity>> GetAllAsync();
 
     public Task<TEntity> GetByIdAsync(Guid id);
+
+    TEntity Update(TEntity entity);
 }

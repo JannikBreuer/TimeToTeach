@@ -1,4 +1,4 @@
-export type ClassOverview = {
+export type ClassDetail = {
   name: string;
   createdAt: string;
 };

@@ -1,32 +1,54 @@
-import {
-  QueryClient,
-  useMutation,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import * as classApi from '../../services/classService';
-import { ClassOverview } from '../../types/my/class';
-import { Subject } from '../../types/my/subject';
+import { ClassDetail } from '../../types/my/class';
 
-export type CreateClassRequest = {
+export type CreateClassProps = {
   name: string;
   subjectName: string;
 };
 
-const createClass = async (args: CreateClassRequest) => {
+export type CreateClassResponse = {
+  name: string;
+  relatedSubjectName: string;
+  createdAt: string;
+};
+
+type useCreateClassProps = {
+  onSuccessCallback?: () => void;
+};
+
+const createClass = async (props: CreateClassProps) => {
   return await (
-    await classApi.createClass(args)
+    await classApi.createClass(props)
   ).data;
 };
 
-export const useCreateClass = () => {
+export const useCreateClass = (props: useCreateClassProps) => {
   const queryClient = useQueryClient();
 
-  useMutation<ClassOverview, string, CreateClassRequest>({
+  return useMutation<CreateClassResponse, string, CreateClassProps>({
     mutationFn: createClass,
     onSuccess: (newClass) => {
-      queryClient.setQueryData<ClassOverview[]>(['classes'], (old) => old ? [...old, newClass] : [newClass]);
-      queryClient.invalidateQueries({ queryKey: ['subjects'] });
+      const newClassDetail: ClassDetail = {
+        name: newClass.name,
+        createdAt: newClass.createdAt,
+      };
+
+      if (props.onSuccessCallback) {
+        props.onSuccessCallback();
+      }
+
+      queryClient.setQueryData<ClassDetail[]>(
+        ['classes', { subjectName: newClass.relatedSubjectName }],
+        (oldData) => {
+          if (!oldData) {
+            return;
+          }
+
+          return [...oldData, newClassDetail];
+        },
+      );
     },
   });
 };

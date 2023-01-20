@@ -29,7 +29,7 @@ public class ClassService : IClassService
 
     public async Task<Result<Class>> CreateAsync(string name, string subjectName, Guid teacherId)
     {
-        var existingSubject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == subjectName);
+        var existingSubject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == subjectName && x.TeacherId == teacherId);
 
         if (existingSubject == null)
         {
@@ -54,9 +54,9 @@ public class ClassService : IClassService
         return new Result<Class>(newClass);
     }
 
-    public async Task<Result> DeleteAsync(string name, Guid subjectId)
+    public async Task<Result> DeleteAsync(string name, string subjectName, Guid teacherId)
     {
-        var existingClass = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == name && x.SubjectId == subjectId);
+        var existingClass = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == name && x.Subject.Name == subjectName && x.Subject.TeacherId == teacherId);
 
         if (existingClass == null)
         {
@@ -83,5 +83,24 @@ public class ClassService : IClassService
         this.unitOfWork.ClassRepository.DeleteRange(classesToDelete);
 
         await this.unitOfWork.SaveChangesAsync();
+    }
+
+    public async Task<Result<Class>> RenameClassAsync(string subjectName, string oldClassName, string newClassName, Guid teacherId)
+    {
+        var classToUpdate = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == oldClassName && x.Subject.Name == subjectName && x.Subject.TeacherId == teacherId);
+
+        if (classToUpdate == null)
+        {
+            return new Result<Class>(ResultStatus.NotFound,
+                $"The subject with the name '{subjectName}' or the corresponding class with the name '{oldClassName}' could not be found.");
+        }
+
+        classToUpdate.Name = newClassName;
+
+        this.unitOfWork.ClassRepository.Update(classToUpdate);
+
+        await this.unitOfWork.SaveChangesAsync();
+
+        return new Result<Class>(classToUpdate);
     }
 }

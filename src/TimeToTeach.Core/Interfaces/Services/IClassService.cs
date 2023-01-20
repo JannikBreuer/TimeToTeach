@@ -9,7 +9,9 @@ public interface IClassService
 
     Task<Result<Class>> CreateAsync(string name, string subjectName, Guid teacherId);
 
-    Task<Result> DeleteAsync(string name, Guid subjectId);
+    Task<Result> DeleteAsync(string name, string subjectName, Guid teacherId);
 
     Task DeleteClassesAsync(IList<Class> classesToDelete);
+
+    Task<Result<Class>> RenameClassAsync(string subjectName, string oldClassName, string newClassName, Guid teacherId);
 }
