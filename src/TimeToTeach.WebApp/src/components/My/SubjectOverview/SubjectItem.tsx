@@ -23,6 +23,7 @@ import { useClasses } from '../../../hooks/queries/useClasses';
 import { useDialog } from '../../../providers/DialogContext';
 
 import { AddClassDialog } from './AddClassDialog';
+import { DeleteClassDialog } from './DeleteClassDialog';
 
 type SubjectItemProps = {
   subject: Subject;
@@ -93,7 +94,19 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
                       </ListItemButton>
                     </Box>
                     <Box gridArea="actions">
-                      <IconButton aria-label="delete class" color="error">
+                      <IconButton
+                        aria-label="delete class"
+                        color="error"
+                        onClick={() => {
+                          setDialog({
+                            modalComponent: DeleteClassDialog,
+                            params: {
+                              className: classEntry.name,
+                              correspondingSubjectName: subject.name,
+                            },
+                          });
+                        }}
+                      >
                         <DeleteForeverIcon />
                       </IconButton>
                     </Box>
@@ -117,9 +130,11 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
               sx={{ mt: 3 }}
               variant="contained"
               onClick={() => {
-                setDialog(AddClassDialog, {
-                  correspondingSubjectName: subject.name,
-                  onClose: () => closeDialog(),
+                setDialog({
+                  modalComponent: AddClassDialog,
+                  params: {
+                    correspondingSubjectName: subject.name,
+                  },
                 });
               }}
             >

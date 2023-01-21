@@ -1,5 +1,4 @@
 import {
-  Attributes,
   createContext,
   FunctionComponent,
   PropsWithChildren,
@@ -7,11 +6,14 @@ import {
   useState,
 } from 'react';
 
+import { DialogTester } from '../components/Common/Dialog/DialogTester';
+
 type DialogProps = {
   // eslint-disable-next-line @typescript-eslint/ban-types
   modalComponent: FunctionComponent<any>;
+  // eslint-disable-next-line @typescript-eslint/ban-types
   params: {};
-}
+};
 
 type DialogContextProps = {
   setDialog: (props: DialogProps) => void;
@@ -26,7 +28,7 @@ export const DialogContext = createContext<DialogContextProps>({
   closeDialog: () => {
     // Not implemented yet.
   },
-  dialog: null
+  dialog: null,
 });
 
 export function useDialog(): DialogContextProps {
@@ -49,7 +51,8 @@ export const DialogProvider: FunctionComponent<PropsWithChildren> = ({
   };
 
   return (
-    <DialogContext.Provider value={{ closeDialog, setDialog, dialog: null }}>
+    <DialogContext.Provider value={{ closeDialog, setDialog, dialog }}>
+      <DialogTester />
       {children}
     </DialogContext.Provider>
   );

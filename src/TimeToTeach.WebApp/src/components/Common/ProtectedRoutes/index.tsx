@@ -13,6 +13,6 @@ export function ProtectedRoutes({ outlet }: ProtectedRoutesProps) {
   return userProfile?.isAuthenticated ? (
     outlet
   ) : (
-    <Navigate to={{ pathname: routes.public.signIn }} />
+    <Navigate to={`${routes.public.root}/${routes.public.signIn}`} />
   );
 }

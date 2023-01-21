@@ -1,6 +1,8 @@
-import { FunctionComponent, useCallback, useState } from 'react';
+import { FunctionComponent } from 'react';
 import { useForm } from 'react-hook-form';
 
+import { useDeleteClass } from '../../../hooks/mutation/useDeleteClass';
+import { useDialog } from '../../../providers/DialogContext';
 import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
 
 type DeleteClassModalProps = {
@@ -12,25 +14,27 @@ export const DeleteClassDialog: FunctionComponent<DeleteClassModalProps> = ({
   className,
   correspondingSubjectName,
 }) => {
+  const { closeDialog } = useDialog();
   const { handleSubmit } = useForm();
 
-  const [isOpen, setIsOpen] = useState(false);
+  const onSuccess = () => {
+    closeDialog();
+  };
 
-  const onCloseDialog = useCallback(() => {
-    setIsOpen(false);
-  }, []);
+  const { mutate: deleteClass, isLoading } = useDeleteClass({
+    onSuccessCallback: onSuccess,
+  });
 
   const onSubmit = handleSubmit(() => {
-    // Todo: Add logic for deleting the class
+    deleteClass({ name: className, subjectName: correspondingSubjectName });
   });
 
   return (
     <SimpleFormDialog
       dialogContentText={`Are you sure  you want to delete the class '${className}' from the subject '${correspondingSubjectName}'?`}
       dialogTitle="Delete class"
-      isLoading={false}
-      isSuccess={false}
-      onClose={onCloseDialog}
+      isLoading={isLoading}
+      onClose={closeDialog}
       onSubmit={onSubmit}
     />
   );

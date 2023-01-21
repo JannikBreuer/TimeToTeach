@@ -43,7 +43,6 @@ export const RenameClassDialog: FunctionComponent<RenameClassModalProps> = ({
       dialogContentText={`Rename class '${currentClassName}' to:`}
       dialogTitle="Rename class"
       isLoading={isLoading}
-      isSuccess={isSuccess}
       onClose={onCloseDialog}
       onSubmit={onSubmit}
     >

@@ -14,14 +14,22 @@ const deleteClass = async (props: DeleteClassProps) => {
   ).data;
 };
 
-export const useDeleteClass = () => {
+type useDeleteClassProps = {
+  onSuccessCallback?: () => void;
+};
+
+export const useDeleteClass = (props?: useDeleteClassProps) => {
   const queryClient = useQueryClient();
 
   return useMutation<unknown, unknown, DeleteClassProps>({
     mutationFn: deleteClass,
     onSuccess: (_, request) => {
+      if (props?.onSuccessCallback) {
+        props.onSuccessCallback();
+      }
+
       queryClient.setQueryData<ClassDetail[]>(
-        ['classes', request.subjectName],
+        ['classes', { subjectName: request.subjectName }],
         (oldData) => {
           if (!oldData) {
             return;

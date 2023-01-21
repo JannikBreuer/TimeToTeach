@@ -6,11 +6,11 @@ import {
   CreateClassProps,
   useCreateClass,
 } from '../../../hooks/mutation/useCreateClass';
+import { useDialog } from '../../../providers/DialogContext';
 import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
 
 export type AddClassModalProps = {
   correspondingSubjectName: string;
-  onClose: () => void;
 };
 
 export const AddClassDialog: FunctionComponent<AddClassModalProps> = (
@@ -22,11 +22,9 @@ export const AddClassDialog: FunctionComponent<AddClassModalProps> = (
     handleSubmit,
   } = useForm<CreateClassProps>();
 
-  const {
-    mutate: createClass,
-    isLoading,
-    isSuccess,
-  } = useCreateClass({ onSuccessCallback: props.onClose });
+  const { mutate: createClass, isLoading, isSuccess } = useCreateClass();
+
+  const { closeDialog } = useDialog();
 
   const onSubmit = handleSubmit((data: CreateClassProps) => {
     data.subjectName = props.correspondingSubjectName;
@@ -35,14 +33,18 @@ export const AddClassDialog: FunctionComponent<AddClassModalProps> = (
     createClass(data);
   });
 
+  if (isSuccess) {
+    console.log('Close dialog.');
+    closeDialog();
+  }
+
   return (
     <>
       <SimpleFormDialog
         dialogContentText="Please enter a class name that currently does not exists under the selected subject."
         dialogTitle={`Add a new class to the subject ${props.correspondingSubjectName}`}
         isLoading={isLoading}
-        isSuccess={isSuccess}
-        onClose={props.onClose}
+        onClose={closeDialog}
         onSubmit={onSubmit}
       >
         <TextField

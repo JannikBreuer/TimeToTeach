@@ -17,7 +17,6 @@ type SimpleFormDialogProps = {
   onSubmit: () => void;
   dialogContentText?: string;
   dialogTitle: string;
-  isSuccess: boolean;
 };
 
 export const SimpleFormDialog: FunctionComponent<

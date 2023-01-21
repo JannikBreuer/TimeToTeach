@@ -1,13 +1,14 @@
-import { Box } from "@mui/material";
-import { createElement } from "react";
-import { useDialog } from "../../../providers/DialogContext";
+import { Box } from '@mui/material';
+import { createElement } from 'react';
+
+import { useDialog } from '../../../providers/DialogContext';
 
 export const DialogTester = () => {
-    const { dialog } = useDialog();
+  const { dialog } = useDialog();
 
-    return (
-        <Box>
-            {dialog && createElement(dialog.modalComponent, dialog.params, null)}
-        </Box>
-    )
+  return (
+    <Box>
+      {dialog && createElement(dialog.modalComponent, dialog.params, null)}
+    </Box>
+  );
 };
