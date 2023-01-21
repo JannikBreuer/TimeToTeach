@@ -1,18 +1,22 @@
 import {
   Attributes,
   createContext,
-  createElement,
   FunctionComponent,
   PropsWithChildren,
-  useCallback,
   useContext,
   useState,
 } from 'react';
 
-type DialogContextProps = {
+type DialogProps = {
   // eslint-disable-next-line @typescript-eslint/ban-types
-  setDialog: (component: FunctionComponent<any>, params?: {}) => void;
+  modalComponent: FunctionComponent<any>;
+  params: {};
+}
+
+type DialogContextProps = {
+  setDialog: (props: DialogProps) => void;
   closeDialog: () => void;
+  dialog: DialogProps | null;
 };
 
 export const DialogContext = createContext<DialogContextProps>({
@@ -22,6 +26,7 @@ export const DialogContext = createContext<DialogContextProps>({
   closeDialog: () => {
     // Not implemented yet.
   },
+  dialog: null
 });
 
 export function useDialog(): DialogContextProps {
@@ -37,25 +42,14 @@ export function useDialog(): DialogContextProps {
 export const DialogProvider: FunctionComponent<PropsWithChildren> = ({
   children,
 }) => {
-  // eslint-disable-next-line @typescript-eslint/ban-types
-  const params: {} = {};
-  let dialogComponent: FunctionComponent<any> | null = null;
-
-  const openDialog = (
-    component: FunctionComponent<any>,
-    params?: Attributes,
-  ) => {
-    // setParams(params == undefined ? {} : params);
-    dialogComponent = component;
-    // console.log('finised');
-  };
+  const [dialog, setDialog] = useState<DialogProps | null>(null);
 
   const closeDialog = () => {
-    dialogComponent = null;
+    setDialog(null);
   };
 
   return (
-    <DialogContext.Provider value={{ closeDialog, openDialog }}>
+    <DialogContext.Provider value={{ closeDialog, setDialog, dialog: null }}>
       {children}
     </DialogContext.Provider>
   );
