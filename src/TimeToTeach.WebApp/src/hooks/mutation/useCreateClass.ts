@@ -24,7 +24,7 @@ const createClass = async (props: CreateClassProps) => {
   ).data;
 };
 
-export const useCreateClass = () => {
+export const useCreateClass = (props?: useCreateClassProps) => {
   const queryClient = useQueryClient();
 
   return useMutation<CreateClassResponse, string, CreateClassProps>({
@@ -34,6 +34,10 @@ export const useCreateClass = () => {
         name: newClass.name,
         createdAt: newClass.createdAt,
       };
+
+      if (props?.onSuccessCallback) {
+        props.onSuccessCallback();
+      }
 
       queryClient.setQueryData<ClassDetail[]>(
         ['classes', { subjectName: newClass.relatedSubjectName }],

@@ -11,7 +11,7 @@ import {
   Button,
   Stack,
 } from '@mui/material';
-import { blue } from '@mui/material/colors';
+import { blue, grey } from '@mui/material/colors';
 import { FunctionComponent } from 'react';
 import IconButton from '@mui/material/IconButton';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
@@ -24,6 +24,7 @@ import { useDialog } from '../../../providers/DialogContext';
 
 import { AddClassDialog } from './AddClassDialog';
 import { DeleteClassDialog } from './DeleteClassDialog';
+import { RenameClassDialog } from './RenameClassDialog';
 
 type SubjectItemProps = {
   subject: Subject;
@@ -46,31 +47,23 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
     isError,
   } = useClasses(subject.name);
 
-  const { setDialog, closeDialog } = useDialog();
+  const { setDialog } = useDialog();
 
   return (
     <Grid item>
       <Paper elevation={3}>
         <Box sx={{ p: 3 }}>
           <Stack direction="row" justifyContent="space-between" mb={2}>
-            <Typography sx={{ color: blue[800], mb: 3 }} variant="h5">
+            <Typography sx={{ color: blue[800] }} variant="h5">
               {subject.name}
             </Typography>
-            <Stack direction="row" spacing={2}>
-              <Button
-                color="success"
-                endIcon={<EditIcon />}
-                variant="contained"
-              >
-                Rename
-              </Button>
-              <Button
-                color="error"
-                endIcon={<DeleteForeverIcon />}
-                variant="contained"
-              >
-                Delete Subject
-              </Button>
+            <Stack direction="row" spacing={0} sx={{ alignItems: 'center' }}>
+              <IconButton size="small">
+                <EditIcon fontSize="inherit" />
+              </IconButton>
+              <IconButton size="small">
+                <DeleteForeverIcon fontSize="inherit" />
+              </IconButton>
             </Stack>
           </Stack>
           <Divider />
@@ -96,7 +89,7 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
                     <Box gridArea="actions">
                       <IconButton
                         aria-label="delete class"
-                        color="error"
+                        size="small"
                         onClick={() => {
                           setDialog({
                             modalComponent: DeleteClassDialog,
@@ -107,7 +100,22 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
                           });
                         }}
                       >
-                        <DeleteForeverIcon />
+                        <DeleteForeverIcon fontSize="inherit" />
+                      </IconButton>
+                      <IconButton
+                        aria-label="rename class"
+                        size="small"
+                        onClick={() => {
+                          setDialog({
+                            modalComponent: RenameClassDialog,
+                            params: {
+                              currentClassName: classEntry.name,
+                              correspondingSubjectName: subject.name,
+                            },
+                          });
+                        }}
+                      >
+                        <EditIcon fontSize="inherit" />
                       </IconButton>
                     </Box>
                   </Box>

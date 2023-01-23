@@ -22,9 +22,15 @@ export const AddClassDialog: FunctionComponent<AddClassModalProps> = (
     handleSubmit,
   } = useForm<CreateClassProps>();
 
-  const { mutate: createClass, isLoading, isSuccess } = useCreateClass();
-
   const { closeDialog } = useDialog();
+
+  const onSuccess = () => {
+    closeDialog();
+  };
+
+  const { mutate: createClass, isLoading } = useCreateClass({
+    onSuccessCallback: onSuccess,
+  });
 
   const onSubmit = handleSubmit((data: CreateClassProps) => {
     data.subjectName = props.correspondingSubjectName;
@@ -32,11 +38,6 @@ export const AddClassDialog: FunctionComponent<AddClassModalProps> = (
     // Todo: Check if subject already exists
     createClass(data);
   });
-
-  if (isSuccess) {
-    console.log('Close dialog.');
-    closeDialog();
-  }
 
   return (
     <>

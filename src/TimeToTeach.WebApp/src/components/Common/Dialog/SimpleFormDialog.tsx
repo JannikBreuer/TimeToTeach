@@ -31,7 +31,7 @@ export const SimpleFormDialog: FunctionComponent<
 }) => {
   return (
     <>
-      <Dialog open onClose={onClose}>
+      <Dialog fullWidth open onClose={onClose}>
         <DialogTitle>{dialogTitle}</DialogTitle>
         <Box component="form">
           <DialogContent>

@@ -15,14 +15,22 @@ const renameClass = async (props: RenameClassProps) => {
   ).data;
 };
 
-export const useRenameClass = () => {
+type useRenameClassProps = {
+  onSuccessCallback?: () => void;
+};
+
+export const useRenameClass = (props?: useRenameClassProps) => {
   const queryClient = useQueryClient();
 
   return useMutation<ClassDetail, unknown, RenameClassProps>({
     mutationFn: renameClass,
     onSuccess: (renamedClass, request) => {
+      if (props?.onSuccessCallback) {
+        props.onSuccessCallback();
+      }
+
       queryClient.setQueryData<ClassDetail[]>(
-        ['classes', request.subjectName],
+        ['classes', { subjectName: request.subjectName }],
         (oldData) => {
           if (!oldData) {
             return;

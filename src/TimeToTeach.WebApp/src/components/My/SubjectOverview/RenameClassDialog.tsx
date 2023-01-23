@@ -1,11 +1,12 @@
 import { Alert, TextField } from '@mui/material';
-import { FunctionComponent, useCallback, useState } from 'react';
+import { FunctionComponent } from 'react';
 import { useForm } from 'react-hook-form';
 
 import {
   RenameClassProps,
   useRenameClass,
 } from '../../../hooks/mutation/useRenameClass';
+import { useDialog } from '../../../providers/DialogContext';
 import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
 
 type RenameClassModalProps = {
@@ -23,13 +24,9 @@ export const RenameClassDialog: FunctionComponent<RenameClassModalProps> = ({
     handleSubmit,
   } = useForm<RenameClassProps>();
 
-  const [isOpen, setIsOpen] = useState(false);
+  const { closeDialog } = useDialog();
 
-  const onCloseDialog = useCallback(() => {
-    setIsOpen(false);
-  }, []);
-
-  const { isLoading, isSuccess, mutate: renameClass } = useRenameClass();
+  const { isLoading, mutate: renameClass } = useRenameClass();
 
   const onSubmit = handleSubmit((data) => {
     data.currentClassName = currentClassName;
@@ -43,7 +40,7 @@ export const RenameClassDialog: FunctionComponent<RenameClassModalProps> = ({
       dialogContentText={`Rename class '${currentClassName}' to:`}
       dialogTitle="Rename class"
       isLoading={isLoading}
-      onClose={onCloseDialog}
+      onClose={closeDialog}
       onSubmit={onSubmit}
     >
       <TextField
