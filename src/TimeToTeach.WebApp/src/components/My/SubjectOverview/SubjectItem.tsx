@@ -3,16 +3,14 @@ import {
   Paper,
   Typography,
   List,
-  ListItemButton,
-  ListItemText,
   Divider,
   Box,
   Skeleton,
   Button,
   Stack,
 } from '@mui/material';
-import { blue, grey } from '@mui/material/colors';
-import { FunctionComponent } from 'react';
+import { blue } from '@mui/material/colors';
+import { FunctionComponent, useMemo } from 'react';
 import IconButton from '@mui/material/IconButton';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
 import EditIcon from '@mui/icons-material/Edit';
@@ -23,29 +21,29 @@ import { useClasses } from '../../../hooks/queries/useClasses';
 import { useDialog } from '../../../providers/DialogContext';
 
 import { AddClassDialog } from './AddClassDialog';
-import { DeleteClassDialog } from './DeleteClassDialog';
-import { RenameClassDialog } from './RenameClassDialog';
+import { ClassItem } from './ClassItem';
+import { RenameSubjectDialog } from './RenameSubjectDialog';
+import { DeleteSubjectDialog } from './DeleteSubjectDialog';
 
 type SubjectItemProps = {
   subject: Subject;
-};
-
-const classGridAreas = {
-  xs: `'className actions'`,
-};
-
-const classGridColumns = {
-  xs: `4fr 1fr`,
+  existingSubjectNames: string[];
 };
 
 export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
   subject,
+  existingSubjectNames,
 }) => {
   const {
     data: correspondingClasses,
     isLoading,
     isError,
   } = useClasses(subject.name);
+
+  const existingClassNames = useMemo(
+    () => (correspondingClasses ? correspondingClasses.map((x) => x.name) : []),
+    [correspondingClasses],
+  );
 
   const { setDialog } = useDialog();
 
@@ -58,10 +56,31 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
               {subject.name}
             </Typography>
             <Stack direction="row" spacing={0} sx={{ alignItems: 'center' }}>
-              <IconButton size="small">
+              <IconButton
+                size="small"
+                onClick={() => {
+                  setDialog({
+                    modalComponent: RenameSubjectDialog,
+                    params: {
+                      currentSubjectName: subject.name,
+                      existingSubjectNames,
+                    },
+                  });
+                }}
+              >
                 <EditIcon fontSize="inherit" />
               </IconButton>
-              <IconButton size="small">
+              <IconButton
+                size="small"
+                onClick={() => {
+                  setDialog({
+                    modalComponent: DeleteSubjectDialog,
+                    params: {
+                      subjectName: subject.name,
+                    },
+                  });
+                }}
+              >
                 <DeleteForeverIcon fontSize="inherit" />
               </IconButton>
             </Stack>
@@ -73,58 +92,20 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
             correspondingClasses.length > 0 ? (
               <List>
                 {correspondingClasses.map((classEntry) => (
-                  <Box
+                  <ClassItem
                     key={classEntry.name}
-                    sx={{
-                      display: 'grid',
-                      gridTemplateAreas: classGridAreas,
-                      gridTemplateColumns: classGridColumns,
-                    }}
-                  >
-                    <Box gridArea="className">
-                      <ListItemButton>
-                        <ListItemText primary={classEntry.name} />
-                      </ListItemButton>
-                    </Box>
-                    <Box gridArea="actions">
-                      <IconButton
-                        aria-label="delete class"
-                        size="small"
-                        onClick={() => {
-                          setDialog({
-                            modalComponent: DeleteClassDialog,
-                            params: {
-                              className: classEntry.name,
-                              correspondingSubjectName: subject.name,
-                            },
-                          });
-                        }}
-                      >
-                        <DeleteForeverIcon fontSize="inherit" />
-                      </IconButton>
-                      <IconButton
-                        aria-label="rename class"
-                        size="small"
-                        onClick={() => {
-                          setDialog({
-                            modalComponent: RenameClassDialog,
-                            params: {
-                              currentClassName: classEntry.name,
-                              correspondingSubjectName: subject.name,
-                            },
-                          });
-                        }}
-                      >
-                        <EditIcon fontSize="inherit" />
-                      </IconButton>
-                    </Box>
-                  </Box>
+                    className={classEntry.name}
+                    existingClassNames={existingClassNames}
+                    subjectName={subject.name}
+                  />
                 ))}
               </List>
             ) : (
-              <Typography>
-                Currently no classes added to this subject.
-              </Typography>
+              <Box my={3}>
+                <Typography align="center" variant="h6">
+                  Currently no classes are added to this subject.
+                </Typography>
+              </Box>
             )
           ) : (
             <Typography>
@@ -142,6 +123,9 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
                   modalComponent: AddClassDialog,
                   params: {
                     correspondingSubjectName: subject.name,
+                    existingClassNames: correspondingClasses?.map(
+                      (x) => x.name,
+                    ),
                   },
                 });
               }}

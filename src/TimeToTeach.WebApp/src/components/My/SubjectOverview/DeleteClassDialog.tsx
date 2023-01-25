@@ -31,7 +31,7 @@ export const DeleteClassDialog: FunctionComponent<DeleteClassModalProps> = ({
 
   return (
     <SimpleFormDialog
-      dialogContentText={`Are you sure  you want to delete the class '${className}' from the subject '${correspondingSubjectName}'?`}
+      dialogContentText={`Are you sure you want to delete the class '${className}' from the subject '${correspondingSubjectName}'?`}
       dialogTitle="Delete class"
       isLoading={isLoading}
       onClose={closeDialog}

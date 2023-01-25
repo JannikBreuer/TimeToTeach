@@ -1,3 +1,6 @@
+// Todo: Currently it sucks that we use relative pathes, because each component that uses links, has to know where he is
+// to build the corresponding url. Find a better solution for that. Why shouldn't we use full routes? and just partiel routes
+// for the router.
 export const routes = {
   public: {
     signIn: 'sign-in',
@@ -8,6 +11,14 @@ export const routes = {
   },
   my: {
     root: '/my',
-    classes: 'classes',
+    subjects: 'subjects',
+    subject: {
+      root: 'subject',
+
+      class: {
+        root: 'class',
+        details: 'details',
+      },
+    },
   },
 };

@@ -1,3 +1,4 @@
+import { RenameSubjectProps } from '../hooks/mutation/useRenameSubject';
 import { httpClient } from '../httpClient';
 import { Subject } from '../types/my/subject';
 
@@ -15,4 +16,13 @@ export function createSubject(name: string) {
 
 export function deleteSubject(name: string) {
   return httpClient.delete(`${subjectBaseUrl}/${name}`);
+}
+
+export function renameSubject(props: RenameSubjectProps) {
+  return httpClient.post<Subject>(
+    `${subjectBaseUrl}/${props.currentSubjectName}/rename`,
+    {
+      newName: props.newSubjectName,
+    },
+  );
 }

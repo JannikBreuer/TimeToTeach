@@ -1,17 +1,39 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import * as subjectApi from '../../services/subjectService';
 import { Subject } from '../../types/my/subject';
 
-type CreateSubjectProps = {
-  subjectName: string;
+export type CreateSubjectProps = {
+  name: string;
 };
 
 const createSubject = async (props: CreateSubjectProps) => {
   return await (
-    await subjectApi.createSubject(props.subjectName)
+    await subjectApi.createSubject(props.name)
   ).data;
 };
 
-export const useCreateSubject = () =>
-  useMutation<Subject, string, CreateSubjectProps>(createSubject);
+type useCreateSubjectProps = {
+  onSuccessCallback?: () => void;
+};
+
+export const useCreateSubject = (props?: useCreateSubjectProps) => {
+  const queryClient = useQueryClient();
+
+  return useMutation<Subject, string, CreateSubjectProps>({
+    mutationFn: createSubject,
+    onSuccess: (newSubject) => {
+      if (props?.onSuccessCallback) {
+        props.onSuccessCallback();
+      }
+
+      queryClient.setQueryData<Subject[]>(['subjects'], (oldData) => {
+        if (!oldData) {
+          return;
+        }
+
+        return [...oldData, newSubject];
+      });
+    },
+  });
+};

@@ -9,6 +9,7 @@ import { ThemeProvider } from './providers/ThemeProvider';
 import { AuthenticationProvider } from './providers/AuthenticationContext';
 import { App } from './app';
 import { DialogProvider } from './providers/DialogContext';
+import { NotificationProvider } from './providers/NotificationContext';
 
 const root = createRoot(document.getElementById('root') as HTMLElement);
 
@@ -31,9 +32,11 @@ root.render(
           <ReactQueryDevtools initialIsOpen />
           <CssBaseline />
           <AuthenticationProvider>
-            <DialogProvider>
-              <App />
-            </DialogProvider>
+            <NotificationProvider>
+              <DialogProvider>
+                <App />
+              </DialogProvider>
+            </NotificationProvider>
           </AuthenticationProvider>
         </QueryClientProvider>
       </ThemeProvider>

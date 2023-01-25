@@ -80,4 +80,23 @@ public class SubjectService : ISubjectService
 
         await this.unitOfWork.SaveChangesAsync();
     }
+
+    public async Task<Result<Subject>> RenameSubjectAsync(string oldSubjectName, string newSubjectName,  Guid teacherId)
+    {
+        var subjectToUpdate = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == oldSubjectName && x.TeacherId == teacherId);
+
+        if (subjectToUpdate == null)
+        {
+            return new Result<Subject>(ResultStatus.NotFound,
+                $"The subject with the name '{oldSubjectName}' could not be found.");
+        }
+
+        subjectToUpdate.Name = newSubjectName;
+
+        this.unitOfWork.SubjectRepository.Update(subjectToUpdate);
+
+        await this.unitOfWork.SaveChangesAsync();
+
+        return new Result<Subject>(subjectToUpdate);
+    }
 }

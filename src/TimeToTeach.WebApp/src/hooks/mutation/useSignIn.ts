@@ -35,7 +35,7 @@ export const useSignIn = () => {
         (data as AxiosResponse<UserProfile, any>).data,
       );
 
-      nav(`${routes.my.root}/${routes.my.classes}`);
+      nav(`${routes.my.root}/${routes.my.subjects}`);
     },
   });
 };

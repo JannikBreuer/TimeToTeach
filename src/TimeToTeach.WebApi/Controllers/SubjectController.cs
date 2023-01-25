@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.WebApi.Models;
 using TimeToTeach.WebApi.Models.Requests;
@@ -66,4 +67,19 @@ public class SubjectController : ApiControllerBase
 
         return this.NotFound(result.ErrorMessage);
     }
+
+        [HttpPost("{name}/rename")]
+        public async Task<ActionResult> Rename([FromRoute] string name ,RenameClassRequest request)
+        {
+            var currentTeacherProfile = await this.GetCurrentTeacherProfileAsync();
+
+            var result = await this.subjectService.RenameSubjectAsync(name, request.NewName, currentTeacherProfile.Id);
+
+            if (result.IsSuccess)
+            {
+                return this.Ok(this.mapper.Map<Subject, SubjectDto>(result.Value));
+            }
+
+            return NotFound(result.ErrorMessage);
+        }
 }

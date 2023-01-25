@@ -12,6 +12,7 @@ export type CreateClassResponse = {
   name: string;
   relatedSubjectName: string;
   createdAt: string;
+  id: string;
 };
 
 type useCreateClassProps = {

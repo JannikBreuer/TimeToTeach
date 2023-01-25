@@ -6,28 +6,24 @@ import {
   useState,
 } from 'react';
 
-import { DialogTester } from '../components/Common/Dialog/DialogTester';
+import { GlobalDialog } from '../components/Common/Dialog/GlobalDialog';
 
 type DialogProps = {
   // eslint-disable-next-line @typescript-eslint/ban-types
   modalComponent: FunctionComponent<any>;
   // eslint-disable-next-line @typescript-eslint/ban-types
-  params: {};
+  params?: {};
 };
 
 type DialogContextProps = {
   setDialog: (props: DialogProps) => void;
-  closeDialog: () => void;
+  closeDialog: VoidFunction;
   dialog: DialogProps | null;
 };
 
 export const DialogContext = createContext<DialogContextProps>({
-  setDialog: () => {
-    // Not implemented yet.
-  },
-  closeDialog: () => {
-    // Not implemented yet.
-  },
+  setDialog: () => ({}),
+  closeDialog: () => ({}),
   dialog: null,
 });
 
@@ -52,7 +48,7 @@ export const DialogProvider: FunctionComponent<PropsWithChildren> = ({
 
   return (
     <DialogContext.Provider value={{ closeDialog, setDialog, dialog }}>
-      <DialogTester />
+      <GlobalDialog />
       {children}
     </DialogContext.Provider>
   );
