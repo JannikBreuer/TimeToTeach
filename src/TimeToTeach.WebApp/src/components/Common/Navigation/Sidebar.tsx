@@ -7,41 +7,22 @@ import {
   Paper,
 } from '@mui/material';
 import { FunctionComponent, PropsWithChildren, useMemo } from 'react';
-import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
-import DashboardIcon from '@mui/icons-material/Dashboard';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import { useLocation } from 'react-router-dom';
 import { blue } from '@mui/material/colors';
 
 import { routes } from '../../../routes';
 
-export const SideBar: FunctionComponent<PropsWithChildren> = () => {
-  const menuItems = useMemo(() => {
-    return [
-      {
-        text: 'Subject Overview',
-        href: `${routes.my.root}/${routes.my.subjects}`,
-        icon: <DashboardIcon />,
-      },
-      {
-        text: 'My Calender',
-        href: 'Calender',
-        icon: <CalendarMonthIcon />,
-      },
-      {
-        text: 'Timetable',
-        href: 'Timeable',
-        icon: <AccessTimeIcon />,
-      },
-      {
-        text: 'To do',
-        href: 'Todo',
-        icon: <FormatListBulletedIcon />,
-      },
-    ];
-  }, []);
+type MenuItem = {
+  text: string;
+  href: string;
+  icon: JSX.Element;
+};
 
+type SideBarProps = {
+  menuItems: MenuItem[];
+};
+
+export const SideBar: FunctionComponent<SideBarProps> = ({ menuItems }) => {
   const { pathname } = useLocation();
 
   const activeTabStyles = {

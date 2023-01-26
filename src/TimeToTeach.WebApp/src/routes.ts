@@ -11,7 +11,12 @@ export const routes = {
   },
   my: {
     root: '/my',
-    subjects: 'subjects',
+
+    personal: {
+      root: 'personal',
+      subjects: 'subjects',
+    },
+
     subject: {
       root: 'subject',
 

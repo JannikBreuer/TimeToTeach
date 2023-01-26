@@ -2,13 +2,13 @@ import { Box } from '@mui/material';
 import { Outlet } from 'react-router-dom';
 
 import { ContentContainer } from '../Container/ContentContainer';
-import { SideBar } from '../Navigation/Sidebar';
+import { PersonalSideBar } from '../Navigation/PersonalSideBar';
 
-export const MyLayout = () => {
+export const PersonalLayout = () => {
   return (
     <>
       <Box sx={{ display: 'flex' }}>
-        <SideBar />
+        <PersonalSideBar />
       </Box>
       <Box sx={{ flexGrow: 1 }}>
         <ContentContainer>

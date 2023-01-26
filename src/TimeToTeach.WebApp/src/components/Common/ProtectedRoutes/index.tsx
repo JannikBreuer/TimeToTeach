@@ -1,18 +1,14 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, Outlet } from 'react-router-dom';
 
 import { useAuthentication } from '../../../providers/AuthenticationContext';
 import { routes } from '../../../routes';
 
-type ProtectedRoutesProps = {
-  outlet: JSX.Element;
-};
-
-export function ProtectedRoutes({ outlet }: ProtectedRoutesProps) {
+export function ProtectedRoutes() {
   const { userProfile } = useAuthentication();
 
   return userProfile?.isAuthenticated ? (
-    outlet
+    <Outlet />
   ) : (
-    <Navigate to={`${routes.public.root}/${routes.public.signIn}`} />
+    <Navigate to={`${routes.public.root}${routes.public.signIn}/`} />
   );
 }

@@ -9,8 +9,9 @@ import { SignUp } from './pages/Public/Authentication/SignUp';
 import { ProtectedRoutes } from './components/Common/ProtectedRoutes';
 import { SubjectOverview } from './pages/My/SubjectOverview';
 import { routes } from './routes';
-import { MyLayout } from './components/Common/Layouts/MyLayout';
+import { PersonalLayout } from './components/Common/Layouts/PersonalLayout';
 import { ClassDetail } from './pages/My/ClassDetail';
+import { ClassLayout } from './components/Common/Layouts/ClassLayout';
 
 export const App = () => {
   return (
@@ -28,20 +29,39 @@ export const App = () => {
           <Route element={<SignIn />} path={routes.public.signIn} />
           <Route element={<SignUp />} path={routes.public.signUp} />
           {/* ---------------------------- My Section ------------------------------ */}
-          <Route element={<MyLayout />} path={routes.my.root}>
-            <Route element={<Navigate to={routes.my.subjects} />} index />
+          <Route element={<ProtectedRoutes />} path={routes.my.root}>
             <Route
-              element={<ProtectedRoutes outlet={<SubjectOverview />} />}
-              path={routes.my.subjects}
+              element={
+                <Navigate
+                  to={`${routes.my.personal.root}/${routes.my.personal.subjects}`}
+                />
+              }
               index
             />
+            <Route element={<PersonalLayout />} path={routes.my.personal.root}>
+              <Route
+                element={<Navigate to={routes.my.personal.subjects} />}
+                index
+              />
+              <Route
+                element={<SubjectOverview />}
+                path={routes.my.personal.subjects}
+                index
+              />
+            </Route>
             <Route path={`${routes.my.subject.root}/:subjectName`}>
               {/* --------------------- Class Section ----------------------------- */}
-              <Route path={`${routes.my.subject.class.root}/:className`}>
+              <Route
+                element={<ClassLayout />}
+                path={`${routes.my.subject.class.root}/:className`}
+              >
+                <Route
+                  element={<Navigate to={routes.my.subject.class.details} />}
+                  index
+                />
                 <Route
                   element={<ClassDetail />}
                   path={routes.my.subject.class.details}
-                  index
                 />
               </Route>
             </Route>
