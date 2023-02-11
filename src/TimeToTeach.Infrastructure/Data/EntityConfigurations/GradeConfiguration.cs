@@ -8,6 +8,6 @@ public class GradeConfiguration : IEntityTypeConfiguration<Grade>
 {
     public void Configure(EntityTypeBuilder<Grade> builder)
     {
-        builder.HasIndex(g => new {g.ClassId, g.StudentId}).IsUnique();
+        builder.HasIndex(g => new {g.ClassId, g.StudentId, g.SubjectId}).IsUnique();
     }
 }

@@ -9,4 +9,6 @@ public class Subject : BaseEntity
     public Teacher Teacher { get; set; }
 
     public IList<Class> Classes { get; set; }
+
+    public IList<Grade> Grades { get; set; }
 }

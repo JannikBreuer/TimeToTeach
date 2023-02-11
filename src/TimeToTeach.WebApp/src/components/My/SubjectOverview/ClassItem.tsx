@@ -1,13 +1,16 @@
 import { Box, ListItemButton, ListItemText, IconButton } from '@mui/material';
 import { FunctionComponent } from 'react';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
+import RemoveIcon from '@mui/icons-material/Remove';
 import EditIcon from '@mui/icons-material/Edit';
+import Tooltip from '@mui/material/Tooltip/Tooltip';
 
 import { useDialog } from '../../../providers/DialogContext';
 import { routes } from '../../../routes';
 
 import { DeleteClassDialog } from './DeleteClassDialog';
 import { RenameClassDialog } from './RenameClassDialog';
+import { RemoveClassFromSubjectDialog } from './RemoveClassFromSubjectDialog';
 
 const classGridAreas = {
   xs: `'className actions'`,
@@ -47,37 +50,56 @@ export const ClassItem: FunctionComponent<ClassItemProps> = ({
         </ListItemButton>
       </Box>
       <Box gridArea="actions">
-        <IconButton
-          aria-label="delete class"
-          size="small"
-          onClick={() => {
-            setDialog({
-              modalComponent: DeleteClassDialog,
-              params: {
-                className,
-                correspondingSubjectName: subjectName,
-              },
-            });
-          }}
-        >
-          <DeleteForeverIcon fontSize="inherit" />
-        </IconButton>
-        <IconButton
-          aria-label="rename class"
-          size="small"
-          onClick={() => {
-            setDialog({
-              modalComponent: RenameClassDialog,
-              params: {
-                currentClassName: className,
-                correspondingSubjectName: subjectName,
-                existingClassNames,
-              },
-            });
-          }}
-        >
-          <EditIcon fontSize="inherit" />
-        </IconButton>
+        <Tooltip title="Remove class">
+          <IconButton
+            aria-label="Remove class"
+            size="small"
+            onClick={() => {
+              setDialog({
+                modalComponent: RemoveClassFromSubjectDialog,
+                params: {
+                  className,
+                  correspondingSubjectName: subjectName,
+                },
+              });
+            }}
+          >
+            <RemoveIcon fontSize="inherit" />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title="Delete class">
+          <IconButton
+            aria-label="delete class"
+            size="small"
+            onClick={() => {
+              setDialog({
+                modalComponent: DeleteClassDialog,
+                params: {
+                  className,
+                },
+              });
+            }}
+          >
+            <DeleteForeverIcon fontSize="inherit" />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title="Rename class">
+          <IconButton
+            aria-label="rename class"
+            size="small"
+            onClick={() => {
+              setDialog({
+                modalComponent: RenameClassDialog,
+                params: {
+                  currentClassName: className,
+                  existingClassNames,
+                },
+              });
+            }}
+          >
+            <EditIcon fontSize="inherit" />
+          </IconButton>
+        </Tooltip>
       </Box>
     </Box>
   );

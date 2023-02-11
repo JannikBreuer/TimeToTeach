@@ -27,13 +27,7 @@ public class AuthController : ApiControllerBase
     {
         var result = await this.authenticationService.RegisterUserAsync(request);
 
-        if (result.IsSuccess)
-        {
-            // Since we don't want to return the database model we are just returning the request model.
-            return Ok(request);
-        }
-
-        return Conflict(result.ErrorMessage);
+        return this.GetActionResultFromResult(result);
     }
 
     [HttpPost("login")]
@@ -43,7 +37,7 @@ public class AuthController : ApiControllerBase
 
         if (!result.IsSuccess)
         {
-            return Unauthorized();
+            return this.Unauthorized();
         }
 
         await this.HttpContext.SignInAsync(
@@ -69,7 +63,7 @@ public class AuthController : ApiControllerBase
     {
         await this.HttpContext.SignOutAsync();
 
-        return Ok();
+        return this.Ok();
     }
 
     [HttpGet("profile")]
@@ -82,17 +76,10 @@ public class AuthController : ApiControllerBase
 
         var email = this.HttpContext.User.Claims.First(x => x.Type == ClaimTypes.Email).Value;
 
-        return Ok(new UserProfileDto
+        return this.Ok(new UserProfileDto
         {
             Email = email,
             IsAuthenticated = true
         });
-    }
-
-    [Authorize]
-    [HttpGet("test")]
-    public ActionResult Test()
-    {
-        return Ok();
     }
 }

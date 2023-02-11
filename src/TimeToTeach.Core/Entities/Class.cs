@@ -6,10 +6,11 @@ public class Class : BaseEntity
 
     public IList<Student> Students { get; set; }
 
-    // It was a business decision that one class always belongs to one subject, so the teacher can manage his things better.
-    public Guid SubjectId { get; set; }
-
-    public Subject Subject { get; set; }
+    public IList<Subject> Subjects { get; set; }
 
     public IList<Grade> Grades { get; set; }
+
+    public Guid TeacherId { get; set; }
+
+    public Teacher Teacher { get; set; }
 }

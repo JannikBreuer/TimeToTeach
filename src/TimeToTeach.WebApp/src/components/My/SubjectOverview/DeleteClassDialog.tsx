@@ -7,12 +7,10 @@ import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
 
 type DeleteClassModalProps = {
   className: string;
-  correspondingSubjectName: string;
 };
 
 export const DeleteClassDialog: FunctionComponent<DeleteClassModalProps> = ({
   className,
-  correspondingSubjectName,
 }) => {
   const { closeDialog } = useDialog();
   const { handleSubmit } = useForm();
@@ -26,12 +24,12 @@ export const DeleteClassDialog: FunctionComponent<DeleteClassModalProps> = ({
   });
 
   const onSubmit = handleSubmit(() => {
-    deleteClass({ name: className, subjectName: correspondingSubjectName });
+    deleteClass({ name: className });
   });
 
   return (
     <SimpleFormDialog
-      dialogContentText={`Are you sure you want to delete the class '${className}' from the subject '${correspondingSubjectName}'?`}
+      dialogContentText={`Are you sure you want to delete the class '${className}'?`}
       dialogTitle="Delete class"
       isLoading={isLoading}
       onClose={closeDialog}

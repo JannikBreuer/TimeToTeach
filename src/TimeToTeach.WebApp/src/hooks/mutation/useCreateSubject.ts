@@ -8,9 +8,7 @@ export type CreateSubjectProps = {
 };
 
 const createSubject = async (props: CreateSubjectProps) => {
-  return await (
-    await subjectApi.createSubject(props.name)
-  ).data;
+  return (await subjectApi.createSubject(props.name)).data;
 };
 
 type useCreateSubjectProps = {

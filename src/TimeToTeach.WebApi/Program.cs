@@ -20,6 +20,13 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.ExpireTimeSpan = TimeSpan.FromHours(20);
         options.SlidingExpiration = true;
         options.Cookie.SameSite = SameSiteMode.None;
+
+        options.Events.OnRedirectToAccessDenied =
+            options.Events.OnRedirectToLogin = c =>
+            {
+                c.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.FromResult<object>(null);
+            };
     });
 
 builder.Services.AddCors(o => o.AddPolicy("fe", pb => pb.WithOrigins("http://localhost:3000").AllowCredentials().AllowAnyMethod().AllowAnyHeader()));

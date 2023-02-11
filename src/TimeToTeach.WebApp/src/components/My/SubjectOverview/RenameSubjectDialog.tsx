@@ -9,13 +9,13 @@ import {
 import { useDialog } from '../../../providers/DialogContext';
 import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
 
-type RenameSubjectModalProps = {
+type RenameSubjectDialogProps = {
   currentSubjectName: string;
   existingSubjectNames: string[];
 };
 
 export const RenameSubjectDialog: FunctionComponent<
-  RenameSubjectModalProps
+  RenameSubjectDialogProps
 > = ({ currentSubjectName, existingSubjectNames }) => {
   const {
     register,

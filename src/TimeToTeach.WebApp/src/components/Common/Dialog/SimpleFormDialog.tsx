@@ -34,25 +34,28 @@ export const SimpleFormDialog: FunctionComponent<
       <Dialog fullWidth open onClose={onClose}>
         <DialogTitle>{dialogTitle}</DialogTitle>
         <Box component="form">
-          <DialogContent>
-            {dialogContentText && (
-              <DialogContentText>{dialogContentText}</DialogContentText>
-            )}
-            {children}
-          </DialogContent>
-          <DialogActions>
-            <Button variant="contained" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button type="submit" variant="contained" onClick={onSubmit}>
-              Submit
-            </Button>
-          </DialogActions>
+          {isLoading ? (
+            <CircularProgress />
+          ) : (
+            <Box>
+              <DialogContent>
+                {dialogContentText && (
+                  <DialogContentText>{dialogContentText}</DialogContentText>
+                )}
+                {children}
+              </DialogContent>
+              <DialogActions>
+                <Button variant="contained" onClick={onClose}>
+                  Cancel
+                </Button>
+                <Button type="submit" variant="contained" onClick={onSubmit}>
+                  Submit
+                </Button>
+              </DialogActions>
+            </Box>
+          )}
         </Box>
       </Dialog>
-      <Backdrop open={isLoading}>
-        <CircularProgress />
-      </Backdrop>
     </>
   );
 };

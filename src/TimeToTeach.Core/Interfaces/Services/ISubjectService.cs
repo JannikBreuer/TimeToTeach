@@ -15,5 +15,11 @@ public interface ISubjectService
 
     Task DeleteSubjectsAsync(IList<Subject> subjectsToDelete);
 
+    Task<Result<Subject>> RemoveClassFromSubjectAsync(string subjectName, string className, Guid teacherId);
+
+    Task<Result<Subject>> AddClassToSubjectAsync(string subjectName, string className, Guid teacherId);
+
     Task<Result<Subject>> RenameSubjectAsync(string oldSubjectName, string newSubjectName, Guid teacherId);
+
+    Task<Result<IList<Class>>> GetClassesFromSubjectAsync(string subjectName, Guid teacherId);
 }

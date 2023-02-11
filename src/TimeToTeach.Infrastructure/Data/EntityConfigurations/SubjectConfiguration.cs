@@ -11,6 +11,6 @@ public class SubjectConfiguration: IEntityTypeConfiguration<Subject>
         builder.Property(x => x.Name).IsRequired()
             .HasMaxLength(50);
 
-        builder.HasMany(x => x.Classes).WithOne(x => x.Subject).OnDelete(DeleteBehavior.Restrict);
+        builder.HasMany(x => x.Grades).WithOne(x => x.Subject).OnDelete(DeleteBehavior.Restrict);
     }
 }

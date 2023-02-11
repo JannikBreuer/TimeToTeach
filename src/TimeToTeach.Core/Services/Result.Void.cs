@@ -2,8 +2,6 @@
 
 public class Result : Result<Result>
 {
-    public Result() : base() { }
-
     public static Result Success()
     {
         return new Result();

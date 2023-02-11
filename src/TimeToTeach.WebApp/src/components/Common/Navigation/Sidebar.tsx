@@ -6,11 +6,9 @@ import {
   ListItemText,
   Paper,
 } from '@mui/material';
-import { FunctionComponent, PropsWithChildren, useMemo } from 'react';
+import { FunctionComponent } from 'react';
 import { useLocation } from 'react-router-dom';
 import { blue } from '@mui/material/colors';
-
-import { routes } from '../../../routes';
 
 type MenuItem = {
   text: string;
@@ -20,9 +18,13 @@ type MenuItem = {
 
 type SideBarProps = {
   menuItems: MenuItem[];
+  topInfoBox?: JSX.Element;
 };
 
-export const SideBar: FunctionComponent<SideBarProps> = ({ menuItems }) => {
+export const SideBar: FunctionComponent<SideBarProps> = ({
+  menuItems,
+  topInfoBox,
+}) => {
   const { pathname } = useLocation();
 
   const activeTabStyles = {
@@ -32,6 +34,7 @@ export const SideBar: FunctionComponent<SideBarProps> = ({ menuItems }) => {
   return (
     <Paper elevation={3} sx={{ width: '250px', mt: 2, mb: 2, ml: 2 }}>
       <List>
+        {topInfoBox && topInfoBox}
         {menuItems.map((menuItem) => (
           <ListItem
             key={menuItem.href}

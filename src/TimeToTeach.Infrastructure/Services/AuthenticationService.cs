@@ -25,16 +25,21 @@ public class AuthenticationService : IAuthenticationService
 
         var encryptedPassword = this.GetEncryptPassword(user.Password);
 
-        await this.unitOfWork.IdentityUserRepository.AddAsync(new IdentityUser
+        var newIdentityUser = new IdentityUser
         {
             Email = user.Email,
             PasswordHash = encryptedPassword.PasswordHash,
             PasswordSalt = encryptedPassword.PasswordSalt,
-            Teacher = new Teacher
-            {
-                Email = user.Email,
-            }
-        });
+            Id = Guid.NewGuid()
+        };
+
+        newIdentityUser.Teacher = new Teacher
+        {
+            IdentityUserId = newIdentityUser.Id,
+            Email = newIdentityUser.Email
+        };
+
+        await this.unitOfWork.IdentityUserRepository.AddAsync(newIdentityUser);
 
         await this.unitOfWork.SaveChangesAsync();
 

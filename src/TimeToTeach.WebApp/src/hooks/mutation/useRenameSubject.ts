@@ -9,9 +9,7 @@ export type RenameSubjectProps = {
 };
 
 const renameSubject = async (props: RenameSubjectProps) => {
-  return await (
-    await subjectApi.renameSubject(props)
-  ).data;
+  return (await subjectApi.renameSubject(props)).data;
 };
 
 type useRenameSubjectProps = {

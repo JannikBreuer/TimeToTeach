@@ -20,9 +20,7 @@ type useCreateClassProps = {
 };
 
 const createClass = async (props: CreateClassProps) => {
-  return await (
-    await classApi.createClass(props)
-  ).data;
+  return (await classApi.createClass(props)).data;
 };
 
 export const useCreateClass = (props?: useCreateClassProps) => {
@@ -41,7 +39,7 @@ export const useCreateClass = (props?: useCreateClassProps) => {
       }
 
       queryClient.setQueryData<ClassDetail[]>(
-        ['classes', { subjectName: newClass.relatedSubjectName }],
+        ['classesBySubject', { subjectName: newClass.relatedSubjectName }],
         (oldData) => {
           if (!oldData) {
             return;
@@ -50,6 +48,14 @@ export const useCreateClass = (props?: useCreateClassProps) => {
           return [...oldData, newClassDetail];
         },
       );
+
+      queryClient.setQueryData<ClassDetail[]>(['classes'], (oldData) => {
+        if (!oldData) {
+          return;
+        }
+
+        return [...oldData, newClassDetail];
+      });
     },
   });
 };

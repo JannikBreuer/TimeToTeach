@@ -5,7 +5,6 @@ import { ClassDetail } from '../../types/my/class';
 
 export type DeleteClassProps = {
   name: string;
-  subjectName: string;
 };
 
 const deleteClass = async (props: DeleteClassProps) => {
@@ -28,16 +27,15 @@ export const useDeleteClass = (props?: useDeleteClassProps) => {
         props.onSuccessCallback();
       }
 
-      queryClient.setQueryData<ClassDetail[]>(
-        ['classes', { subjectName: request.subjectName }],
-        (oldData) => {
-          if (!oldData) {
-            return;
-          }
+      queryClient.setQueryData<ClassDetail[]>(['classes'], (oldData) => {
+        if (!oldData) {
+          return;
+        }
 
-          return oldData.filter((x) => x.name !== request.name);
-        },
-      );
+        return oldData.filter((x) => x.name !== request.name);
+      });
+
+      queryClient.invalidateQueries({ queryKey: ['classesBySubject'] });
     },
   });
 };

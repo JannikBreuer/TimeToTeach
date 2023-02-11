@@ -6,4 +6,7 @@ public class CreateClassRequest
 {
     [Required]
     public string Name { get; set; }
+
+    [Required]
+    public string SubjectName { get; set; }
 }

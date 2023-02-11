@@ -8,6 +8,7 @@ import {
   Skeleton,
   Button,
   Stack,
+  Tooltip,
 } from '@mui/material';
 import { blue } from '@mui/material/colors';
 import { FunctionComponent, useMemo } from 'react';
@@ -19,8 +20,9 @@ import AddIcon from '@mui/icons-material/Add';
 import { Subject } from '../../../types/my/subject';
 import { useClasses } from '../../../hooks/queries/useClasses';
 import { useDialog } from '../../../providers/DialogContext';
+import { useClassesBySubject } from '../../../hooks/queries/useClassesBySubject';
 
-import { AddClassDialog } from './AddClassDialog';
+import { CreateAddClassDialog } from './CreateAddClassDialog';
 import { ClassItem } from './ClassItem';
 import { RenameSubjectDialog } from './RenameSubjectDialog';
 import { DeleteSubjectDialog } from './DeleteSubjectDialog';
@@ -35,14 +37,19 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
   existingSubjectNames,
 }) => {
   const {
-    data: correspondingClasses,
-    isLoading,
-    isError,
-  } = useClasses(subject.name);
+    data: classes,
+    isLoading: isLoadingClasses,
+    isError: isErrorLoadingClasses,
+  } = useClasses();
+  const {
+    data: existingSubjectClasses,
+    isLoading: isLoadingExistingSubjectClasses,
+    isError: isErrorLoadingExistingSubjectClasses,
+  } = useClassesBySubject(subject.name);
 
   const existingClassNames = useMemo(
-    () => (correspondingClasses ? correspondingClasses.map((x) => x.name) : []),
-    [correspondingClasses],
+    () => (classes ? classes.map((x) => x.name) : []),
+    [classes],
   );
 
   const { setDialog } = useDialog();
@@ -56,42 +63,47 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
               {subject.name}
             </Typography>
             <Stack direction="row" spacing={0} sx={{ alignItems: 'center' }}>
-              <IconButton
-                size="small"
-                onClick={() => {
-                  setDialog({
-                    modalComponent: RenameSubjectDialog,
-                    params: {
-                      currentSubjectName: subject.name,
-                      existingSubjectNames,
-                    },
-                  });
-                }}
-              >
-                <EditIcon fontSize="inherit" />
-              </IconButton>
-              <IconButton
-                size="small"
-                onClick={() => {
-                  setDialog({
-                    modalComponent: DeleteSubjectDialog,
-                    params: {
-                      subjectName: subject.name,
-                    },
-                  });
-                }}
-              >
-                <DeleteForeverIcon fontSize="inherit" />
-              </IconButton>
+              <Tooltip title="Rename subject">
+                <IconButton
+                  size="small"
+                  onClick={() => {
+                    setDialog({
+                      modalComponent: RenameSubjectDialog,
+                      params: {
+                        currentSubjectName: subject.name,
+                        existingSubjectNames,
+                      },
+                    });
+                  }}
+                >
+                  <EditIcon fontSize="inherit" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Delete subject">
+                <IconButton
+                  size="small"
+                  onClick={() => {
+                    setDialog({
+                      modalComponent: DeleteSubjectDialog,
+                      params: {
+                        subjectName: subject.name,
+                      },
+                    });
+                  }}
+                >
+                  <DeleteForeverIcon fontSize="inherit" />
+                </IconButton>
+              </Tooltip>
             </Stack>
           </Stack>
           <Divider />
-          {isLoading ? (
+          {isLoadingClasses || isLoadingExistingSubjectClasses ? (
             <Skeleton />
-          ) : !isError ? (
-            correspondingClasses.length > 0 ? (
+          ) : !isErrorLoadingClasses &&
+            !isErrorLoadingExistingSubjectClasses ? (
+            existingSubjectClasses.length > 0 ? (
               <List>
-                {correspondingClasses.map((classEntry) => (
+                {existingSubjectClasses.map((classEntry) => (
                   <ClassItem
                     key={classEntry.name}
                     className={classEntry.name}
@@ -120,10 +132,11 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
               variant="contained"
               onClick={() => {
                 setDialog({
-                  modalComponent: AddClassDialog,
+                  modalComponent: CreateAddClassDialog,
                   params: {
                     correspondingSubjectName: subject.name,
-                    existingClassNames: correspondingClasses?.map(
+                    existingClassNames: classes?.map((x) => x.name),
+                    existingSubjectClassNames: existingSubjectClasses?.map(
                       (x) => x.name,
                     ),
                   },

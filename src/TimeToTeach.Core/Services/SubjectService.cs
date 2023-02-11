@@ -20,7 +20,7 @@ public class SubjectService : ISubjectService
     {
         if (await this.unitOfWork.SubjectRepository.AnyAsync(x => x.Name == name && x.TeacherId == teacherId))
         {
-            return new Result<Subject>(ResultStatus.Conflict, "A subject with the name already exists!");
+            return new Result<Subject>(ResultStatus.Conflict, $"A subject with the name '{name}' already exists!");
         }
 
         var subject = new Subject
@@ -48,6 +48,15 @@ public class SubjectService : ISubjectService
         return await this.unitOfWork.SubjectRepository.FindMultipleAsync(x => x.TeacherId == teacherId);
     }
 
+    public async Task<Result<IList<Class>>> GetClassesFromSubjectAsync(string subjectName, Guid teacherId)
+    {
+        var result = await this.unitOfWork.SubjectRepository.FindIncludeClassesAsync(x => x.Name == subjectName && x.TeacherId == teacherId);
+
+        return result == null
+            ? new Result<IList<Class>>(ResultStatus.NotFound, $"A subject with the name '{subjectName} does not exists!'")
+            : new Result<IList<Class>>(result.Classes);
+    }
+
     public async Task<Result> DeleteAsync(string name, Guid teacherId)
     {
         var subject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == name && x.TeacherId == teacherId);
@@ -56,10 +65,6 @@ public class SubjectService : ISubjectService
         {
             return Result.NotFound($"Can not delete the subject with the name '{name}' since the subject does not exist.");
         }
-
-        var classes = await this.unitOfWork.ClassRepository.FindMultipleAsync(x => x.Subject.Name == name && x.Subject.TeacherId == teacherId);
-
-        await this.classService.DeleteClassesAsync(classes);
 
         this.unitOfWork.SubjectRepository.Delete(subject);
 
@@ -81,7 +86,61 @@ public class SubjectService : ISubjectService
         await this.unitOfWork.SaveChangesAsync();
     }
 
-    public async Task<Result<Subject>> RenameSubjectAsync(string oldSubjectName, string newSubjectName,  Guid teacherId)
+    public async Task<Result<Subject>> AddClassToSubjectAsync(string subjectName, string className, Guid teacherId)
+    {
+        var subjectToUpdate = await this.unitOfWork.SubjectRepository.FindIncludeClassesAsync(x => x.Name == subjectName && x.TeacherId == teacherId);
+
+        if (subjectToUpdate == null)
+        {
+            return new Result<Subject>(ResultStatus.NotFound,
+                $"The subject with the name '{subjectName}' could not be found.");
+        }
+
+        var classToAdd = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == className && x.TeacherId == teacherId);
+
+        if (classToAdd == null)
+        {
+            return new Result<Subject>(ResultStatus.NotFound, $"The class with the name '{className} could not be found'.");
+        }
+
+        if (subjectToUpdate.Classes.Contains(classToAdd))
+        {
+            return new Result<Subject>(ResultStatus.Conflict, $"The subject '{subjectName}' already contains the class {className}'.");
+        }
+
+        subjectToUpdate.Classes.Add(classToAdd);
+
+        await this.unitOfWork.SaveChangesAsync();
+
+        return new Result<Subject>(subjectToUpdate);
+    }
+
+    public async Task<Result<Subject>> RemoveClassFromSubjectAsync(string subjectName, string className, Guid teacherId)
+    {
+        var subjectToUpdate = await this.unitOfWork.SubjectRepository.FindIncludeClassesAsync(x => x.Name == subjectName && x.TeacherId == teacherId);
+
+        if (subjectToUpdate == null)
+        {
+            return new Result<Subject>(ResultStatus.NotFound,
+                $"The subject with the name '{subjectName}' could not be found.");
+        }
+
+        var classToDelete = subjectToUpdate.Classes.FirstOrDefault(x => x.Name == className);
+
+        if (classToDelete == null)
+        {
+            return new Result<Subject>(ResultStatus.NotFound,
+                $"The class with the name '{className}' could not be found.");
+        }
+
+        subjectToUpdate.Classes.Remove(classToDelete);
+
+        await this.unitOfWork.SaveChangesAsync();
+
+        return new Result<Subject>(subjectToUpdate);
+    }
+
+    public async Task<Result<Subject>> RenameSubjectAsync(string oldSubjectName, string newSubjectName, Guid teacherId)
     {
         var subjectToUpdate = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == oldSubjectName && x.TeacherId == teacherId);
 

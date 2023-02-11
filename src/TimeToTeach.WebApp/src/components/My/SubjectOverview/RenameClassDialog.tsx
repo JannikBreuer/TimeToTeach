@@ -17,7 +17,6 @@ type RenameClassModalProps = {
 
 export const RenameClassDialog: FunctionComponent<RenameClassModalProps> = ({
   currentClassName,
-  correspondingSubjectName,
   existingClassNames,
 }) => {
   const {
@@ -38,7 +37,6 @@ export const RenameClassDialog: FunctionComponent<RenameClassModalProps> = ({
 
   const onSubmit = handleSubmit((data) => {
     data.currentClassName = currentClassName;
-    data.subjectName = correspondingSubjectName;
 
     renameClass(data);
   });

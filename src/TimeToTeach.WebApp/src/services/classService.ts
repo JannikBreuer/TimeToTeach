@@ -7,7 +7,7 @@ import { RenameClassProps } from '../hooks/mutation/useRenameClass';
 import { httpClient } from '../httpClient';
 import { ClassDetail } from '../types/my/class';
 
-const subjectBaseUrl = '/subjects';
+const classBaseUrl = '/classes';
 
 // export function getClasses(subjectName: string) {
 //   return httpClient.get<ClassOverview[]>(
@@ -16,29 +16,22 @@ const subjectBaseUrl = '/subjects';
 // }
 
 export function createClass(props: CreateClassProps) {
-  return httpClient.post<CreateClassResponse>(
-    `${subjectBaseUrl}/${props.subjectName}/classes`,
-    {
-      ...props,
-    },
-  );
+  return httpClient.post<CreateClassResponse>(`${classBaseUrl}`, {
+    ...props,
+  });
 }
 
 export function deleteClass(props: DeleteClassProps) {
-  return httpClient.delete(
-    `${subjectBaseUrl}/${props.subjectName}/classes/${props.name}`,
-  );
+  return httpClient.delete(`${classBaseUrl}/${props.name}`);
 }
 
-export function getClasses(subjectName: string) {
-  return httpClient.get<ClassDetail[]>(
-    `${subjectBaseUrl}/${subjectName}/classes`,
-  );
+export function getClasses() {
+  return httpClient.get<ClassDetail[]>(`${classBaseUrl}`);
 }
 
 export function renameClass(props: RenameClassProps) {
   return httpClient.post<ClassDetail>(
-    `${subjectBaseUrl}/${props.subjectName}/classes/${props.currentClassName}/rename`,
+    `${classBaseUrl}/${props.currentClassName}/rename`,
     {
       newName: props.newClassName,
     },

@@ -13,21 +13,14 @@ public class ClassService : IClassService
         this.unitOfWork = unitOfWork;
     }
 
-    public async Task<Result<IList<Class>>> GetListBySubjectAsync(string subjectName, Guid teacherId)
+    public async Task<Result<IList<Class>>> GetList(Guid teacherId)
     {
-        var subject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == subjectName && x.TeacherId == teacherId);
-
-        if (subject == null)
-        {
-            return new Result<IList<Class>>(ResultStatus.NotFound, $"A subject with the name '{subjectName}' does not exist.");
-        }
-
-        var classes = await this.unitOfWork.ClassRepository.FindMultipleAsync(x => x.SubjectId == subject.Id);
+        var classes = await this.unitOfWork.ClassRepository.FindMultipleAsync(x => x.TeacherId == teacherId);
 
         return new Result<IList<Class>>(classes);
     }
 
-    public async Task<Result<Class>> CreateAsync(string name, string subjectName, Guid teacherId)
+    public async Task<Result<Class>> CreateAsync(string name, Guid teacherId, string subjectName)
     {
         var existingSubject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == subjectName && x.TeacherId == teacherId);
 
@@ -36,7 +29,7 @@ public class ClassService : IClassService
             return new Result<Class>(ResultStatus.NotFound, $"Subject with the name '{subjectName}' does not exist.");
         }
 
-        if (await this.unitOfWork.ClassRepository.AnyAsync(x => x.Name == name && x.SubjectId == existingSubject.Id))
+        if (await this.unitOfWork.ClassRepository.AnyAsync(x => x.Name == name && x.TeacherId == teacherId))
         {
             return new Result<Class>(ResultStatus.Conflict, "A class with the name already exists!");
         }
@@ -44,7 +37,8 @@ public class ClassService : IClassService
         var newClass = new Class
         {
             Name = name,
-            SubjectId = existingSubject.Id,
+            Subjects = new List<Subject> { existingSubject },
+            TeacherId = teacherId
         };
 
         await this.unitOfWork.ClassRepository.AddAsync(newClass);
@@ -54,15 +48,16 @@ public class ClassService : IClassService
         return new Result<Class>(newClass);
     }
 
-    public async Task<Result> DeleteAsync(string name, string subjectName, Guid teacherId)
+    public async Task<Result> DeleteAsync(string name, Guid teacherId)
     {
-        var existingClass = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == name && x.Subject.Name == subjectName && x.Subject.TeacherId == teacherId);
+        var existingClass = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == name && x.TeacherId == teacherId);
 
         if (existingClass == null)
         {
             return Result.NotFound($"A class with the name '{name}' does not exist.");
         }
 
+        // Delete all grades that are related with this class
         await this.unitOfWork.GradeRepository.DeleteWhereAsync(x => x.Class.Id == existingClass.Id);
 
         this.unitOfWork.ClassRepository.Delete(existingClass);
@@ -85,14 +80,14 @@ public class ClassService : IClassService
         await this.unitOfWork.SaveChangesAsync();
     }
 
-    public async Task<Result<Class>> RenameClassAsync(string subjectName, string oldClassName, string newClassName, Guid teacherId)
+    public async Task<Result<Class>> RenameClassAsync(string oldClassName, string newClassName, Guid teacherId)
     {
-        var classToUpdate = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == oldClassName && x.Subject.Name == subjectName && x.Subject.TeacherId == teacherId);
+        var classToUpdate = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == oldClassName && x.TeacherId == teacherId);
 
         if (classToUpdate == null)
         {
             return new Result<Class>(ResultStatus.NotFound,
-                $"The subject with the name '{subjectName}' or the corresponding class with the name '{oldClassName}' could not be found.");
+                $"The class with the name '{oldClassName}' could not be found.");
         }
 
         classToUpdate.Name = newClassName;

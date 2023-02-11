@@ -25,6 +25,25 @@ namespace TimeToTeach.Migrations.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Class",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    TeacherId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Class", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Class_Teacher_TeacherId",
+                        column: x => x.TeacherId,
+                        principalTable: "Teacher",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "IdentityUser",
                 columns: table => new
                 {
@@ -84,25 +103,6 @@ namespace TimeToTeach.Migrations.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Class",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    SubjectId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Class", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Class_Subject_SubjectId",
-                        column: x => x.SubjectId,
-                        principalTable: "Subject",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "ClassStudent",
                 columns: table => new
                 {
@@ -127,12 +127,37 @@ namespace TimeToTeach.Migrations.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ClassSubject",
+                columns: table => new
+                {
+                    ClassesId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    SubjectsId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ClassSubject", x => new { x.ClassesId, x.SubjectsId });
+                    table.ForeignKey(
+                        name: "FK_ClassSubject_Class_ClassesId",
+                        column: x => x.ClassesId,
+                        principalTable: "Class",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ClassSubject_Subject_SubjectsId",
+                        column: x => x.SubjectsId,
+                        principalTable: "Subject",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Grade",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Number = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     StudentId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    SubjectId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ClassId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
                 },
                 constraints: table =>
@@ -150,12 +175,18 @@ namespace TimeToTeach.Migrations.Migrations
                         principalTable: "Student",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Grade_Subject_SubjectId",
+                        column: x => x.SubjectId,
+                        principalTable: "Subject",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Class_SubjectId",
+                name: "IX_Class_TeacherId",
                 table: "Class",
-                column: "SubjectId");
+                column: "TeacherId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ClassStudent_StudentsId",
@@ -163,15 +194,25 @@ namespace TimeToTeach.Migrations.Migrations
                 column: "StudentsId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Grade_ClassId_StudentId",
+                name: "IX_ClassSubject_SubjectsId",
+                table: "ClassSubject",
+                column: "SubjectsId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Grade_ClassId_StudentId_SubjectId",
                 table: "Grade",
-                columns: new[] { "ClassId", "StudentId" },
+                columns: new[] { "ClassId", "StudentId", "SubjectId" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Grade_StudentId",
                 table: "Grade",
                 column: "StudentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Grade_SubjectId",
+                table: "Grade",
+                column: "SubjectId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_IdentityUser_Email",
@@ -207,6 +248,9 @@ namespace TimeToTeach.Migrations.Migrations
         {
             migrationBuilder.DropTable(
                 name: "ClassStudent");
+
+            migrationBuilder.DropTable(
+                name: "ClassSubject");
 
             migrationBuilder.DropTable(
                 name: "Grade");

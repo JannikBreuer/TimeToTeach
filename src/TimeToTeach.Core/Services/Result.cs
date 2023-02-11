@@ -21,7 +21,7 @@ public class Result<T>
         this.Status = resultStatus;
     }
 
-    public T Value { get; init; }
+    public T Value { get; set; }
 
     public string SuccessMessage { get; init; }
 
@@ -30,6 +30,12 @@ public class Result<T>
 
     public bool IsSuccess => Status == ResultStatus.Ok;
 
+    public Result<TDestination> Map<TDestination>(Func<T, TDestination> func)
+    {
+        return this.IsSuccess
+            ? new Result<TDestination>(func(this.Value), this.SuccessMessage)
+            : new Result<TDestination>(this.Status, this.ErrorMessage);
+    }
 }
 
 public enum ResultStatus

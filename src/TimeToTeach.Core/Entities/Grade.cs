@@ -8,7 +8,11 @@ public class Grade : BaseEntity
 
     public Guid StudentId { get; set; }
 
-    public Guid ClassId { get; set; }
+    public Guid SubjectId { get; set; }
+
+    public Subject Subject { get; set; }
 
     public Class Class { get; set; }
+
+    public Guid ClassId { get; set; }
 }

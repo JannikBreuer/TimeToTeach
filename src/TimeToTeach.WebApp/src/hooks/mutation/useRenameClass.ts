@@ -5,14 +5,11 @@ import { ClassDetail } from '../../types/my/class';
 
 export type RenameClassProps = {
   currentClassName: string;
-  subjectName: string;
   newClassName: string;
 };
 
 const renameClass = async (props: RenameClassProps) => {
-  return await (
-    await classApi.renameClass(props)
-  ).data;
+  return (await classApi.renameClass(props)).data;
 };
 
 type useRenameClassProps = {
@@ -29,19 +26,18 @@ export const useRenameClass = (props?: useRenameClassProps) => {
         props.onSuccessCallback();
       }
 
-      queryClient.setQueryData<ClassDetail[]>(
-        ['classes', { subjectName: request.subjectName }],
-        (oldData) => {
-          if (!oldData) {
-            return;
-          }
+      queryClient.invalidateQueries({ queryKey: ['classesBySubject'] });
 
-          return [
-            ...oldData.filter((x) => x.name !== request.currentClassName),
-            renamedClass,
-          ];
-        },
-      );
+      queryClient.setQueryData<ClassDetail[]>(['classes'], (oldData) => {
+        if (!oldData) {
+          return;
+        }
+
+        return [
+          ...oldData.filter((x) => x.name !== request.currentClassName),
+          renamedClass,
+        ];
+      });
     },
   });
 };

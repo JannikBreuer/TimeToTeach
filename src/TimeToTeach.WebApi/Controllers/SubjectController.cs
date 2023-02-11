@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
+using TimeToTeach.Core.Services;
 using TimeToTeach.WebApi.Models;
 using TimeToTeach.WebApi.Models.Requests;
 
@@ -31,16 +32,7 @@ public class SubjectController : ApiControllerBase
 
         var result = await this.subjectService.CreateSubjectAsync(request.Name, teacherProfile.Id);
 
-        if (result.IsSuccess)
-        {
-            return this.Ok(new SubjectDto
-            {
-                CreatedAt = result.Value.CreatedAt,
-                Name = result.Value.Name
-            });
-        }
-
-        return this.Conflict(result.ErrorMessage);
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Subject, SubjectDto>));
     }
 
     [HttpGet]
@@ -60,26 +52,46 @@ public class SubjectController : ApiControllerBase
 
         var result = await this.subjectService.DeleteAsync(name, teacherProfile.Id);
 
-        if (result.IsSuccess)
-        {
-            return this.NoContent();
-        }
-
-        return this.NotFound(result.ErrorMessage);
+        return this.GetActionResultFromResult(result);
     }
 
-        [HttpPost("{name}/rename")]
-        public async Task<ActionResult> Rename([FromRoute] string name ,RenameClassRequest request)
-        {
-            var currentTeacherProfile = await this.GetCurrentTeacherProfileAsync();
+    [HttpPost("{name}/rename")]
+    public async Task<ActionResult> Rename([FromRoute] string name, RenameSubjectRequest request)
+    {
+        var currentTeacherProfile = await this.GetCurrentTeacherProfileAsync();
 
-            var result = await this.subjectService.RenameSubjectAsync(name, request.NewName, currentTeacherProfile.Id);
+        var result = await this.subjectService.RenameSubjectAsync(name, request.NewName, currentTeacherProfile.Id);
 
-            if (result.IsSuccess)
-            {
-                return this.Ok(this.mapper.Map<Subject, SubjectDto>(result.Value));
-            }
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Subject, SubjectDto>));
+    }
 
-            return NotFound(result.ErrorMessage);
-        }
+    [HttpGet("{subjectName}/classes")]
+    public async Task<ActionResult> GetClassesFromSubject([FromRoute] string subjectName)
+    {
+        var currentTeacherProfile = await this.GetCurrentTeacherProfileAsync();
+
+        var result = await this.subjectService.GetClassesFromSubjectAsync(subjectName, currentTeacherProfile.Id);
+
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<IList<Class>, IList<ClassDto>>));
+    }
+
+    [HttpPut("{name}/classes")]
+    public async Task<ActionResult> AddClass([FromRoute] string name, AddClassToSubjectRequest request)
+    {
+        var currentTeacherProfile = await this.GetCurrentTeacherProfileAsync();
+
+        var result = await this.subjectService.AddClassToSubjectAsync(name, request.ClassName, currentTeacherProfile.Id);
+
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Subject, SubjectWithClassesDto>));
+    }
+
+    [HttpDelete("{name}/classes/{className}")]
+    public async Task<ActionResult> RemoveClass([FromRoute] string name, [FromRoute] string className)
+    {
+        var currentTeacherProfile = await this.GetCurrentTeacherProfileAsync();
+
+        var result = await this.subjectService.RemoveClassFromSubjectAsync(name, className, currentTeacherProfile.Id);
+
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Subject, SubjectWithClassesDto>));
+    }
 }
