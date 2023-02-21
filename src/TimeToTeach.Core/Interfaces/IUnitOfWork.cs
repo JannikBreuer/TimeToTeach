@@ -9,6 +9,7 @@ public interface IUnitOfWork
     IGradeRepository GradeRepository { get; }
     IClassRepository ClassRepository { get; }
     ISubjectRepository SubjectRepository { get; }
+    IStudentRepository StudentRepository { get; }
 
     Task<int> SaveChangesAsync();
 }

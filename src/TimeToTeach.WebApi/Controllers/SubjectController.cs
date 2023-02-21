@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
-using TimeToTeach.Core.Services;
 using TimeToTeach.WebApi.Models;
 using TimeToTeach.WebApi.Models.Requests;
 

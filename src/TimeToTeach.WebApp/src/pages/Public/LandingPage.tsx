@@ -1,10 +1,10 @@
 import { Typography } from '@mui/material';
 
-import { ContentContainer } from '../../components/Common/Container/ContentContainer';
+import { PublicContainer } from '../../components/Common/Container/PublicContainer';
 
 export const LandingPage = () => {
   return (
-    <ContentContainer>
+    <PublicContainer>
       <Typography variant="h4">Über uns:</Typography>
       <Typography>
         Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy
@@ -17,6 +17,6 @@ export const LandingPage = () => {
         rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem
         ipsum dolor sit amet.
       </Typography>
-    </ContentContainer>
+    </PublicContainer>
   );
 };

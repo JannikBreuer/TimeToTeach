@@ -11,5 +11,7 @@ export const LinkBehavior = forwardRef<
   }
 >(({ href, ...other }, ref) => {
   // Map href (MUI) -> to (react-router)
-  return <RouterLink ref={ref} to={href} {...other} />;
+  return (
+    <RouterLink ref={ref} className="router-link-tests" to={href} {...other} />
+  );
 });

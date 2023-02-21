@@ -43,8 +43,6 @@ public class SubjectService : ISubjectService
 
     public async Task<IList<Subject>> GetListAsync(Guid teacherId)
     {
-        ArgumentNullException.ThrowIfNull(teacherId);
-
         return await this.unitOfWork.SubjectRepository.FindMultipleAsync(x => x.TeacherId == teacherId);
     }
 

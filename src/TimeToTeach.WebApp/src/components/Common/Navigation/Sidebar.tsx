@@ -10,6 +10,8 @@ import { FunctionComponent } from 'react';
 import { useLocation } from 'react-router-dom';
 import { blue } from '@mui/material/colors';
 
+import { LinkBehavior } from '../Links/LinkBehavior';
+
 type MenuItem = {
   text: string;
   href: string;
@@ -40,7 +42,7 @@ export const SideBar: FunctionComponent<SideBarProps> = ({
             key={menuItem.href}
             sx={pathname.includes(menuItem.href) ? activeTabStyles : {}}
           >
-            <ListItemButton href={menuItem.href}>
+            <ListItemButton component={LinkBehavior} href={menuItem.href}>
               <ListItemIcon>{menuItem.icon}</ListItemIcon>
               <ListItemText>{menuItem.text}</ListItemText>
             </ListItemButton>

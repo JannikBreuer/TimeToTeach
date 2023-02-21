@@ -2,6 +2,7 @@ import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import PeopleIcon from '@mui/icons-material/People';
 import { useMemo } from 'react';
 
 import { routes } from '../../../routes';
@@ -30,6 +31,11 @@ export const PersonalSideBar = () => {
         text: 'To do',
         href: 'Todo',
         icon: <FormatListBulletedIcon />,
+      },
+      {
+        text: 'Students',
+        href: 'Students',
+        icon: <PeopleIcon />,
       },
     ];
   }, []);

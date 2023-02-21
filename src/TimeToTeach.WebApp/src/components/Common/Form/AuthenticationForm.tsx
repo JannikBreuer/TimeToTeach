@@ -1,7 +1,7 @@
 import { Box, Avatar, Typography, Button, Alert } from '@mui/material';
 import { FunctionComponent, PropsWithChildren } from 'react';
 
-import { ContentContainer } from '../Container/ContentContainer';
+import { PublicContainer } from '../Container/PublicContainer';
 import { ContentLink } from '../Links/ContentLink';
 
 type AuthenticationFormProps = {
@@ -32,7 +32,7 @@ export const AuthenticationForm: FunctionComponent<
   errorText,
 }) => {
   return (
-    <ContentContainer maxWidth="xs">
+    <PublicContainer maxWidth="xs">
       <Box
         sx={{
           marginTop: 8,
@@ -62,6 +62,6 @@ export const AuthenticationForm: FunctionComponent<
           <ContentLink href={link}>{linkText}</ContentLink>
         </Box>
       </Box>
-    </ContentContainer>
+    </PublicContainer>
   );
 };

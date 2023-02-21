@@ -1,7 +1,7 @@
 import { Container, ContainerProps } from '@mui/material';
 import { FunctionComponent, PropsWithChildren } from 'react';
 
-export const ContentContainer: FunctionComponent<
+export const PublicContainer: FunctionComponent<
   PropsWithChildren<ContainerProps>
 > = ({ children, sx, ...props }) => {
   return (

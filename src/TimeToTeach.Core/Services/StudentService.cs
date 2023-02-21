@@ -1,6 +1,104 @@
-﻿namespace TimeToTeach.Core.Services;
+﻿using TimeToTeach.Core.Entities;
+using TimeToTeach.Core.Interfaces;
+using TimeToTeach.Core.Interfaces.Services;
+using TimeToTeach.Core.Models;
 
-public class StudentService
+namespace TimeToTeach.Core.Services;
+
+public class StudentService : IStudentService
 {
-    
+    private readonly IUnitOfWork unitOfWork;
+
+    public StudentService(IUnitOfWork unitOfWork)
+    {
+        this.unitOfWork = unitOfWork;
+    }
+
+    public async Task<Result<Student>> CreateStudentAsync(CreateStudent request)
+    {
+        var newStudent = new Student
+        {
+            FirstName = request.FirstName,
+            LastName = request.LastName,
+            TeacherId = request.TeacherId
+        };
+
+        await this.unitOfWork.StudentRepository.AddAsync(newStudent);
+
+        return new Result<Student>(newStudent);
+    }
+
+    public async Task<IList<Student>> GetListAsync(Guid teacherId)
+    {
+        return await this.unitOfWork.StudentRepository.FindMultipleAsync(x => x.TeacherId == teacherId);
+    }
+
+    public async Task<Result> DeleteAsync(Guid studentId, Guid teacherId)
+    {
+        var student = await this.unitOfWork.StudentRepository.FindAsync(x => x.Id == studentId && teacherId == x.TeacherId);
+
+        if (student == null)
+        {
+            return Result.NotFound($"Can not delete the student with the id '{studentId}' since the student doesnt exist.");
+        }
+
+        this.unitOfWork.StudentRepository.Delete(student);
+
+        await this.unitOfWork.SaveChangesAsync();
+
+        return Result.Success();
+    }
+
+    public async Task<Result<Student>> AddClassToStudentAsync(string className, Guid studentId, Guid teacherId)
+    {
+        var studentToUpdate = await this.unitOfWork.StudentRepository.FindIncludeClassesAsync(x => x.Id == studentId && x.TeacherId == teacherId);
+
+        if (studentToUpdate == null)
+        {
+            return new Result<Student>(ResultStatus.NotFound, $"The student with the id '{studentId}' could not be found.");
+        }
+
+        var classToAdd = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == className && x.TeacherId == teacherId);
+
+        if (classToAdd == null)
+        {
+            return new Result<Student>(ResultStatus.NotFound, $"The class with the name '{className} could not be found'.");
+        }
+
+        if (studentToUpdate.Classes.Contains(classToAdd))
+        {
+            return new Result<Student>(ResultStatus.Conflict, $"The student with the id '{studentId}' already contains the class {className}'.");
+        }
+
+        studentToUpdate.Classes.Add(classToAdd);
+
+        await this.unitOfWork.SaveChangesAsync();
+
+        return new Result<Student>(studentToUpdate);
+    }
+
+    public async Task<Result<Student>> RemoveClassFromStudentAsync(string className, Guid studentId, Guid teacherId)
+    {
+        var studentToUpdate = await this.unitOfWork.StudentRepository.FindIncludeClassesAsync(x => x.Id == studentId && x.TeacherId == teacherId);
+
+        if (studentToUpdate == null)
+        {
+            return new Result<Student>(ResultStatus.NotFound,
+                $"The student with the id '{studentId}' could not be found.");
+        }
+
+        var classToDelete = studentToUpdate.Classes.FirstOrDefault(x => x.Name == className);
+
+        if (classToDelete == null)
+        {
+            return new Result<Student>(ResultStatus.NotFound,
+                $"The class with the name '{className}' could not be found.");
+        }
+
+        studentToUpdate.Classes.Remove(classToDelete);
+
+        await this.unitOfWork.SaveChangesAsync();
+
+        return new Result<Student>(studentToUpdate);
+    }
 }

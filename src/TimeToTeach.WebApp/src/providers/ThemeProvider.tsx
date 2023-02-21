@@ -11,10 +11,32 @@ export const ThemeProvider: FunctionComponent<PropsWithChildren> = ({
   const customTheme = useMemo(
     () =>
       createTheme({
-        palette: {},
+        palette: {
+          primary: {
+            main: blue[700],
+          },
+          secondary: {
+            main: '#000000',
+          },
+        },
         typography: {
           allVariants: {
-            fontFamily: ['"Arial"', 'sans-serif'].join(','),
+            fontFamily: [
+              '"Open SansVariable"',
+              '"Noto Sans ArabicVariable"',
+              '"-apple-system"',
+              '"system-ui"',
+              'BlinkMacSystemFont',
+              '"Segoe UI"',
+              'Roboto',
+              'Helvetica',
+              'Arial',
+              'FreeSans',
+              '"sans-serif"',
+              'Apple Color Emoji',
+              '"Segoe UI Emoji"',
+              '"Segoe UI Symbol"',
+            ].join(','),
           },
         },
         components: {
@@ -50,11 +72,23 @@ export const ThemeProvider: FunctionComponent<PropsWithChildren> = ({
           },
           MuiButton: {
             styleOverrides: {
-              root: {
-                '&:hover': {
-                  color: blue[300],
-                },
-                color: '#FFFFFF',
+              outlinedPrimary: {
+                color: 'primary',
+              },
+              sizeSmall: {
+                fontSize: 14,
+                lineHeight: 1.14,
+                letterSpacing: '0.4px',
+              },
+              sizeMedium: {
+                fontSize: 16,
+                lineHeight: 1.5,
+                letterSpacing: '0.5px',
+              },
+              sizeLarge: {
+                fontSize: 18,
+                lineHeight: 1.33,
+                letterSpacing: '0.7px',
               },
             },
           },

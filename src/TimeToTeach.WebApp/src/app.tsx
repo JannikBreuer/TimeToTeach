@@ -12,6 +12,7 @@ import { routes } from './routes';
 import { PersonalLayout } from './components/Common/Layouts/PersonalLayout';
 import { ClassDetail } from './pages/My/ClassDetail';
 import { ClassLayout } from './components/Common/Layouts/ClassLayout';
+import { StudentOverview } from './pages/My/StudentOverview';
 
 export const App = () => {
   return (
@@ -47,6 +48,10 @@ export const App = () => {
                 element={<SubjectOverview />}
                 path={routes.my.personal.subjects}
                 index
+              />
+              <Route
+                element={<StudentOverview />}
+                path={routes.my.personal.students}
               />
             </Route>
             <Route path={`${routes.my.subject.root}/:subjectName`}>

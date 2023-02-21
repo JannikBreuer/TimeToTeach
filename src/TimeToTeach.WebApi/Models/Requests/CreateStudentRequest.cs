@@ -1,10 +1,14 @@
-﻿namespace TimeToTeach.WebApi.Models.Requests;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace TimeToTeach.WebApi.Models.Requests;
 
 public class CreateStudentRequest
 {
-    public string Name { get; set; }
+    [Required]
+    public string FirstName { get; set; }
 
-    public string ClassName { get; set; }
+    [Required]
+    public string LastName { get; set; }
 
-    public string SubjectName { get; set; }
+    public IList<string> Classes { get; set; }
 }

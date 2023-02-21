@@ -15,6 +15,7 @@ export const routes = {
     personal: {
       root: 'personal',
       subjects: 'subjects',
+      students: 'students',
     },
 
     subject: {

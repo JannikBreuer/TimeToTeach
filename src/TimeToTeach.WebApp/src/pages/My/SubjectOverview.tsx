@@ -1,6 +1,5 @@
 import { Box, Button, Grid, Paper, Skeleton, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import { blue } from '@mui/material/colors';
 import { useMemo } from 'react';
 
 import { useSubjects } from '../../hooks/queries/useSubjects';
@@ -8,6 +7,7 @@ import { SubjectItem } from '../../components/My/SubjectOverview/SubjectItem';
 import { ContentLoadingError } from '../../components/Common/Error/ContentLoadingError';
 import { AddSubjectDialog } from '../../components/My/SubjectOverview/AddSubjectDialog';
 import { useDialog } from '../../providers/DialogContext';
+import { PersonalContainer } from '../../components/Common/Container/PersonalContainer';
 
 export const SubjectOverview = () => {
   const {
@@ -30,20 +30,15 @@ export const SubjectOverview = () => {
   }
 
   return (
-    <Box>
-      <Typography align="center" sx={{ mb: 3, color: blue[800] }} variant="h3">
-        Subjects
-      </Typography>
-
+    <PersonalContainer title="Subjects">
       {isLoadingSubjects ? (
         <Skeleton />
       ) : (
         <Box>
-          <Box textAlign="right">
+          <Box sx={{ mb: 1 }} textAlign="right">
             <Button
               className="Tester"
               endIcon={<AddIcon />}
-              sx={{ mb: 2 }}
               variant="contained"
               onClick={() => {
                 setDialog({
@@ -84,6 +79,6 @@ export const SubjectOverview = () => {
           )}
         </Box>
       )}
-    </Box>
+    </PersonalContainer>
   );
 };

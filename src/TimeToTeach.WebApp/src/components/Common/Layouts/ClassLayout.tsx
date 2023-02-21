@@ -1,7 +1,6 @@
 import { Box } from '@mui/material';
 import { Outlet } from 'react-router-dom';
 
-import { ContentContainer } from '../Container/ContentContainer';
 import { ClassSideBar } from '../Navigation/ClassSideBar';
 
 export const ClassLayout = () => {
@@ -10,10 +9,10 @@ export const ClassLayout = () => {
       <Box sx={{ display: 'flex' }}>
         <ClassSideBar />
       </Box>
-      <Box sx={{ flexGrow: 1 }}>
-        <ContentContainer>
+      <Box sx={{ flexGrow: 1, marginY: 5, marginX: 3 }}>
+        <Box sx={{ height: '100%' }}>
           <Outlet />
-        </ContentContainer>
+        </Box>
       </Box>
     </>
   );
