@@ -1,6 +1,7 @@
 ﻿using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces;
 using TimeToTeach.Core.Interfaces.Services;
+using TimeToTeach.Core.Models;
 
 namespace TimeToTeach.Core.Services;
 
@@ -98,4 +99,17 @@ public class ClassService : IClassService
 
         return new Result<Class>(classToUpdate);
     }
+
+    // public async Task<Result<Class>> UpdateClassAsync(UpdateClass request)
+    // {
+    //     var classToUpdate = await this.unitOfWork.ClassRepository.FindIncludeStudentsAsync(x => x.Name == request.Name && x.TeacherId == request.TeacherId);
+    //
+    //     if (classToUpdate == null)
+    //     {
+    //         return new Result<Class>(ResultStatus.NotFound,
+    //             $"The class with the name '{request.Name}' could not be found.");
+    //     }
+    //
+    //     // var students = await this.unitOfWork.StudentRepository.
+    // }
 }

@@ -14,5 +14,5 @@ public class CreateStudent
     public Guid TeacherId { get; set; }
     // List of Subjects
 
-    // List of Classes
+    public IList<string> ClassNames { get; set; }
 }

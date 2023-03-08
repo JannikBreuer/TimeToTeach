@@ -9,7 +9,7 @@ public class TeacherRepository : BaseRepository<Teacher>, ITeacherRepository
     public TeacherRepository(TimeToTeachContext dbContext) : base(dbContext)
     {
     }
-    
+
     public async Task<Teacher> GetByEmailAsync(string email)
     {
         return await this.DbSet.FirstAsync(x => x.Email == email);

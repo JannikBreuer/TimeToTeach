@@ -1,6 +1,7 @@
 export type Student = {
   firstName: string;
   lastName: string;
-  dateCreated: string;
+  createdAt: string;
   id: string;
+  classes: string[];
 };

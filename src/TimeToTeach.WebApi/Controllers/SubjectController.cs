@@ -27,9 +27,7 @@ public class SubjectController : ApiControllerBase
     [HttpPost]
     public async Task<ActionResult> Create(CreateSubjectRequest request)
     {
-        var teacherProfile = await this.GetCurrentTeacherProfileAsync();
-
-        var result = await this.subjectService.CreateSubjectAsync(request.Name, teacherProfile.Id);
+        var result = await this.subjectService.CreateSubjectAsync(request.Name, this.TeacherUser.Id);
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Subject, SubjectDto>));
     }
@@ -37,9 +35,7 @@ public class SubjectController : ApiControllerBase
     [HttpGet]
     public async Task<ActionResult> GetList()
     {
-        var teacherProfile = await this.GetCurrentTeacherProfileAsync();
-
-        var subjects = await this.subjectService.GetListAsync(teacherProfile.Id);
+        var subjects = await this.subjectService.GetListAsync(this.TeacherUser.Id);
 
         return this.Ok(this.mapper.Map<IList<SubjectDto>>(subjects));
     }
@@ -47,9 +43,7 @@ public class SubjectController : ApiControllerBase
     [HttpDelete("{name}")]
     public async Task<ActionResult> Delete([FromRoute] string name)
     {
-        var teacherProfile = await this.GetCurrentTeacherProfileAsync();
-
-        var result = await this.subjectService.DeleteAsync(name, teacherProfile.Id);
+        var result = await this.subjectService.DeleteAsync(name, this.TeacherUser.Id);
 
         return this.GetActionResultFromResult(result);
     }
@@ -57,9 +51,7 @@ public class SubjectController : ApiControllerBase
     [HttpPost("{name}/rename")]
     public async Task<ActionResult> Rename([FromRoute] string name, RenameSubjectRequest request)
     {
-        var currentTeacherProfile = await this.GetCurrentTeacherProfileAsync();
-
-        var result = await this.subjectService.RenameSubjectAsync(name, request.NewName, currentTeacherProfile.Id);
+        var result = await this.subjectService.RenameSubjectAsync(name, request.NewName, this.TeacherUser.Id);
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Subject, SubjectDto>));
     }
@@ -67,9 +59,7 @@ public class SubjectController : ApiControllerBase
     [HttpGet("{subjectName}/classes")]
     public async Task<ActionResult> GetClassesFromSubject([FromRoute] string subjectName)
     {
-        var currentTeacherProfile = await this.GetCurrentTeacherProfileAsync();
-
-        var result = await this.subjectService.GetClassesFromSubjectAsync(subjectName, currentTeacherProfile.Id);
+        var result = await this.subjectService.GetClassesFromSubjectAsync(subjectName, this.TeacherUser.Id);
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<IList<Class>, IList<ClassDto>>));
     }
@@ -77,9 +67,7 @@ public class SubjectController : ApiControllerBase
     [HttpPut("{name}/classes")]
     public async Task<ActionResult> AddClass([FromRoute] string name, AddClassToSubjectRequest request)
     {
-        var currentTeacherProfile = await this.GetCurrentTeacherProfileAsync();
-
-        var result = await this.subjectService.AddClassToSubjectAsync(name, request.ClassName, currentTeacherProfile.Id);
+        var result = await this.subjectService.AddClassToSubjectAsync(name, request.ClassName, this.TeacherUser.Id);
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Subject, SubjectWithClassesDto>));
     }
@@ -87,9 +75,7 @@ public class SubjectController : ApiControllerBase
     [HttpDelete("{name}/classes/{className}")]
     public async Task<ActionResult> RemoveClass([FromRoute] string name, [FromRoute] string className)
     {
-        var currentTeacherProfile = await this.GetCurrentTeacherProfileAsync();
-
-        var result = await this.subjectService.RemoveClassFromSubjectAsync(name, className, currentTeacherProfile.Id);
+        var result = await this.subjectService.RemoveClassFromSubjectAsync(name, className, this.TeacherUser.Id);
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Subject, SubjectWithClassesDto>));
     }

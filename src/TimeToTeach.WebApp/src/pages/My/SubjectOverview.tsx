@@ -8,6 +8,8 @@ import { ContentLoadingError } from '../../components/Common/Error/ContentLoadin
 import { AddSubjectDialog } from '../../components/My/SubjectOverview/AddSubjectDialog';
 import { useDialog } from '../../providers/DialogContext';
 import { PersonalContainer } from '../../components/Common/Container/PersonalContainer';
+import { useClasses } from '../../hooks/queries/useClasses';
+import { useStudents } from '../../hooks/queries/useStudents';
 
 export const SubjectOverview = () => {
   const {
@@ -23,7 +25,28 @@ export const SubjectOverview = () => {
     [subjects],
   );
 
-  if (isErrorLoadingSubjects) {
+  const {
+    data: classes,
+    isLoading: isLoadingClasses,
+    isError: isErrorLoadingClasses,
+  } = useClasses();
+
+  const existingClassNames = useMemo(
+    () => (classes ? classes.map((x) => x.name) : []),
+    [classes],
+  );
+
+  const {
+    data: students,
+    isLoading: isLoadingStudents,
+    isError: isErrorLoadingStudents,
+  } = useStudents();
+
+  if (
+    isErrorLoadingSubjects ||
+    isErrorLoadingClasses ||
+    isErrorLoadingStudents
+  ) {
     return (
       <ContentLoadingError errorMessage="Something went wrong while loading the subjects" />
     );
@@ -31,7 +54,7 @@ export const SubjectOverview = () => {
 
   return (
     <PersonalContainer title="Subjects">
-      {isLoadingSubjects ? (
+      {isLoadingSubjects || isLoadingClasses || isLoadingStudents ? (
         <Skeleton />
       ) : (
         <Box>
@@ -57,6 +80,8 @@ export const SubjectOverview = () => {
               {subjects.map((subject) => (
                 <SubjectItem
                   key={subject.name}
+                  existingClassNames={existingClassNames}
+                  existingStudents={students}
                   existingSubjectNames={existingSubjectNames}
                   subject={subject}
                 />

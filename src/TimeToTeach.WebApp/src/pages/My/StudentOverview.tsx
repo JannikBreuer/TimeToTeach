@@ -1,13 +1,27 @@
-import { Box, Button } from '@mui/material';
-import { GridColDef } from '@mui/x-data-grid';
+import { Box, Button, Skeleton, Typography } from '@mui/material';
+import { GridColDef, GridValueGetterParams } from '@mui/x-data-grid';
 import AddIcon from '@mui/icons-material/Add';
 
 import { PersonalContainer } from '../../components/Common/Container/PersonalContainer';
 import { TeachDataGrid } from '../../components/Common/Grid/TeachDataGrid';
-import { Student } from '../../types/my/student';
-import { routes } from '../../routes';
+import { useDialog } from '../../providers/DialogContext';
+import { CreateStudentDialog } from '../../components/My/StudentOverview/CreateStudentDialog';
+import { useClasses } from '../../hooks/queries/useClasses';
+import { useStudents } from '../../hooks/queries/useStudents';
 
 export const StudentOverview = () => {
+  const {
+    data: classes,
+    isLoading: isLoadingClasses,
+    isError: isErrorLoadingClasses,
+  } = useClasses();
+
+  const {
+    data: students,
+    isLoading: isLoadingStudents,
+    isError: isErrorLoadingStudents,
+  } = useStudents();
+
   const columns: GridColDef[] = [
     {
       field: 'firstName',
@@ -22,96 +36,52 @@ export const StudentOverview = () => {
       minWidth: 400,
     },
     {
-      field: 'dateCreated',
+      field: 'createdAt',
       headerName: 'Date Created',
       sortable: true,
       type: 'dateTime',
+      minWidth: 400,
+    },
+    {
+      field: 'classes',
+      headerName: 'Classes',
+      sortable: false,
+      type: 'string',
+      valueGetter: (params: GridValueGetterParams) =>
+        params.row.classes.join(', '),
+      minWidth: 400,
     },
   ];
 
-  const rows: Student[] = [
-    {
-      firstName: 'Jannik',
-      lastName: 'Breuer',
-      dateCreated: '01.11.2023',
-      id: 'TesterId',
-    },
-    {
-      firstName: 'Jannik',
-      lastName: 'Breuer',
-      dateCreated: '01.11.2023',
-      id: 'TesterId1',
-    },
-    {
-      firstName: 'Jannik',
-      lastName: 'Breuer',
-      dateCreated: '01.11.2023',
-      id: 'TesterId2',
-    },
-    {
-      firstName: 'Jannik',
-      lastName: 'Breuer',
-      dateCreated: '01.11.2023',
-      id: 'TesterId3',
-    },
-    {
-      firstName: 'Jannik',
-      lastName: 'Breuer',
-      dateCreated: '01.11.2023',
-      id: 'TesterId4',
-    },
-    {
-      firstName: 'Jannik',
-      lastName: 'Breuer',
-      dateCreated: '01.11.2023',
-      id: 'TesterId5',
-    },
-    {
-      firstName: 'Jannik',
-      lastName: 'Breuer',
-      dateCreated: '01.11.2023',
-      id: 'TesterId6',
-    },
-    {
-      firstName: 'Jannik',
-      lastName: 'Breuer',
-      dateCreated: '01.11.2023',
-      id: 'TesterId7',
-    },
-    {
-      firstName: 'Jannik',
-      lastName: 'Breuer',
-      dateCreated: '01.11.2023',
-      id: 'TesterId8',
-    },
-    {
-      firstName: 'Jannik',
-      lastName: 'Breuer',
-      dateCreated: '01.11.2023',
-      id: 'TesterId9',
-    },
-    {
-      firstName: 'Jannik',
-      lastName: 'Breuer',
-      dateCreated: '01.11.2023',
-      id: 'TesterId10',
-    },
-    {
-      firstName: 'Jannik',
-      lastName: 'Breuerrrrrrrrrrrrrr',
-      dateCreated: '01.11.2023',
-      id: 'TesterId11',
-    },
-  ];
+  const { setDialog } = useDialog();
 
   return (
     <PersonalContainer title="Students">
-      <Box sx={{ mb: 1 }} textAlign="right">
-        <Button endIcon={<AddIcon />} variant="contained">
-          Add Student
-        </Button>
-      </Box>
-      <TeachDataGrid columns={columns} rows={rows} />
+      {isLoadingClasses || isLoadingStudents ? (
+        <Skeleton />
+      ) : isErrorLoadingStudents || isErrorLoadingClasses ? (
+        <Typography> Something went wrong while loading the classes</Typography>
+      ) : (
+        <Box>
+          <Box sx={{ mb: 1 }} textAlign="right">
+            <Button
+              endIcon={<AddIcon />}
+              variant="contained"
+              onClick={() => {
+                setDialog({
+                  modalComponent: CreateStudentDialog,
+                  params: {
+                    classNames: classes.map((x) => x.name),
+                  },
+                });
+              }}
+            >
+              Add Student
+            </Button>
+          </Box>
+          <TeachDataGrid columns={columns} rows={students} />
+        </Box>
+      )}
     </PersonalContainer>
   );
 };

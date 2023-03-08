@@ -15,4 +15,11 @@ public class StudentRepository: BaseRepository<Student>, IStudentRepository
     {
         return await this.DbSet.Include(x => x.Classes).FirstOrDefaultAsync(expression);
     }
+
+    public async Task<IList<Student>> FindMultipleIncludeClassesAsync(Expression<Func<Student, bool>> expression)
+    {
+        return await this.DbSet.Include(x => x.Classes)
+            .Where(expression)
+            .ToListAsync();
+    }
 }

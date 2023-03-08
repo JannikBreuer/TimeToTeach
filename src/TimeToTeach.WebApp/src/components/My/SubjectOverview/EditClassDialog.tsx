@@ -1,5 +1,5 @@
 import { Alert, TextField } from '@mui/material';
-import { FunctionComponent } from 'react';
+import { FunctionComponent, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import {
@@ -7,23 +7,49 @@ import {
   useRenameClass,
 } from '../../../hooks/mutation/useRenameClass';
 import { useDialog } from '../../../providers/DialogContext';
+import { Student } from '../../../types/my/student';
 import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
+import {
+  MultiSelect,
+  MultiSelectOption,
+} from '../../Common/Select/MultiSelect';
 
-type RenameClassModalProps = {
+type EditClassModalProps = {
   currentClassName: string;
   correspondingSubjectName: string;
   existingClassNames: string[];
+  existingStudents: Student[];
 };
 
-export const RenameClassDialog: FunctionComponent<RenameClassModalProps> = ({
+export const EditClassDialog: FunctionComponent<EditClassModalProps> = ({
   currentClassName,
   existingClassNames,
+  existingStudents,
 }) => {
   const {
     register,
     formState: { errors },
     handleSubmit,
   } = useForm<RenameClassProps>();
+
+  // Does it really makes sense to cache this value since the component is thrown
+  // away after the dialog is closed and the cache from useMemo should also
+  // be cleared, or?
+  const existingStudentOptions = useMemo<MultiSelectOption[]>(
+    () =>
+      existingStudents.map((s) => {
+        return { label: `${s.lastName}, ${s.firstName}`, value: s.id };
+      }),
+    [existingStudents],
+  );
+
+  const alreadySelectedStudents = existingStudents
+    .filter((s) => s.classes.includes(currentClassName))
+    .map((s) => s.id);
+
+  const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>(
+    alreadySelectedStudents,
+  );
 
   const { closeDialog } = useDialog();
 
@@ -43,8 +69,7 @@ export const RenameClassDialog: FunctionComponent<RenameClassModalProps> = ({
 
   return (
     <SimpleFormDialog
-      dialogContentText={`Rename class '${currentClassName}' to:`}
-      dialogTitle="Rename class"
+      dialogTitle="Edit class"
       isLoading={isLoading}
       onClose={closeDialog}
       onSubmit={onSubmit}
@@ -73,9 +98,16 @@ export const RenameClassDialog: FunctionComponent<RenameClassModalProps> = ({
         autoFocus
         fullWidth
       />
+      {/* <MultiSelect selectedItems={} /> */}
       {errors.newClassName && (
         <Alert severity="error">{errors.newClassName.message}</Alert>
       )}
+      <MultiSelect
+        items={existingStudentOptions}
+        labelText="Students"
+        selectedItems={selectedStudentIds}
+        setSelectedItems={setSelectedStudentIds}
+      />
     </SimpleFormDialog>
   );
 };

@@ -23,19 +23,32 @@ public class StudentController : ApiControllerBase
     {
         this.mapper = mapper;
         this.studentService = studentService;
-
     }
 
     [HttpPost]
-    public async Task<ActionResult> Create(CreateStudentRequest request)
+    public async Task<ActionResult> Create(CreateOrUpdateStudentRequest request)
     {
-        var teacherProfile = await this.GetCurrentTeacherProfileAsync();
-
         var result = await this.studentService.CreateStudentAsync(new CreateStudent
         {
             FirstName = request.FirstName,
             LastName = request.LastName,
-            TeacherId = teacherProfile.Id
+            TeacherId = this.TeacherUser.Id,
+            ClassNames = request.Classes
+        });
+
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentDto>));
+    }
+
+    [HttpPatch("{id:guid}")]
+    public async Task<ActionResult> Update([FromRoute] Guid id, CreateOrUpdateStudentRequest request)
+    {
+        var result = await this.studentService.UpdateStudentAsync(new UpdateStudent
+        {
+            Classes = request.Classes,
+            FirstName = request.FirstName,
+            LastName = request.LastName,
+            TeacherId = this.TeacherUser.Id,
+            StudentId = id
         });
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentDto>));
@@ -44,9 +57,7 @@ public class StudentController : ApiControllerBase
     [HttpGet]
     public async Task<ActionResult> GetList()
     {
-        var teacherProfile = await this.GetCurrentTeacherProfileAsync();
-
-        var students = await this.studentService.GetListAsync(teacherProfile.Id);
+        var students = await this.studentService.GetListAsync(this.TeacherUser.Id);
 
         return this.Ok(this.mapper.Map<IList<StudentDto>>(students));
     }
@@ -54,9 +65,7 @@ public class StudentController : ApiControllerBase
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult> Delete([FromRoute] Guid id)
     {
-        var teacherProfile = await this.GetCurrentTeacherProfileAsync();
-
-        var result = await this.studentService.DeleteAsync(id, teacherProfile.Id);
+        var result = await this.studentService.DeleteAsync(id, this.TeacherUser.Id);
 
         return this.GetActionResultFromResult(result);
     }
@@ -64,20 +73,16 @@ public class StudentController : ApiControllerBase
     [HttpPut("{id:guid}")]
     public async Task<ActionResult> AddClass([FromRoute] Guid id, string className)
     {
-        var teacherProfile = await this.GetCurrentTeacherProfileAsync();
+        var result = await this.studentService.AddClassToStudentAsync(className, id, this.TeacherUser.Id);
 
-        var result = await this.studentService.AddClassToStudentAsync(className, id, teacherProfile.Id);
-
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentWithClassesDto>));
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentDto>));
     }
 
     [HttpDelete("{id:guid}/classes/{className}")]
     public async Task<ActionResult> RemoveClass([FromRoute] Guid id, string className)
     {
-        var teacherProfile = await this.GetCurrentTeacherProfileAsync();
+        var result = await this.studentService.RemoveClassFromStudentAsync(className, id, this.TeacherUser.Id);
 
-        var result = await this.studentService.RemoveClassFromStudentAsync(className, id, teacherProfile.Id);
-
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentWithClassesDto>));
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentDto>));
     }
 }

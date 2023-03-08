@@ -11,16 +11,16 @@ import {
   Tooltip,
 } from '@mui/material';
 import { blue } from '@mui/material/colors';
-import { FunctionComponent, useMemo } from 'react';
+import { FunctionComponent } from 'react';
 import IconButton from '@mui/material/IconButton';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
 import EditIcon from '@mui/icons-material/Edit';
 import AddIcon from '@mui/icons-material/Add';
 
 import { Subject } from '../../../types/my/subject';
-import { useClasses } from '../../../hooks/queries/useClasses';
 import { useDialog } from '../../../providers/DialogContext';
 import { useClassesBySubject } from '../../../hooks/queries/useClassesBySubject';
+import { Student } from '../../../types/my/student';
 
 import { CreateAddClassDialog } from './CreateAddClassDialog';
 import { ClassItem } from './ClassItem';
@@ -30,27 +30,21 @@ import { DeleteSubjectDialog } from './DeleteSubjectDialog';
 type SubjectItemProps = {
   subject: Subject;
   existingSubjectNames: string[];
+  existingClassNames: string[];
+  existingStudents: Student[];
 };
 
 export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
   subject,
   existingSubjectNames,
+  existingClassNames,
+  existingStudents,
 }) => {
-  const {
-    data: classes,
-    isLoading: isLoadingClasses,
-    isError: isErrorLoadingClasses,
-  } = useClasses();
   const {
     data: existingSubjectClasses,
     isLoading: isLoadingExistingSubjectClasses,
     isError: isErrorLoadingExistingSubjectClasses,
   } = useClassesBySubject(subject.name);
-
-  const existingClassNames = useMemo(
-    () => (classes ? classes.map((x) => x.name) : []),
-    [classes],
-  );
 
   const { setDialog } = useDialog();
 
@@ -97,10 +91,9 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
             </Stack>
           </Stack>
           <Divider />
-          {isLoadingClasses || isLoadingExistingSubjectClasses ? (
+          {isLoadingExistingSubjectClasses ? (
             <Skeleton />
-          ) : !isErrorLoadingClasses &&
-            !isErrorLoadingExistingSubjectClasses ? (
+          ) : !isErrorLoadingExistingSubjectClasses ? (
             existingSubjectClasses.length > 0 ? (
               <List>
                 {existingSubjectClasses.map((classEntry) => (
@@ -108,6 +101,7 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
                     key={classEntry.name}
                     className={classEntry.name}
                     existingClassNames={existingClassNames}
+                    existingStudents={existingStudents}
                     subjectName={subject.name}
                   />
                 ))}
@@ -135,7 +129,7 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
                   modalComponent: CreateAddClassDialog,
                   params: {
                     correspondingSubjectName: subject.name,
-                    existingClassNames: classes?.map((x) => x.name),
+                    existingClassNames,
                     existingSubjectClassNames: existingSubjectClasses?.map(
                       (x) => x.name,
                     ),

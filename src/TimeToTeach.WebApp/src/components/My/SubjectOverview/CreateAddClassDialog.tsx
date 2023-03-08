@@ -58,8 +58,6 @@ export const CreateAddClassDialog: FunctionComponent<AddClassModalProps> = ({
   });
 
   const onSubmit = handleSubmit((data: CreateOrAddClassRequest) => {
-    console.log(correspondingSubjectName);
-
     if (existingClassNames.includes(data.className)) {
       addClassToSubject({
         className: data.className,
@@ -91,7 +89,6 @@ export const CreateAddClassDialog: FunctionComponent<AddClassModalProps> = ({
           <TextField
             {...params}
             label="Class name"
-            margin="dense"
             variant="standard"
             autoFocus
             fullWidth

@@ -6,4 +6,6 @@ namespace TimeToTeach.Core.Interfaces.Repositories;
 public interface IStudentRepository : IBaseRepository<Student>
 {
     Task<Student> FindIncludeClassesAsync(Expression<Func<Student, bool>> expression);
+
+    Task<IList<Student>> FindMultipleIncludeClassesAsync(Expression<Func<Student, bool>> expression);
 }

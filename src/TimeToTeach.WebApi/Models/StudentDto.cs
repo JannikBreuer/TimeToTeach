@@ -9,4 +9,6 @@ public class StudentDto
     public string LastName { get; set; }
 
     public DateTime CreatedAt { get; set; }
+
+    public IList<string> Classes { get; set; }
 }

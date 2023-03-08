@@ -2,7 +2,7 @@
 
 namespace TimeToTeach.WebApi.Models.Requests;
 
-public class CreateStudentRequest
+public class CreateOrUpdateStudentRequest
 {
     [Required]
     public string FirstName { get; set; }
@@ -10,5 +10,6 @@ public class CreateStudentRequest
     [Required]
     public string LastName { get; set; }
 
+    [Required]
     public IList<string> Classes { get; set; }
 }

@@ -58,6 +58,8 @@ public static class DependencyInjectionConfiguration
 
         services.AddScoped<IClassService, ClassService>();
 
+        services.AddScoped<IStudentService, StudentService>();
+
         return services;
     }
 }

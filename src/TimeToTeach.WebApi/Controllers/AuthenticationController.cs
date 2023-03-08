@@ -45,7 +45,8 @@ public class AuthController : ApiControllerBase
                 new ClaimsIdentity(
                     new[]
                     {
-                        new Claim(ClaimTypes.Email, user.Email)
+                        new Claim(ClaimTypes.Email, user.Email),
+                        new Claim(ClaimTypes.Sid, result.Value.Id.ToString())
                     },
                     CookieAuthenticationDefaults.AuthenticationScheme
                 )

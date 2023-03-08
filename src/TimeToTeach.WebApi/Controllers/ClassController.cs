@@ -27,9 +27,7 @@ public class ClassController : ApiControllerBase
     [HttpPost]
     public async Task<ActionResult> Create(CreateClassRequest request)
     {
-        var currentTeacherProfile = await this.GetCurrentTeacherProfileAsync();
-
-        var result = await this.classService.CreateAsync(request.Name, currentTeacherProfile.Id, request.SubjectName);
+        var result = await this.classService.CreateAsync(request.Name, this.TeacherUser.Id, request.SubjectName);
 
         return this.GetActionResultFromResult(result.Map((createdClass) => new CreateClassResponse
         {
@@ -42,30 +40,29 @@ public class ClassController : ApiControllerBase
     [HttpGet]
     public async Task<ActionResult> GetList()
     {
-        var currentTeacherProfile = await this.GetCurrentTeacherProfileAsync();
-
-        var result = await this.classService.GetList(currentTeacherProfile.Id);
+        var result = await this.classService.GetList(this.TeacherUser.Id);
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<IList<Class>, IList<ClassDto>>));
     }
 
     [HttpDelete("{name}")]
-    public async Task<ActionResult> Delete([FromRoute]string name)
+    public async Task<ActionResult> Delete([FromRoute] string name)
     {
-        var currentTeacherProfile = await this.GetCurrentTeacherProfileAsync();
-
-        var result = await this.classService.DeleteAsync(name, currentTeacherProfile.Id);
+        var result = await this.classService.DeleteAsync(name, this.TeacherUser.Id);
 
         return this.GetActionResultFromResult(result);
     }
 
     [HttpPost("{name}/rename")]
-    public async Task<ActionResult> Rename([FromRoute] string subjectName, [FromRoute] string name ,RenameClassRequest request)
+    public async Task<ActionResult> Rename([FromRoute] string name ,RenameClassRequest request)
     {
-        var currentTeacherProfile = await this.GetCurrentTeacherProfileAsync();
-
-        var result = await this.classService.RenameClassAsync(name, request.NewName, currentTeacherProfile.Id);
+        var result = await this.classService.RenameClassAsync(name, request.NewName, this.TeacherUser.Id);
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Class, ClassDto>));
     }
+
+    // public async Task<ActionResult> Update([FromRoute] string name, UpdateClassRequest request)
+    // {
+    //
+    // }
 }

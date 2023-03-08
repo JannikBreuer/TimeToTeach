@@ -23,14 +23,42 @@ public class StudentService : IStudentService
             TeacherId = request.TeacherId
         };
 
+        if(request.ClassNames.Any())
+        {
+            newStudent.Classes = (await this.unitOfWork.ClassRepository.FindMultipleAsync(x => x.TeacherId == request.TeacherId && request.ClassNames.Contains(x.Name))).ToList();
+        }
+
         await this.unitOfWork.StudentRepository.AddAsync(newStudent);
+
+        await this.unitOfWork.SaveChangesAsync();
 
         return new Result<Student>(newStudent);
     }
 
+    public async Task<Result<Student>> UpdateStudentAsync(UpdateStudent request)
+    {
+        // Todo: Add validation for request properties.
+        var studentToEdit = await this.unitOfWork.StudentRepository.FindIncludeClassesAsync(x => x.TeacherId == request.TeacherId && x.Id == request.StudentId);
+
+        if (studentToEdit == null)
+        {
+            return new Result<Student>(ResultStatus.NotFound, $"The student with the id '{request.StudentId}' does not exists");
+        }
+
+        var classesToAdd = await this.unitOfWork.ClassRepository.FindMultipleAsync(x => request.Classes.Contains(x.Name));
+
+        studentToEdit.Classes = classesToAdd.ToList();
+
+        studentToEdit.FirstName = request.FirstName;
+
+        studentToEdit.LastName = request.LastName;
+
+        return new Result<Student>(studentToEdit);
+    }
+
     public async Task<IList<Student>> GetListAsync(Guid teacherId)
     {
-        return await this.unitOfWork.StudentRepository.FindMultipleAsync(x => x.TeacherId == teacherId);
+        return await this.unitOfWork.StudentRepository.FindMultipleIncludeClassesAsync(x => x.TeacherId == teacherId);
     }
 
     public async Task<Result> DeleteAsync(Guid studentId, Guid teacherId)

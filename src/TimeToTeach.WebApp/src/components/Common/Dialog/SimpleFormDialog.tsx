@@ -1,5 +1,4 @@
 import {
-  Backdrop,
   Box,
   Button,
   CircularProgress,
@@ -32,7 +31,7 @@ export const SimpleFormDialog: FunctionComponent<
   return (
     <>
       <Dialog fullWidth open onClose={onClose}>
-        <DialogTitle>{dialogTitle}</DialogTitle>
+        <DialogTitle sx={{ textAlign: 'center' }}>{dialogTitle}</DialogTitle>
         <Box component="form">
           {isLoading ? (
             <CircularProgress />

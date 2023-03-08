@@ -9,12 +9,6 @@ import { ClassDetail } from '../types/my/class';
 
 const classBaseUrl = '/classes';
 
-// export function getClasses(subjectName: string) {
-//   return httpClient.get<ClassOverview[]>(
-//     `${subjectBaseUrl}/${subjectName}/classes`,
-//   );
-// }
-
 export function createClass(props: CreateClassProps) {
   return httpClient.post<CreateClassResponse>(`${classBaseUrl}`, {
     ...props,
