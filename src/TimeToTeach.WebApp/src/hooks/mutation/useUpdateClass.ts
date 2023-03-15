@@ -2,26 +2,28 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import * as classApi from '../../services/classService';
 import { ClassDetail } from '../../types/my/class';
+import { ClassWithStudents } from '../../types/my/classWithStudents';
 
-export type RenameClassProps = {
+export type UpdateClassProps = {
   currentClassName: string;
   newClassName: string;
+  studentIds: string[];
 };
 
-const renameClass = async (props: RenameClassProps) => {
-  return (await classApi.renameClass(props)).data;
+const updateClass = async (props: UpdateClassProps) => {
+  return (await classApi.updateClass(props)).data;
 };
 
-type useRenameClassProps = {
+type UseUpdateClassProps = {
   onSuccessCallback?: () => void;
 };
 
-export const useRenameClass = (props?: useRenameClassProps) => {
+export const useUpdateClass = (props?: UseUpdateClassProps) => {
   const queryClient = useQueryClient();
 
-  return useMutation<ClassDetail, unknown, RenameClassProps>({
-    mutationFn: renameClass,
-    onSuccess: (renamedClass, request) => {
+  return useMutation<ClassWithStudents, unknown, UpdateClassProps>({
+    mutationFn: updateClass,
+    onSuccess: (updatedClass, request) => {
       if (props?.onSuccessCallback) {
         props.onSuccessCallback();
       }
@@ -35,9 +37,12 @@ export const useRenameClass = (props?: useRenameClassProps) => {
 
         return [
           ...oldData.filter((x) => x.name !== request.currentClassName),
-          renamedClass,
+          { name: updatedClass.name, createdAt: updatedClass.createdAt },
         ];
       });
+
+      // Todo: Maybe find a way to update the data from the query directly.
+      queryClient.invalidateQueries(['students']);
     },
   });
 };

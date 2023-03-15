@@ -1,12 +1,12 @@
 ﻿using AutoMapper;
 using TimeToTeach.Core.Entities;
-using TimeToTeach.WebApi.Models;
+using TimeToTeach.WebApi.Models.Dtos.Student;
 
 namespace TimeToTeach.WebApi.MapperProfiles;
 
-public class StudentDtoProfile : Profile
+public class StudentProfile : Profile
 {
-    public StudentDtoProfile()
+    public StudentProfile()
     {
         this.CreateMap<Student, StudentDto>()
             .ForMember(x => x.Classes, o => o.MapFrom(x => x.Classes.Select(y => y.Name)));

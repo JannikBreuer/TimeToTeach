@@ -13,9 +13,14 @@ export const PersonalSideBar = () => {
   const menuItems = useMemo(() => {
     return [
       {
-        text: 'Subject Overview',
+        text: 'Subjects',
         href: `${routes.my.personal.subjects}`,
         icon: <DashboardIcon />,
+      },
+      {
+        text: 'Students',
+        href: 'Students',
+        icon: <PeopleIcon />,
       },
       {
         text: 'My Calender',
@@ -31,11 +36,6 @@ export const PersonalSideBar = () => {
         text: 'To do',
         href: 'Todo',
         icon: <FormatListBulletedIcon />,
-      },
-      {
-        text: 'Students',
-        href: 'Students',
-        icon: <PeopleIcon />,
       },
     ];
   }, []);

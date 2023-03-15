@@ -1,5 +1,6 @@
 import { CreateStudentProps } from '../hooks/mutation/useCreateStudent';
 import { DeleteStudentProps } from '../hooks/mutation/useDeleteStudent';
+import { UpdateStudentProps } from '../hooks/mutation/useUpdateStudent';
 import { httpClient } from '../httpClient';
 import { Student } from '../types/my/student';
 
@@ -17,4 +18,12 @@ export function getStudents() {
 
 export function deleteStudent(props: DeleteStudentProps) {
   return httpClient.delete(`${studentBaseUrl}/${props.studentId}`);
+}
+
+export function updateStudent(props: UpdateStudentProps) {
+  return httpClient.patch<Student>(`${studentBaseUrl}/${props.id}`, {
+    firstName: props.firstName,
+    lastName: props.lastName,
+    relatedClassNames: props.relatedClassNames,
+  });
 }

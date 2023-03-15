@@ -1,5 +1,9 @@
 import { Box, Button, Skeleton, Typography } from '@mui/material';
-import { GridColDef, GridValueGetterParams } from '@mui/x-data-grid';
+import {
+  GridColDef,
+  GridRowParams,
+  GridValueGetterParams,
+} from '@mui/x-data-grid';
 import AddIcon from '@mui/icons-material/Add';
 
 import { PersonalContainer } from '../../components/Common/Container/PersonalContainer';
@@ -8,6 +12,7 @@ import { useDialog } from '../../providers/DialogContext';
 import { CreateStudentDialog } from '../../components/My/StudentOverview/CreateStudentDialog';
 import { useClasses } from '../../hooks/queries/useClasses';
 import { useStudents } from '../../hooks/queries/useStudents';
+import { EditStudentDialog } from '../../components/My/StudentOverview/EditStudentDialog';
 
 export const StudentOverview = () => {
   const {
@@ -22,7 +27,13 @@ export const StudentOverview = () => {
     isError: isErrorLoadingStudents,
   } = useStudents();
 
+  let existingClassNames: string[];
+
   const columns: GridColDef[] = [
+    {
+      field: 'id',
+      hideable: false,
+    },
     {
       field: 'firstName',
       headerName: 'First Name',
@@ -55,6 +66,22 @@ export const StudentOverview = () => {
 
   const { setDialog } = useDialog();
 
+  if (!isLoadingClasses && !isErrorLoadingClasses) {
+    existingClassNames = classes.map((x) => x.name);
+  }
+
+  const handleRowClicked = (params: GridRowParams) => {
+    // open modal
+    setDialog({
+      modalComponent: EditStudentDialog,
+      params: {
+        existingClassNames,
+        existingStudents: students,
+        currentEditStudent: students?.filter((s) => s.id == params.row.id)[0],
+      },
+    });
+  };
+
   return (
     <PersonalContainer title="Students">
       {isLoadingClasses || isLoadingStudents ? (
@@ -71,7 +98,8 @@ export const StudentOverview = () => {
                 setDialog({
                   modalComponent: CreateStudentDialog,
                   params: {
-                    classNames: classes.map((x) => x.name),
+                    existingClassNames,
+                    existingStudents: students,
                   },
                 });
               }}
@@ -79,7 +107,12 @@ export const StudentOverview = () => {
               Add Student
             </Button>
           </Box>
-          <TeachDataGrid columns={columns} rows={students} />
+          <TeachDataGrid
+            columnVisibilityModel={{ id: false }}
+            columns={columns}
+            rows={students}
+            onRowClick={handleRowClicked}
+          />
         </Box>
       )}
     </PersonalContainer>

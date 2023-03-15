@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.WebApi.Models;
+using TimeToTeach.WebApi.Models.Dtos;
 
 
 namespace TimeToTeach.WebApi.Controllers;

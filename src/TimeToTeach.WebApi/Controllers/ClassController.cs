@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
+using TimeToTeach.Core.Models;
 using TimeToTeach.WebApi.Models;
+using TimeToTeach.WebApi.Models.Dtos.Class;
 using TimeToTeach.WebApi.Models.Requests;
 
 namespace TimeToTeach.WebApi.Controllers;
@@ -53,16 +55,17 @@ public class ClassController : ApiControllerBase
         return this.GetActionResultFromResult(result);
     }
 
-    [HttpPost("{name}/rename")]
-    public async Task<ActionResult> Rename([FromRoute] string name ,RenameClassRequest request)
+    [HttpPatch("{name}")]
+    public async Task<ActionResult> Update([FromRoute] string name , UpdateClassRequest request)
     {
-        var result = await this.classService.RenameClassAsync(name, request.NewName, this.TeacherUser.Id);
+        var result = await this.classService.UpdateClassAsync(new UpdateClass
+        {
+            StudentIds = request.StudentIds,
+            TeacherId = this.TeacherUser.Id,
+            Name = name,
+            NewName = request.NewName
+        });
 
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Class, ClassDto>));
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Class, ClassWithStudentsDto>));
     }
-
-    // public async Task<ActionResult> Update([FromRoute] string name, UpdateClassRequest request)
-    // {
-    //
-    // }
 }

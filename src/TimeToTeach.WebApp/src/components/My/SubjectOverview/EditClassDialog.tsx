@@ -3,21 +3,23 @@ import { FunctionComponent, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import {
-  RenameClassProps,
-  useRenameClass,
-} from '../../../hooks/mutation/useRenameClass';
+  UpdateClassProps,
+  useUpdateClass,
+} from '../../../hooks/mutation/useUpdateClass';
 import { useDialog } from '../../../providers/DialogContext';
 import { Student } from '../../../types/my/student';
 import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
 import {
-  MultiSelect,
-  MultiSelectOption,
-} from '../../Common/Select/MultiSelect';
+  MultiAutoComplete,
+  MultiAutoCompleteOption,
+} from '../../Common/Autocomplete/MultiAutoComplete';
 
 type EditClassModalProps = {
   currentClassName: string;
   correspondingSubjectName: string;
   existingClassNames: string[];
+  // Todo: Maybe it is better to get the students in the dialog so we dont force a reload
+  // on the whole subjectItem component if we update the students of a class.
   existingStudents: Student[];
 };
 
@@ -30,12 +32,16 @@ export const EditClassDialog: FunctionComponent<EditClassModalProps> = ({
     register,
     formState: { errors },
     handleSubmit,
-  } = useForm<RenameClassProps>();
+  } = useForm<UpdateClassProps>();
+
+  const alreadyTakenClassNames = existingClassNames.filter(
+    (c) => c != currentClassName,
+  );
 
   // Does it really makes sense to cache this value since the component is thrown
   // away after the dialog is closed and the cache from useMemo should also
   // be cleared, or?
-  const existingStudentOptions = useMemo<MultiSelectOption[]>(
+  const existingStudentOptions = useMemo<MultiAutoCompleteOption[]>(
     () =>
       existingStudents.map((s) => {
         return { label: `${s.lastName}, ${s.firstName}`, value: s.id };
@@ -43,13 +49,15 @@ export const EditClassDialog: FunctionComponent<EditClassModalProps> = ({
     [existingStudents],
   );
 
-  const alreadySelectedStudents = existingStudents
+  const selectedStudentOptions = existingStudents
     .filter((s) => s.classes.includes(currentClassName))
-    .map((s) => s.id);
+    .map((s) => {
+      return { label: `${s.lastName}, ${s.firstName}`, value: s.id };
+    });
 
-  const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>(
-    alreadySelectedStudents,
-  );
+  const [selectedStudents, setSelectedStudents] = useState<
+    MultiAutoCompleteOption[]
+  >(selectedStudentOptions);
 
   const { closeDialog } = useDialog();
 
@@ -57,14 +65,15 @@ export const EditClassDialog: FunctionComponent<EditClassModalProps> = ({
     closeDialog();
   };
 
-  const { isLoading, mutate: renameClass } = useRenameClass({
+  const { isLoading, mutate: updateClass } = useUpdateClass({
     onSuccessCallback: onSuccess,
   });
 
   const onSubmit = handleSubmit((data) => {
     data.currentClassName = currentClassName;
+    data.studentIds = selectedStudents.map((x) => x.value);
 
-    renameClass(data);
+    updateClass(data);
   });
 
   return (
@@ -87,11 +96,12 @@ export const EditClassDialog: FunctionComponent<EditClassModalProps> = ({
           },
           validate: {
             unique: (name) =>
-              !existingClassNames.some(
-                (x) => x.toLowerCase() === name.toLowerCase(),
+              !alreadyTakenClassNames.some(
+                (x) => x.toLowerCase() === name?.toLowerCase(),
               ) || 'A class with the same name already exists.',
           },
         })}
+        defaultValue={currentClassName}
         label="New class name"
         margin="dense"
         variant="standard"
@@ -102,11 +112,13 @@ export const EditClassDialog: FunctionComponent<EditClassModalProps> = ({
       {errors.newClassName && (
         <Alert severity="error">{errors.newClassName.message}</Alert>
       )}
-      <MultiSelect
+      <MultiAutoComplete
         items={existingStudentOptions}
         labelText="Students"
-        selectedItems={selectedStudentIds}
-        setSelectedItems={setSelectedStudentIds}
+        placeholderText="Select students"
+        selectedItems={selectedStudents}
+        setSelectedItems={setSelectedStudents}
+        sx={{ mt: 2 }}
       />
     </SimpleFormDialog>
   );

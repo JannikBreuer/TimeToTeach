@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.WebApi.Models;
+using TimeToTeach.WebApi.Models.Dtos.Class;
+using TimeToTeach.WebApi.Models.Dtos.Subject;
 using TimeToTeach.WebApi.Models.Requests;
 
 namespace TimeToTeach.WebApi.Controllers;

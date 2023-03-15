@@ -1,4 +1,4 @@
-﻿namespace TimeToTeach.WebApi.Models;
+﻿namespace TimeToTeach.WebApi.Models.Dtos;
 
 public class UserProfileDto
 {

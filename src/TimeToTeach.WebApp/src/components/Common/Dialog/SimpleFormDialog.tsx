@@ -10,7 +10,7 @@ import {
 } from '@mui/material';
 import { FunctionComponent, PropsWithChildren } from 'react';
 
-type SimpleFormDialogProps = {
+export type SimpleFormDialogProps = {
   onClose: () => void;
   isLoading: boolean;
   onSubmit: () => void;

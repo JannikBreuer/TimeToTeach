@@ -81,35 +81,42 @@ public class ClassService : IClassService
         await this.unitOfWork.SaveChangesAsync();
     }
 
-    public async Task<Result<Class>> RenameClassAsync(string oldClassName, string newClassName, Guid teacherId)
+    public async Task<Result<Class>> UpdateClassAsync(UpdateClass request)
     {
-        var classToUpdate = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == oldClassName && x.TeacherId == teacherId);
+        var classToUpdate = await this.unitOfWork.ClassRepository.FindIncludeStudentsAsync(x => x.Name == request.Name && x.TeacherId == request.TeacherId);
 
         if (classToUpdate == null)
         {
             return new Result<Class>(ResultStatus.NotFound,
-                $"The class with the name '{oldClassName}' could not be found.");
+                $"The class with the name '{request.Name}' could not be found.");
         }
 
-        classToUpdate.Name = newClassName;
+        if (!classToUpdate.Students.Select(x => x.Id).SequenceEqual(request.StudentIds))
+        {
+            var existingRelatedStudents = await this.unitOfWork.StudentRepository.FindMultipleAsync(x => request.StudentIds.Any(s => s == x.Id) && x.TeacherId == request.TeacherId);
 
-        this.unitOfWork.ClassRepository.Update(classToUpdate);
+            if (existingRelatedStudents.SequenceEqual(classToUpdate.Students))
+            {
+                return new Result<Class>(ResultStatus.Invalid, "Some of the provided student IDs are not present database.");
+            }
+
+            classToUpdate.Students = existingRelatedStudents;
+        }
+
+        if (classToUpdate.Name != request.NewName)
+        {
+            var existingClassWithTheSameName = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == request.NewName && x.TeacherId == request.TeacherId);
+
+            if (existingClassWithTheSameName != null)
+            {
+                return new Result<Class>(ResultStatus.Conflict, $"A class with the name '{request.NewName}' already exists.");
+            }
+
+            classToUpdate.Name = request.NewName;
+        }
 
         await this.unitOfWork.SaveChangesAsync();
 
         return new Result<Class>(classToUpdate);
     }
-
-    // public async Task<Result<Class>> UpdateClassAsync(UpdateClass request)
-    // {
-    //     var classToUpdate = await this.unitOfWork.ClassRepository.FindIncludeStudentsAsync(x => x.Name == request.Name && x.TeacherId == request.TeacherId);
-    //
-    //     if (classToUpdate == null)
-    //     {
-    //         return new Result<Class>(ResultStatus.NotFound,
-    //             $"The class with the name '{request.Name}' could not be found.");
-    //     }
-    //
-    //     // var students = await this.unitOfWork.StudentRepository.
-    // }
 }

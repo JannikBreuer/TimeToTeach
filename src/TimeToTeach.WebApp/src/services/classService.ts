@@ -3,9 +3,10 @@ import {
   CreateClassResponse,
 } from '../hooks/mutation/useCreateClass';
 import { DeleteClassProps } from '../hooks/mutation/useDeleteClass';
-import { RenameClassProps } from '../hooks/mutation/useRenameClass';
+import { UpdateClassProps } from '../hooks/mutation/useUpdateClass';
 import { httpClient } from '../httpClient';
 import { ClassDetail } from '../types/my/class';
+import { ClassWithStudents } from '../types/my/classWithStudents';
 
 const classBaseUrl = '/classes';
 
@@ -23,11 +24,12 @@ export function getClasses() {
   return httpClient.get<ClassDetail[]>(`${classBaseUrl}`);
 }
 
-export function renameClass(props: RenameClassProps) {
-  return httpClient.post<ClassDetail>(
-    `${classBaseUrl}/${props.currentClassName}/rename`,
+export function updateClass(props: UpdateClassProps) {
+  return httpClient.patch<ClassWithStudents>(
+    `${classBaseUrl}/${props.currentClassName}`,
     {
       newName: props.newClassName,
+      studentIds: props.studentIds,
     },
   );
 }

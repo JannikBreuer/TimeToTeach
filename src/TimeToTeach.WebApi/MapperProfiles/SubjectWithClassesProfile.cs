@@ -1,12 +1,12 @@
 ﻿using AutoMapper;
 using TimeToTeach.Core.Entities;
-using TimeToTeach.WebApi.Models;
+using TimeToTeach.WebApi.Models.Dtos.Subject;
 
 namespace TimeToTeach.WebApi.MapperProfiles;
 
-public class SubjectWithClassesDtoProfile : Profile
+public class SubjectWithClassesProfile : Profile
 {
-    public SubjectWithClassesDtoProfile()
+    public SubjectWithClassesProfile()
     {
         this.CreateMap<Subject, SubjectWithClassesDto>();
     }

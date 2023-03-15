@@ -1,55 +1,29 @@
-import {
-  Alert,
-  Avatar,
-  Box,
-  Container,
-  Grid,
-  Stack,
-  TextField,
-} from '@mui/material';
-import { FunctionComponent, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { FunctionComponent, useState } from 'react';
 
-import {
-  CreateStudentProps,
-  useCreateStudent,
-} from '../../../hooks/mutation/useCreateStudent';
 import { useDialog } from '../../../providers/DialogContext';
 import {
   NOTIFICATION_TYPE,
   useNotification,
 } from '../../../providers/NotificationContext';
-import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
-import {
-  MultiSelect,
-  MultiSelectOption,
-} from '../../Common/Select/MultiSelect';
+import { Student } from '../../../types/my/student';
+import { CreateOrUpdateStudent } from '../../../types/my/createOrUpdateStudent';
+import { useCreateStudent } from '../../../hooks/mutation/useCreateStudent';
+
+import { CreateEditStudentDialog } from './CreateEditStudentDialog';
 
 type CreateStudentDialogProps = {
-  classNames: string[];
+  existingClassNames: string[];
+  existingStudents: Student[];
 };
 
 export const CreateStudentDialog: FunctionComponent<
   CreateStudentDialogProps
-> = ({ classNames }) => {
+> = ({ existingClassNames, existingStudents }) => {
   const { closeDialog } = useDialog();
   const { createNotification } = useNotification();
 
-  const multiSelectOptions = useMemo<MultiSelectOption[]>(
-    () =>
-      classNames.map((s) => {
-        return { label: s, value: s };
-      }),
-    [classNames],
-  );
-
-  const [selectedClasses, setSelectedClasses] = useState<string[]>([]);
-
-  const {
-    register,
-    formState: { errors },
-    handleSubmit,
-  } = useForm<CreateStudentProps>();
+  const [displayedValidationErrorMessage, setDisplayedValidationErrorMessage] =
+    useState<string>();
 
   const onSuccess = () => {
     createNotification(
@@ -63,86 +37,30 @@ export const CreateStudentDialog: FunctionComponent<
     onSuccessCallback: onSuccess,
   });
 
-  const onSubmit = handleSubmit((data: CreateStudentProps) => {
-    data.classes = selectedClasses.map((x) => x);
+  const onSubmit = (data: CreateOrUpdateStudent) => {
+    if (
+      existingStudents.filter(
+        (x) => x.firstName == data.firstName && x.lastName == data.lastName,
+      ).length > 0
+    ) {
+      setDisplayedValidationErrorMessage(
+        'A student with the same first name and last name already exists.',
+      );
+
+      return;
+    }
 
     createStudent(data);
-  });
+  };
 
   return (
-    <SimpleFormDialog
-      dialogTitle="Create a new student"
+    <CreateEditStudentDialog
+      dialogTitle="Create Student"
+      displayedValidationErrorMessage={displayedValidationErrorMessage}
+      existingClassNames={existingClassNames}
       isLoading={isLoading}
       onClose={closeDialog}
-      onSubmit={onSubmit}
-    >
-      <Container>
-        <Grid spacing={3} container>
-          <Grid sm={12} item>
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Avatar />
-            </Box>
-          </Grid>
-          <Grid sm={6} item>
-            <Stack>
-              <TextField
-                label="First name"
-                variant="standard"
-                fullWidth
-                {...register('firstName', {
-                  required: {
-                    value: true,
-                    message: 'Please enter a first name.',
-                  },
-                })}
-              />
-              {errors.firstName && (
-                <Alert severity="error">{errors.firstName.message}</Alert>
-              )}
-            </Stack>
-          </Grid>
-          <Grid sm={6} item>
-            <Stack>
-              <TextField
-                label="Last name"
-                variant="standard"
-                fullWidth
-                {...register('lastName', {
-                  required: {
-                    value: true,
-                    message: 'Please enter a last name.',
-                  },
-                })}
-              />
-              {errors.lastName && (
-                <Alert severity="error">{errors.lastName.message}</Alert>
-              )}
-            </Stack>
-          </Grid>
-          <Grid
-            sm={12}
-            sx={{
-              alignItems: 'center',
-              display: 'flex',
-              justifyContent: 'center',
-            }}
-            item
-          >
-            <MultiSelect
-              items={multiSelectOptions}
-              labelText="Classes"
-              selectedItems={selectedClasses}
-              setSelectedItems={setSelectedClasses}
-            />
-          </Grid>
-        </Grid>
-      </Container>
-    </SimpleFormDialog>
+      onSubmitStudent={onSubmit}
+    />
   );
 };

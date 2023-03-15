@@ -42,11 +42,14 @@ const CustomToolbar: FunctionComponent<CustomToolbarProps> = ({ reset }) => {
 export const TeachDataGrid = <T extends GridValidRowModel>({
   rows,
   columns,
+  onRowClick,
+  columnVisibilityModel,
 }: TeachDataGridProps<T>) => {
   return (
     <Box sx={{ display: 'flex', height: '100%' }}>
       <Box sx={{ flexGrow: 1 }}>
         <DataGrid
+          columnVisibilityModel={columnVisibilityModel}
           columns={columns}
           components={{ Toolbar: CustomToolbar }}
           getRowId={(row) => row.id}
@@ -55,6 +58,7 @@ export const TeachDataGrid = <T extends GridValidRowModel>({
           sx={{ height: '600px', border: 0 }}
           autoHeight
           showColumnRightBorder
+          onRowClick={onRowClick}
         />
       </Box>
     </Box>

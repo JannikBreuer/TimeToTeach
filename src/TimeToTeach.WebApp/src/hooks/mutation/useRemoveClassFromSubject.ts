@@ -14,12 +14,12 @@ const removeClass = async (request: RemoveClassFromSubjectProps) => {
   ).data;
 };
 
-type useRemoveClassFromSubjectProps = {
+type UseRemoveClassFromSubjectProps = {
   onSuccessCallback?: () => void;
 };
 
 export const useRemoveClassFromSubject = (
-  props?: useRemoveClassFromSubjectProps,
+  props?: UseRemoveClassFromSubjectProps,
 ) => {
   const queryClient = useQueryClient();
 

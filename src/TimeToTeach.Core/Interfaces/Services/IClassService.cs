@@ -1,4 +1,5 @@
 ﻿using TimeToTeach.Core.Entities;
+using TimeToTeach.Core.Models;
 using TimeToTeach.Core.Services;
 
 namespace TimeToTeach.Core.Interfaces.Services;
@@ -13,5 +14,5 @@ public interface IClassService
 
     Task DeleteClassesAsync(IList<Class> classesToDelete);
 
-    Task<Result<Class>> RenameClassAsync(string oldClassName, string newClassName, Guid teacherId);
+    Task<Result<Class>> UpdateClassAsync(UpdateClass request);
 }
