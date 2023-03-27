@@ -1,0 +1,39 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+import * as studentApi from '../../services/studentService';
+import { Student } from '../../types/my/student';
+
+export type DeleteStudentsProps = {
+  studentIds: string[];
+};
+
+const deleteStudents = async (props: DeleteStudentsProps) => {
+  console.log('delete students');
+
+  return (await studentApi.deleteStudents(props)).data;
+};
+
+type useDeleteStudentsProps = {
+  onSuccessCallback?: () => void;
+};
+
+export const useDeleteStudents = (props?: useDeleteStudentsProps) => {
+  const queryClient = useQueryClient();
+
+  return useMutation<unknown, unknown, DeleteStudentsProps>({
+    mutationFn: deleteStudents,
+    onSuccess: (_, request) => {
+      if (props?.onSuccessCallback) {
+        props.onSuccessCallback();
+      }
+
+      queryClient.setQueryData<Student[]>(['students'], (oldData) => {
+        if (!oldData) {
+          return;
+        }
+
+        return oldData.filter((x) => !request.studentIds.includes(x.id));
+      });
+    },
+  });
+};

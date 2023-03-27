@@ -12,6 +12,7 @@ export type CreateClassResponse = {
   name: string;
   relatedSubjectName: string;
   createdAt: string;
+  id: string;
 };
 
 type useCreateClassProps = {
@@ -31,6 +32,7 @@ export const useCreateClass = (props?: useCreateClassProps) => {
       const newClassDetail: ClassDetail = {
         name: newClass.name,
         createdAt: newClass.createdAt,
+        id: newClass.id,
       };
 
       if (props?.onSuccessCallback) {

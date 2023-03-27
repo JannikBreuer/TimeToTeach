@@ -10,6 +10,8 @@ public interface IStudentService
 
     Task<Result> DeleteAsync(Guid studentId, Guid teacherId);
 
+    Task<Result> DeleteRangeAsync(List<Guid> studentIds, Guid teacherId);
+
     Task<Result<Student>> AddClassToStudentAsync(string className, Guid studentId, Guid teacherId);
 
     Task<Result<Student>> CreateStudentAsync(CreateStudent request);

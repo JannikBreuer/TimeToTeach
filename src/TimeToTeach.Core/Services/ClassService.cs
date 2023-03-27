@@ -16,14 +16,14 @@ public class ClassService : IClassService
 
     public async Task<Result<IList<Class>>> GetList(Guid teacherId)
     {
-        var classes = await this.unitOfWork.ClassRepository.FindMultipleAsync(x => x.TeacherId == teacherId);
+        var classes = await this.unitOfWork.ClassRepository.FindMultipleAsync(x => x.TeacherId == teacherId, true);
 
         return new Result<IList<Class>>(classes);
     }
 
     public async Task<Result<Class>> CreateAsync(string name, Guid teacherId, string subjectName)
     {
-        var existingSubject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == subjectName && x.TeacherId == teacherId);
+        var existingSubject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == subjectName && x.TeacherId == teacherId, true);
 
         if (existingSubject == null)
         {
@@ -51,7 +51,7 @@ public class ClassService : IClassService
 
     public async Task<Result> DeleteAsync(string name, Guid teacherId)
     {
-        var existingClass = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == name && x.TeacherId == teacherId);
+        var existingClass = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == name && x.TeacherId == teacherId, true);
 
         if (existingClass == null)
         {
@@ -83,7 +83,7 @@ public class ClassService : IClassService
 
     public async Task<Result<Class>> UpdateClassAsync(UpdateClass request)
     {
-        var classToUpdate = await this.unitOfWork.ClassRepository.FindIncludeStudentsAsync(x => x.Name == request.Name && x.TeacherId == request.TeacherId);
+        var classToUpdate = await this.unitOfWork.ClassRepository.FindIncludeStudentsAsync(x => x.Name == request.Name && x.TeacherId == request.TeacherId, false);
 
         if (classToUpdate == null)
         {
@@ -93,7 +93,7 @@ public class ClassService : IClassService
 
         if (!classToUpdate.Students.Select(x => x.Id).SequenceEqual(request.StudentIds))
         {
-            var existingRelatedStudents = await this.unitOfWork.StudentRepository.FindMultipleAsync(x => request.StudentIds.Any(s => s == x.Id) && x.TeacherId == request.TeacherId);
+            var existingRelatedStudents = await this.unitOfWork.StudentRepository.FindMultipleAsync(x => request.StudentIds.Any(s => s == x.Id) && x.TeacherId == request.TeacherId, true);
 
             if (existingRelatedStudents.SequenceEqual(classToUpdate.Students))
             {
@@ -105,7 +105,7 @@ public class ClassService : IClassService
 
         if (classToUpdate.Name != request.NewName)
         {
-            var existingClassWithTheSameName = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == request.NewName && x.TeacherId == request.TeacherId);
+            var existingClassWithTheSameName = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == request.NewName && x.TeacherId == request.TeacherId, true);
 
             if (existingClassWithTheSameName != null)
             {

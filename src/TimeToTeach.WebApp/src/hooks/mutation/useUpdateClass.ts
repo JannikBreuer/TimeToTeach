@@ -37,7 +37,11 @@ export const useUpdateClass = (props?: UseUpdateClassProps) => {
 
         return [
           ...oldData.filter((x) => x.name !== request.currentClassName),
-          { name: updatedClass.name, createdAt: updatedClass.createdAt },
+          {
+            name: updatedClass.name,
+            createdAt: updatedClass.createdAt,
+            id: updatedClass.id,
+          },
         ];
       });
 

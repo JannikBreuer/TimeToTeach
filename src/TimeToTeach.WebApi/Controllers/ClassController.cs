@@ -4,9 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
-using TimeToTeach.WebApi.Models;
 using TimeToTeach.WebApi.Models.Dtos.Class;
 using TimeToTeach.WebApi.Models.Requests;
+using TimeToTeach.WebApi.Models.Responses;
 
 namespace TimeToTeach.WebApi.Controllers;
 
@@ -17,10 +17,9 @@ public class ClassController : ApiControllerBase
     private readonly IClassService classService;
     private readonly IMapper mapper;
 
-    public ClassController(ITeacherService teacherService,
+    public ClassController(
         IClassService classService,
         IMapper mapper)
-        : base(teacherService)
     {
         this.classService = classService;
         this.mapper = mapper;
@@ -35,7 +34,8 @@ public class ClassController : ApiControllerBase
         {
             CreatedAt = createdClass.CreatedAt,
             RelatedSubjectName = request.SubjectName,
-            Name = createdClass.Name
+            Name = createdClass.Name,
+            Id = createdClass.Id
         }));
     }
 

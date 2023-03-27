@@ -40,9 +40,9 @@ public class BaseRepository<TEntity> : IBaseRepository<TEntity>
         await this.DbSet.AddAsync(entity);
     }
 
-    public async Task<TEntity> FindAsync(Expression<Func<TEntity, bool>> expression)
+    public async Task<TEntity> FindAsync(Expression<Func<TEntity, bool>> expression, bool asNoTracking)
     {
-        return await this.DbSet.FirstOrDefaultAsync(expression);
+        return await this.GetQueryable(asNoTracking).FirstOrDefaultAsync(expression);
     }
 
     public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>> expression)
@@ -50,23 +50,28 @@ public class BaseRepository<TEntity> : IBaseRepository<TEntity>
         return await this.DbSet.AnyAsync(expression);
     }
 
-    public async Task<IList<TEntity>> FindMultipleAsync(Expression<Func<TEntity, bool>> expression)
+    public async Task<IList<TEntity>> FindMultipleAsync(Expression<Func<TEntity, bool>> expression, bool asNoTracking)
     {
         return await this.DbSet.Where(expression).ToListAsync();
     }
 
-    public async Task<IList<TEntity>> GetAllAsync()
+    public async Task<IList<TEntity>> GetAllAsync(bool asNoTracking)
     {
-        return await this.DbSet.ToListAsync();
+        return await this.GetQueryable(asNoTracking).ToListAsync();
     }
 
-    public async Task<TEntity> GetByIdAsync(Guid id)
+    public async Task<TEntity> GetByIdAsync(Guid id, bool asNoTracking)
     {
-        return await this.DbSet.FirstAsync(x => x.Id == id);
+        return await this.GetQueryable(asNoTracking).FirstAsync(x => x.Id == id);
     }
 
     public TEntity Update(TEntity entity)
     {
         return this.DbSet.Update(entity).Entity;
+    }
+
+    protected IQueryable<TEntity> GetQueryable(bool asNoTracking)
+    {
+        return asNoTracking ? this.DbSet.AsNoTracking() : this.DbSet.AsTracking();
     }
 }

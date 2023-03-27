@@ -1,4 +1,4 @@
-﻿namespace TimeToTeach.WebApi.Models;
+﻿namespace TimeToTeach.WebApi.Models.Responses;
 
 public class CreateClassResponse
 {
@@ -7,4 +7,6 @@ public class CreateClassResponse
     public string RelatedSubjectName { get; set; }
 
     public DateTime CreatedAt { get; set; }
+
+    public Guid Id { get; set; }
 }

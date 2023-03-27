@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
-using TimeToTeach.WebApi.Models;
 using TimeToTeach.WebApi.Models.Dtos.Student;
 using TimeToTeach.WebApi.Models.Requests;
 
@@ -17,10 +16,9 @@ public class StudentController : ApiControllerBase
     private readonly IMapper mapper;
     private readonly IStudentService studentService;
 
-    public StudentController(ITeacherService teacherService,
+    public StudentController(
         IMapper mapper,
         IStudentService studentService)
-        : base(teacherService)
     {
         this.mapper = mapper;
         this.studentService = studentService;
@@ -34,7 +32,7 @@ public class StudentController : ApiControllerBase
             FirstName = request.FirstName,
             LastName = request.LastName,
             TeacherId = this.TeacherUser.Id,
-            ClassNames = request.Classes
+            ClassNames = request.RelatedClassNames
         });
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentDto>));
@@ -45,7 +43,7 @@ public class StudentController : ApiControllerBase
     {
         var result = await this.studentService.UpdateStudentAsync(new UpdateStudent
         {
-            Classes = request.Classes,
+            Classes = request.RelatedClassNames,
             FirstName = request.FirstName,
             LastName = request.LastName,
             TeacherId = this.TeacherUser.Id,
@@ -67,6 +65,14 @@ public class StudentController : ApiControllerBase
     public async Task<ActionResult> Delete([FromRoute] Guid id)
     {
         var result = await this.studentService.DeleteAsync(id, this.TeacherUser.Id);
+
+        return this.GetActionResultFromResult(result);
+    }
+
+    [HttpDelete]
+    public async Task<ActionResult> DeleteRange(List<Guid> ids)
+    {
+        var result = await this.studentService.DeleteRangeAsync(ids, this.TeacherUser.Id);
 
         return this.GetActionResultFromResult(result);
     }

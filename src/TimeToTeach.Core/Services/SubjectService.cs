@@ -38,12 +38,14 @@ public class SubjectService : ISubjectService
 
     public async Task<Subject> FindByNameAsync(string subjectName, Guid teacherId)
     {
-        return await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == subjectName && x.TeacherId == teacherId);
+        return await this.unitOfWork.SubjectRepository
+            .FindAsync(x => x.Name == subjectName && x.TeacherId == teacherId, true);
     }
 
     public async Task<IList<Subject>> GetListAsync(Guid teacherId)
     {
-        return await this.unitOfWork.SubjectRepository.FindMultipleAsync(x => x.TeacherId == teacherId);
+        return await this.unitOfWork.SubjectRepository
+            .FindMultipleAsync(x => x.TeacherId == teacherId, true);
     }
 
     public async Task<Result<IList<Class>>> GetClassesFromSubjectAsync(string subjectName, Guid teacherId)
@@ -57,7 +59,8 @@ public class SubjectService : ISubjectService
 
     public async Task<Result> DeleteAsync(string name, Guid teacherId)
     {
-        var subject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == name && x.TeacherId == teacherId);
+        var subject = await this.unitOfWork.SubjectRepository
+            .FindAsync(x => x.Name == name && x.TeacherId == teacherId, true);
 
         if (subject == null)
         {
@@ -94,7 +97,8 @@ public class SubjectService : ISubjectService
                 $"The subject with the name '{subjectName}' could not be found.");
         }
 
-        var classToAdd = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == className && x.TeacherId == teacherId);
+        var classToAdd = await this.unitOfWork.ClassRepository
+            .FindAsync(x => x.Name == className && x.TeacherId == teacherId, true);
 
         if (classToAdd == null)
         {
@@ -140,7 +144,8 @@ public class SubjectService : ISubjectService
 
     public async Task<Result<Subject>> RenameSubjectAsync(string oldSubjectName, string newSubjectName, Guid teacherId)
     {
-        var subjectToUpdate = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == oldSubjectName && x.TeacherId == teacherId);
+        var subjectToUpdate = await this.unitOfWork.SubjectRepository
+            .FindAsync(x => x.Name == oldSubjectName && x.TeacherId == teacherId, false);
 
         if (subjectToUpdate == null)
         {

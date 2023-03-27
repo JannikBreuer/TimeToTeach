@@ -12,8 +12,8 @@ public class ClassRepository: BaseRepository<Class>, IClassRepository
 
     }
 
-    public async Task<Class> FindIncludeStudentsAsync(Expression<Func<Class, bool>> expression)
+    public async Task<Class> FindIncludeStudentsAsync(Expression<Func<Class, bool>> expression, bool asNoTracking)
     {
-        return await this.DbSet.Include(x => x.Students).FirstOrDefaultAsync(expression);
+        return await this.GetQueryable(asNoTracking).Include(x => x.Students).FirstOrDefaultAsync(expression);
     }
 }

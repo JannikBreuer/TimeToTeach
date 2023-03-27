@@ -18,9 +18,7 @@ public class SubjectController : ApiControllerBase
     private readonly IMapper mapper;
 
     public SubjectController(ISubjectService subjectService,
-        ITeacherService teacherService,
         IMapper mapper)
-        : base(teacherService)
     {
         this.subjectService = subjectService;
         this.mapper = mapper;

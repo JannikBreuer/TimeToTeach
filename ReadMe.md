@@ -1,7 +1,5 @@
 # TimeToTeach
 
-
-
 ## EF Migration commands:
 
 1. cd /D D:\Git\TimeToTeach\src\TimeToTeach.WebApi

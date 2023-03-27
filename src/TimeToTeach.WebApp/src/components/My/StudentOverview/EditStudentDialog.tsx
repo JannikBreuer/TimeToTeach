@@ -7,8 +7,6 @@ import {
 } from '../../../providers/NotificationContext';
 import { Student } from '../../../types/my/student';
 import { CreateOrUpdateStudent } from '../../../types/my/createOrUpdateStudent';
-import { useCreateStudent } from '../../../hooks/mutation/useCreateStudent';
-import { useUpdateClass } from '../../../hooks/mutation/useUpdateClass';
 import { useUpdateStudent } from '../../../hooks/mutation/useUpdateStudent';
 
 import { CreateEditStudentDialog } from './CreateEditStudentDialog';
@@ -32,7 +30,7 @@ export const EditStudentDialog: FunctionComponent<CreateStudentDialogProps> = ({
 
   const onSuccess = () => {
     createNotification(
-      'Successfully created the student!',
+      'Successfully updated the student!',
       NOTIFICATION_TYPE.SUCCESS,
     );
     closeDialog();
@@ -57,9 +55,7 @@ export const EditStudentDialog: FunctionComponent<CreateStudentDialogProps> = ({
       return;
     }
 
-    if (!data.id) {
-      throw Error("The id of the student is empty. That shoudn't be possible.");
-    }
+    data.id = currentEditStudent.id;
 
     updateStudent({
       id: data.id,
@@ -80,7 +76,7 @@ export const EditStudentDialog: FunctionComponent<CreateStudentDialogProps> = ({
   return (
     <CreateEditStudentDialog
       currentEditstudent={currentEditStudent}
-      dialogTitle="Create Student"
+      dialogTitle="Edit Student"
       displayedValidationErrorMessage={displayedValidationErrorMessage}
       existingClassNames={existingClassNames}
       isLoading={isLoading}

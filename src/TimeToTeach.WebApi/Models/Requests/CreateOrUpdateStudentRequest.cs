@@ -11,5 +11,5 @@ public class CreateOrUpdateStudentRequest
     public string LastName { get; set; }
 
     [Required]
-    public IList<string> Classes { get; set; }
+    public IList<string> RelatedClassNames { get; set; }
 }

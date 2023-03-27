@@ -20,12 +20,14 @@ public class StudentService : IStudentService
         {
             FirstName = request.FirstName,
             LastName = request.LastName,
-            TeacherId = request.TeacherId
+            TeacherId = request.TeacherId,
+            Id = Guid.NewGuid()
         };
 
         if(request.ClassNames.Any())
         {
-            newStudent.Classes = (await this.unitOfWork.ClassRepository.FindMultipleAsync(x => x.TeacherId == request.TeacherId && request.ClassNames.Contains(x.Name))).ToList();
+            newStudent.Classes = (await this.unitOfWork.ClassRepository
+                .FindMultipleAsync(x => x.TeacherId == request.TeacherId && request.ClassNames.Contains(x.Name), true)).ToList();
         }
 
         await this.unitOfWork.StudentRepository.AddAsync(newStudent);
@@ -37,7 +39,6 @@ public class StudentService : IStudentService
 
     public async Task<Result<Student>> UpdateStudentAsync(UpdateStudent request)
     {
-        // Todo: Add validation for request properties.
         var studentToEdit = await this.unitOfWork.StudentRepository.FindIncludeClassesAsync(x => x.TeacherId == request.TeacherId && x.Id == request.StudentId);
 
         if (studentToEdit == null)
@@ -45,7 +46,8 @@ public class StudentService : IStudentService
             return new Result<Student>(ResultStatus.NotFound, $"The student with the id '{request.StudentId}' does not exists");
         }
 
-        var classesToAdd = await this.unitOfWork.ClassRepository.FindMultipleAsync(x => request.Classes.Contains(x.Name));
+        var classesToAdd = await this.unitOfWork.ClassRepository
+            .FindMultipleAsync(x => request.Classes.Contains(x.Name), true);
 
         studentToEdit.Classes = classesToAdd.ToList();
 
@@ -63,7 +65,7 @@ public class StudentService : IStudentService
 
     public async Task<Result> DeleteAsync(Guid studentId, Guid teacherId)
     {
-        var student = await this.unitOfWork.StudentRepository.FindAsync(x => x.Id == studentId && teacherId == x.TeacherId);
+        var student = await this.unitOfWork.StudentRepository.FindAsync(x => x.Id == studentId && teacherId == x.TeacherId, true);
 
         if (student == null)
         {
@@ -71,6 +73,23 @@ public class StudentService : IStudentService
         }
 
         this.unitOfWork.StudentRepository.Delete(student);
+
+        await this.unitOfWork.SaveChangesAsync();
+
+        return Result.Success();
+    }
+
+    public async Task<Result> DeleteRangeAsync(List<Guid> studentIds, Guid teacherId)
+    {
+        var studentsToDelete = await this.unitOfWork.StudentRepository
+            .FindMultipleAsync(x => x.TeacherId == teacherId && studentIds.Contains(x.Id), true);
+
+        if (studentsToDelete.Count < studentIds.Count)
+        {
+            return Result.Invalid("An error has occurred. Not all students that should be deleted exist");
+        }
+
+        this.unitOfWork.StudentRepository.DeleteRange(studentsToDelete);
 
         await this.unitOfWork.SaveChangesAsync();
 
@@ -86,7 +105,8 @@ public class StudentService : IStudentService
             return new Result<Student>(ResultStatus.NotFound, $"The student with the id '{studentId}' could not be found.");
         }
 
-        var classToAdd = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == className && x.TeacherId == teacherId);
+        var classToAdd = await this.unitOfWork.ClassRepository
+            .FindAsync(x => x.Name == className && x.TeacherId == teacherId, true);
 
         if (classToAdd == null)
         {

@@ -1,13 +1,9 @@
 ﻿using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Infrastructure.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using TimeToTeach.Core.Interfaces.Services;
-using TimeToTeach.WebApi.Models;
 using TimeToTeach.WebApi.Models.Dtos;
-
 
 namespace TimeToTeach.WebApi.Controllers;
 
@@ -16,9 +12,7 @@ public class AuthController : ApiControllerBase
 {
     private readonly Infrastructure.Interfaces.Services.IAuthenticationService authenticationService;
 
-    public AuthController(Infrastructure.Interfaces.Services.IAuthenticationService authenticationService,
-        ITeacherService teacherService)
-        : base(teacherService)
+    public AuthController(Infrastructure.Interfaces.Services.IAuthenticationService authenticationService)
     {
         this.authenticationService = authenticationService;
     }

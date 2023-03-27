@@ -8,6 +8,7 @@ import Tooltip from '@mui/material/Tooltip/Tooltip';
 import { useDialog } from '../../../providers/DialogContext';
 import { routes } from '../../../routes';
 import { Student } from '../../../types/my/student';
+import { LinkBehavior } from '../../Common/Links/LinkBehavior';
 
 import { DeleteClassDialog } from './DeleteClassDialog';
 import { EditClassDialog } from './EditClassDialog';
@@ -47,6 +48,7 @@ export const ClassItem: FunctionComponent<ClassItemProps> = ({
     >
       <Box gridArea="className">
         <ListItemButton
+          component={LinkBehavior}
           href={`${routes.my.root}/${routes.my.subject.root}/${subjectName}/${routes.my.subject.class.root}/${className}/${routes.my.subject.class.details}`}
         >
           <ListItemText primary={className} />

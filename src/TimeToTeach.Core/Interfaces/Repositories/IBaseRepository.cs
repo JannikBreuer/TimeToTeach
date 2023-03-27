@@ -14,15 +14,15 @@ public interface IBaseRepository<TEntity> where TEntity : IBaseEntity
 
     Task AddAsync(TEntity entity);
 
-    Task<IList<TEntity>> FindMultipleAsync(Expression<Func<TEntity, bool>> expression);
+    Task<IList<TEntity>> FindMultipleAsync(Expression<Func<TEntity, bool>> expression, bool asNoTracking);
 
-    Task<TEntity> FindAsync(Expression<Func<TEntity, bool>> expression);
+    Task<TEntity> FindAsync(Expression<Func<TEntity, bool>> expression, bool asNoTracking);
 
     Task<bool> AnyAsync(Expression<Func<TEntity, bool>> expression);
 
-    public Task<IList<TEntity>> GetAllAsync();
+    public Task<IList<TEntity>> GetAllAsync(bool asNoTracking);
 
-    public Task<TEntity> GetByIdAsync(Guid id);
+    public Task<TEntity> GetByIdAsync(Guid id, bool asNoTracking);
 
     TEntity Update(TEntity entity);
 }

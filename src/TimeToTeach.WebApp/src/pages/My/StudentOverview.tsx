@@ -2,9 +2,11 @@ import { Box, Button, Skeleton, Typography } from '@mui/material';
 import {
   GridColDef,
   GridRowParams,
+  GridSelectionModel,
   GridValueGetterParams,
 } from '@mui/x-data-grid';
 import AddIcon from '@mui/icons-material/Add';
+import { useForm } from 'react-hook-form';
 
 import { PersonalContainer } from '../../components/Common/Container/PersonalContainer';
 import { TeachDataGrid } from '../../components/Common/Grid/TeachDataGrid';
@@ -13,6 +15,8 @@ import { CreateStudentDialog } from '../../components/My/StudentOverview/CreateS
 import { useClasses } from '../../hooks/queries/useClasses';
 import { useStudents } from '../../hooks/queries/useStudents';
 import { EditStudentDialog } from '../../components/My/StudentOverview/EditStudentDialog';
+import { useDeleteStudents } from '../../hooks/mutation/useDeleteStudents';
+import { SimpleFormDialog } from '../../components/Common/Dialog/SimpleFormDialog';
 
 export const StudentOverview = () => {
   const {
@@ -26,6 +30,17 @@ export const StudentOverview = () => {
     isLoading: isLoadingStudents,
     isError: isErrorLoadingStudents,
   } = useStudents();
+
+  const { setDialog, closeDialog } = useDialog();
+
+  const { handleSubmit } = useForm();
+
+  const { isLoading: isDeletingStudents, mutate: deleteStudents } =
+    useDeleteStudents({
+      onSuccessCallback: () => {
+        closeDialog();
+      },
+    });
 
   let existingClassNames: string[];
 
@@ -64,8 +79,6 @@ export const StudentOverview = () => {
     },
   ];
 
-  const { setDialog } = useDialog();
-
   if (!isLoadingClasses && !isErrorLoadingClasses) {
     existingClassNames = classes.map((x) => x.name);
   }
@@ -78,6 +91,23 @@ export const StudentOverview = () => {
         existingClassNames,
         existingStudents: students,
         currentEditStudent: students?.filter((s) => s.id == params.row.id)[0],
+      },
+    });
+  };
+
+  const handleDeleteClicked = (selectedRows: GridSelectionModel) => {
+    setDialog({
+      modalComponent: SimpleFormDialog,
+      params: {
+        isLoading: isDeletingStudents,
+        onSubmit: handleSubmit(() => {
+          deleteStudents({ studentIds: selectedRows as string[] });
+        }),
+        submitParams: { studentIds: selectedRows as string[] },
+        dialogContentText:
+          'Are you sure you want to delete the selected students?',
+        dialogTitle: 'Delete Students',
+        onClose: closeDialog,
       },
     });
   };
@@ -111,6 +141,7 @@ export const StudentOverview = () => {
             columnVisibilityModel={{ id: false }}
             columns={columns}
             rows={students}
+            onDelete={handleDeleteClicked}
             onRowClick={handleRowClicked}
           />
         </Box>
