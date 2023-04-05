@@ -1,7 +1,7 @@
 import { FunctionComponent } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { useDeleteSubject } from '../../../hooks/mutation/useDeleteSubject';
+import { useDeleteSubject } from '../../../hooks/mutation/Subject/useDeleteSubject';
 import { useDialog } from '../../../providers/DialogContext';
 import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
 

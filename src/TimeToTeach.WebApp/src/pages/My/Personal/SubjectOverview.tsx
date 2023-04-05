@@ -2,14 +2,14 @@ import { Box, Button, Grid, Paper, Skeleton, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { useMemo } from 'react';
 
-import { useSubjects } from '../../hooks/queries/useSubjects';
-import { SubjectItem } from '../../components/My/SubjectOverview/SubjectItem';
-import { ContentLoadingError } from '../../components/Common/Error/ContentLoadingError';
-import { AddSubjectDialog } from '../../components/My/SubjectOverview/AddSubjectDialog';
-import { useDialog } from '../../providers/DialogContext';
-import { PersonalContainer } from '../../components/Common/Container/PersonalContainer';
-import { useClasses } from '../../hooks/queries/useClasses';
-import { useStudents } from '../../hooks/queries/useStudents';
+import { useSubjects } from '../../../hooks/queries/useSubjects';
+import { SubjectItem } from '../../../components/My/SubjectOverview/SubjectItem';
+import { ContentLoadingError } from '../../../components/Common/Error/ContentLoadingError';
+import { AddSubjectDialog } from '../../../components/My/SubjectOverview/AddSubjectDialog';
+import { useDialog } from '../../../providers/DialogContext';
+import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
+import { useClasses } from '../../../hooks/queries/useClasses';
+import { useStudents } from '../../../hooks/queries/useStudents';
 
 export const SubjectOverview = () => {
   const {

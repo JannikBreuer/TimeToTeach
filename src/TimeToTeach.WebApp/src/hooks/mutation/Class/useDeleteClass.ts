@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import * as classApi from '../../services/classService';
-import { ClassDetail } from '../../types/my/class';
-import { Student } from '../../types/my/student';
+import * as classApi from '../../../services/classService';
+import { ClassDetail } from '../../../types/my/class';
+import { StudentWithClassNames } from '../../../types/my/student';
 
 export type DeleteClassProps = {
   name: string;
@@ -38,19 +38,26 @@ export const useDeleteClass = (props?: useDeleteClassProps) => {
 
       queryClient.invalidateQueries({ queryKey: ['classesBySubject'] });
 
-      queryClient.setQueriesData<Student[]>(['students'], (oldData) => {
-        if (!oldData) {
-          return;
-        }
-
-        oldData
-          .filter((x) => x.classes.includes(request.name))
-          .forEach(
-            (s) => (s.classes = s.classes.filter((c) => c != request.name)),
-          );
-
-        return oldData;
+      queryClient.invalidateQueries({
+        queryKey: ['classByName', { className: request.name }],
       });
+
+      queryClient.setQueriesData<StudentWithClassNames[]>(
+        ['students'],
+        (oldData) => {
+          if (!oldData) {
+            return;
+          }
+
+          oldData
+            .filter((x) => x.classes.includes(request.name))
+            .forEach(
+              (s) => (s.classes = s.classes.filter((c) => c != request.name)),
+            );
+
+          return oldData;
+        },
+      );
     },
   });
 };

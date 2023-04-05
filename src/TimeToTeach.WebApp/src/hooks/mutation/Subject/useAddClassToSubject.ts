@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import * as subjectApi from '../../services/subjectService';
-import { ClassDetail } from '../../types/my/class';
-import { SubjectWithClasses } from '../../types/my/subjectWithClasses';
+import * as subjectApi from '../../../services/subjectService';
+import { ClassDetail } from '../../../types/my/class';
+import { SubjectWithClasses } from '../../../types/my/subjectWithClasses';
 
 export type AddClassToSubjectProps = {
   className: string;

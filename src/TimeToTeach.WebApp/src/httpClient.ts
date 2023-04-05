@@ -1,14 +1,20 @@
 import axios from 'axios';
 
-// todo: Find a better way of providing a base url.
+import {
+  NotificationContextProps,
+  NOTIFICATION_TYPE,
+} from './providers/NotificationContext';
+
+// todo: Find a better way of providing a base url via env files or so.
 export const httpClient = axios.create({
   withCredentials: true,
   baseURL: 'https://localhost:44320/api',
   timeout: 10000,
 });
 
-// Todo: Use this method.
-const attachAxiosInterceptors = () => {
+export const attachAxiosInterceptors = (
+  createNotification: NotificationContextProps['createNotification'],
+) => {
   httpClient.interceptors.response.use(
     (response) => response,
     (error) => {
@@ -31,6 +37,10 @@ const attachAxiosInterceptors = () => {
       }
 
       switch (response.status) {
+        case 400: {
+          createNotification(message, NOTIFICATION_TYPE.ERROR);
+          break;
+        }
         case 401:
           {
             console.log('unauthorized');
@@ -45,5 +55,3 @@ const attachAxiosInterceptors = () => {
     },
   );
 };
-
-attachAxiosInterceptors();

@@ -8,7 +8,9 @@ public class StudentProfile : Profile
 {
     public StudentProfile()
     {
-        this.CreateMap<Student, StudentDto>()
+        this.CreateMap<Student, StudentDto>();
+
+        this.CreateMap<Student, StudentWithClassNamesDto>()
             .ForMember(x => x.Classes, o => o.MapFrom(x => x.Classes.Select(y => y.Name)));
     }
 }

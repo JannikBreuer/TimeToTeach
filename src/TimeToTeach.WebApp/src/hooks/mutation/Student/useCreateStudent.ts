@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import * as studentApi from '../../services/studentService';
-import { Student } from '../../types/my/student';
+import * as studentApi from '../../../services/studentService';
+import { StudentWithClassNames } from '../../../types/my/student';
 
 export type CreateStudentProps = {
   firstName: string;
@@ -20,20 +20,23 @@ type useCreateStudentProps = {
 export const useCreateStudent = (props?: useCreateStudentProps) => {
   const queryClient = useQueryClient();
 
-  return useMutation<Student, string, CreateStudentProps>({
+  return useMutation<StudentWithClassNames, string, CreateStudentProps>({
     mutationFn: createStudent,
     onSuccess: (newStudent) => {
       if (props?.onSuccessCallback) {
         props.onSuccessCallback();
       }
 
-      queryClient.setQueryData<Student[]>(['students'], (oldData) => {
-        if (!oldData) {
-          return;
-        }
+      queryClient.setQueryData<StudentWithClassNames[]>(
+        ['students'],
+        (oldData) => {
+          if (!oldData) {
+            return;
+          }
 
-        return [...oldData, newStudent];
-      });
+          return [...oldData, newStudent];
+        },
+      );
     },
   });
 };

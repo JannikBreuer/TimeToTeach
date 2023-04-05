@@ -3,10 +3,13 @@ import BookIcon from '@mui/icons-material/Book';
 import BallotIcon from '@mui/icons-material/Ballot';
 import EditIcon from '@mui/icons-material/Edit';
 import ChairAltIcon from '@mui/icons-material/ChairAlt';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { FunctionComponent, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { Divider, Typography, Box, Card, CardContent } from '@mui/material';
 import { blue } from '@mui/material/colors';
+
+import { routes } from '../../../routes';
 
 import { SideBar } from './Sidebar';
 
@@ -59,8 +62,8 @@ export const ClassSideBar = () => {
   const menuItems = useMemo(() => {
     return [
       {
-        text: 'Students and grades list',
-        href: `StudentAndGradeList`,
+        text: 'Grades',
+        href: `${routes.my.subject.class.grades}`,
         icon: <BallotIcon />,
       },
       {
@@ -82,6 +85,11 @@ export const ClassSideBar = () => {
         text: 'Seating plan',
         href: 'Seating plan',
         icon: <ChairAltIcon />,
+      },
+      {
+        text: 'Go back',
+        href: `${routes.my.root}/${routes.my.personal.root}`,
+        icon: <ArrowBackIcon />,
       },
     ];
   }, []);

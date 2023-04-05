@@ -6,5 +6,7 @@ namespace TimeToTeach.Core.Interfaces.Services;
 
 public interface IGradeService
 {
-    public Task<Result<IList<Grade>>> GetFromStudentClassAndGradeTypeAsync(Guid studentId, string className, GradeType gradeType, Guid teacherId);
+    Task<Result<IList<Grade>>> CreateGradesAsync(CreateGrades request);
+
+    Task<IList<Grade>> GetFromSubjectClassAndGradeTypeAsync(Guid subjectId, Guid classId, GradeType gradeType, Guid teacherId);
 }

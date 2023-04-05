@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import * as subjectApi from '../../services/subjectService';
-import { ClassDetail } from '../../types/my/class';
+import * as subjectApi from '../../../services/subjectService';
+import { ClassDetail } from '../../../types/my/class';
 
 export type RemoveClassFromSubjectProps = {
   className: string;

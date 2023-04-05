@@ -12,10 +12,4 @@ public class CreateGradeRequest
 
     [Required]
     public Guid RelatedStudentId { get; set; }
-
-    [Required]
-    public Guid RelatedClassId { get; set; }
-
-    [Required]
-    public Guid RelatedSubjectId { get; set; }
 }

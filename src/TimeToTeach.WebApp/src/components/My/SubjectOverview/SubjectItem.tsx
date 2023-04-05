@@ -20,7 +20,7 @@ import AddIcon from '@mui/icons-material/Add';
 import { Subject } from '../../../types/my/subject';
 import { useDialog } from '../../../providers/DialogContext';
 import { useClassesBySubject } from '../../../hooks/queries/useClassesBySubject';
-import { Student } from '../../../types/my/student';
+import { StudentWithClassNames } from '../../../types/my/student';
 
 import { CreateAddClassDialog } from './CreateAddClassDialog';
 import { ClassItem } from './ClassItem';
@@ -31,7 +31,7 @@ type SubjectItemProps = {
   subject: Subject;
   existingSubjectNames: string[];
   existingClassNames: string[];
-  existingStudents: Student[];
+  existingStudents: StudentWithClassNames[];
 };
 
 export const SubjectItem: FunctionComponent<SubjectItemProps> = ({

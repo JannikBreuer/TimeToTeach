@@ -1,9 +1,9 @@
 import {
   CreateClassProps,
   CreateClassResponse,
-} from '../hooks/mutation/useCreateClass';
-import { DeleteClassProps } from '../hooks/mutation/useDeleteClass';
-import { UpdateClassProps } from '../hooks/mutation/useUpdateClass';
+} from '../hooks/mutation/Class/useCreateClass';
+import { DeleteClassProps } from '../hooks/mutation/Class/useDeleteClass';
+import { UpdateClassProps } from '../hooks/mutation/Class/useUpdateClass';
 import { httpClient } from '../httpClient';
 import { ClassDetail } from '../types/my/class';
 import { ClassWithStudents } from '../types/my/classWithStudents';
@@ -22,6 +22,10 @@ export function deleteClass(props: DeleteClassProps) {
 
 export function getClasses() {
   return httpClient.get<ClassDetail[]>(`${classBaseUrl}`);
+}
+
+export function getClass(className: string) {
+  return httpClient.get<ClassDetail>(`${classBaseUrl}/${className}`);
 }
 
 export function updateClass(props: UpdateClassProps) {

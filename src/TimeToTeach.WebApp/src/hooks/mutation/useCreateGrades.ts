@@ -1,0 +1,56 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+import { GradeType } from '../../types/my/gradeType';
+import * as gradeApi from '../../services/gradeService';
+import { Grade } from '../../types/my/grade';
+
+type CreateGrade = {
+  gradeNumber: number;
+  relatedStudentId: string;
+};
+
+export type CreateGrades = {
+  newGrades: CreateGrade;
+  relatedClassId: string;
+  relatedSubjectId: string;
+  gradeType: GradeType;
+};
+
+const createGrades = async (createGradeRequest: CreateGrades) => {
+  return (await gradeApi.createGrades(createGradeRequest)).data;
+};
+
+type useCreateClassProps = {
+  onSuccessCallback?: () => void;
+};
+
+export const useCreateGrades = (props?: useCreateClassProps) => {
+  const queryClient = useQueryClient();
+
+  return useMutation<Grade[], string, CreateGrades>({
+    mutationFn: createGrades,
+    onSuccess: (newGrades, request) => {
+      if (props?.onSuccessCallback) {
+        props.onSuccessCallback();
+      }
+
+      queryClient.setQueryData<Grade[]>(
+        [
+          'GradesByClassSubjectAndType',
+          {
+            subjectId: request.relatedSubjectId,
+            classId: request.relatedClassId,
+            type: request.gradeType,
+          },
+        ],
+        (oldData) => {
+          if (!oldData) {
+            return;
+          }
+
+          return [...oldData, ...newGrades];
+        },
+      );
+    },
+  });
+};

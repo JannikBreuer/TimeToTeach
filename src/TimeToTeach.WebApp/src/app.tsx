@@ -7,12 +7,12 @@ import { LandingPage } from './pages/Public/LandingPage';
 import { SignIn } from './pages/Public/Authentication/SignIn';
 import { SignUp } from './pages/Public/Authentication/SignUp';
 import { ProtectedRoutes } from './components/Common/ProtectedRoutes';
-import { SubjectOverview } from './pages/My/SubjectOverview';
+import { SubjectOverview } from './pages/My/Personal/SubjectOverview';
 import { routes } from './routes';
 import { PersonalLayout } from './components/Common/Layouts/PersonalLayout';
-import { ClassDetail } from './pages/My/ClassDetail';
 import { ClassLayout } from './components/Common/Layouts/ClassLayout';
-import { StudentOverview } from './pages/My/StudentOverview';
+import { StudentOverview } from './pages/My/Personal/StudentOverview';
+import { GradesOverview } from './pages/My/CourseContext/GradesOverview';
 
 export const App = () => {
   return (
@@ -61,12 +61,12 @@ export const App = () => {
                 path={`${routes.my.subject.class.root}/:className`}
               >
                 <Route
-                  element={<Navigate to={routes.my.subject.class.details} />}
+                  element={<Navigate to={routes.my.subject.class.grades} />}
                   index
                 />
                 <Route
-                  element={<ClassDetail />}
-                  path={routes.my.subject.class.details}
+                  element={<GradesOverview />}
+                  path={routes.my.subject.class.grades}
                 />
               </Route>
             </Route>

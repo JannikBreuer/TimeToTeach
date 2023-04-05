@@ -23,7 +23,7 @@ export const routes = {
 
       class: {
         root: 'class',
-        details: 'details',
+        grades: 'grades',
       },
     },
   },

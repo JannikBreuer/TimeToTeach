@@ -35,7 +35,7 @@ public class StudentController : ApiControllerBase
             ClassNames = request.RelatedClassNames
         });
 
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentDto>));
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentWithClassNamesDto>));
     }
 
     [HttpPatch("{id:guid}")]
@@ -50,13 +50,21 @@ public class StudentController : ApiControllerBase
             StudentId = id
         });
 
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentDto>));
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentWithClassNamesDto>));
     }
 
     [HttpGet]
     public async Task<ActionResult> GetList()
     {
-        var students = await this.studentService.GetListAsync(this.TeacherUser.Id);
+        var students = await this.studentService.GetListIncludeClassesAsync(this.TeacherUser.Id);
+
+        return this.Ok(this.mapper.Map<IList<StudentWithClassNamesDto>>(students));
+    }
+
+    [HttpGet]
+    public async Task<ActionResult> GetListByClassName(string className)
+    {
+        var students = await this.studentService.GetListByClassNameAsync(className, this.TeacherUser.Id);
 
         return this.Ok(this.mapper.Map<IList<StudentDto>>(students));
     }
@@ -82,7 +90,7 @@ public class StudentController : ApiControllerBase
     {
         var result = await this.studentService.AddClassToStudentAsync(className, id, this.TeacherUser.Id);
 
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentDto>));
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentWithClassNamesDto>));
     }
 
     [HttpDelete("{id:guid}/classes/{className}")]
@@ -90,6 +98,6 @@ public class StudentController : ApiControllerBase
     {
         var result = await this.studentService.RemoveClassFromStudentAsync(className, id, this.TeacherUser.Id);
 
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentDto>));
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentWithClassNamesDto>));
     }
 }

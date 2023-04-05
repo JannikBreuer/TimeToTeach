@@ -11,14 +11,14 @@ public class StudentRepository: BaseRepository<Student>, IStudentRepository
     {
     }
 
-    public async Task<Student> FindIncludeClassesAsync(Expression<Func<Student, bool>> expression)
+    public async Task<Student> FindIncludeClassesAsync(Expression<Func<Student, bool>> expression, bool asNoTracking)
     {
-        return await this.DbSet.Include(x => x.Classes).FirstOrDefaultAsync(expression);
+        return await this.GetQueryable(asNoTracking).Include(x => x.Classes).FirstOrDefaultAsync(expression);
     }
 
-    public async Task<IList<Student>> FindMultipleIncludeClassesAsync(Expression<Func<Student, bool>> expression)
+    public async Task<IList<Student>> FindMultipleIncludeClassesAsync(Expression<Func<Student, bool>> expression, bool asNoTracking)
     {
-        return await this.DbSet.Include(x => x.Classes)
+        return await this.GetQueryable(asNoTracking).Include(x => x.Classes)
             .Where(expression)
             .ToListAsync();
     }

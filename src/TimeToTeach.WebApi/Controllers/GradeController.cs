@@ -5,6 +5,7 @@ using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
 using TimeToTeach.WebApi.Models.Dtos.Grade;
+using TimeToTeach.WebApi.Models.Requests;
 
 namespace TimeToTeach.WebApi.Controllers;
 
@@ -23,16 +24,24 @@ public class GradeController : ApiControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult> GetList(Guid studentId, string className, GradeType gradeType)
+    public async Task<ActionResult> GetListByClassSubjectAndType(Guid classId, Guid subjectId, GradeType gradeType)
     {
-        var result = await this.gradeService.GetFromStudentClassAndGradeTypeAsync(studentId, className, gradeType, this.TeacherUser.Id);
+        var result = await this.gradeService.GetFromSubjectClassAndGradeTypeAsync(subjectId, classId, gradeType, this.TeacherUser.Id);
+
+        return this.Ok(result);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult> CreateBatch(CreateGradesRequest createGradesRequest)
+    {
+        var result = await this.gradeService.CreateGradesAsync(new CreateGrades
+        {
+            NewGrades = this.mapper.Map<IList<CreateGrade>>(createGradesRequest.NewGrades),
+            RelatedClassId = createGradesRequest.RelatedClassId,
+            RelatedSubjectId = createGradesRequest.RelatedSubjectId,
+            GradeType = createGradesRequest.GradeType
+        });
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<IList<Grade>, IList<GradeDto>>));
     }
-
-    // [HttpPost]
-    // public async Task<ActionResult> CreateBatch(IList<CreateGradeRequest> createGradeBatchRequest)
-    // {
-    //
-    // }
 }

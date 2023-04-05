@@ -11,7 +11,7 @@ import { FunctionComponent, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { CreateOrUpdateStudent } from '../../../types/my/createOrUpdateStudent';
-import { Student } from '../../../types/my/student';
+import { StudentWithClassNames } from '../../../types/my/student';
 import {
   MultiAutoComplete,
   MultiAutoCompleteOption,
@@ -25,7 +25,7 @@ type CreateEditStudentDialogProps = {
   isLoading: boolean;
   dialogTitle: string;
   onClose: () => void;
-  currentEditstudent?: Student;
+  currentEditstudent?: StudentWithClassNames;
   selectedClassOptions?: MultiAutoCompleteOption[];
 };
 

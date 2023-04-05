@@ -16,7 +16,9 @@ public interface IStudentService
 
     Task<Result<Student>> CreateStudentAsync(CreateStudent request);
 
-    Task<IList<Student>> GetListAsync(Guid teacherId);
+    Task<IList<Student>> GetListIncludeClassesAsync(Guid teacherId);
 
     Task<Result<Student>> UpdateStudentAsync(UpdateStudent request);
+
+    Task<IList<Student>> GetListByClassNameAsync(string className, Guid teacherId);
 }

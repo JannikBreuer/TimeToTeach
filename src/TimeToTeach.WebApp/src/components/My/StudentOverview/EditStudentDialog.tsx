@@ -5,16 +5,16 @@ import {
   NOTIFICATION_TYPE,
   useNotification,
 } from '../../../providers/NotificationContext';
-import { Student } from '../../../types/my/student';
+import { StudentWithClassNames } from '../../../types/my/student';
 import { CreateOrUpdateStudent } from '../../../types/my/createOrUpdateStudent';
-import { useUpdateStudent } from '../../../hooks/mutation/useUpdateStudent';
+import { useUpdateStudent } from '../../../hooks/mutation/Student/useUpdateStudent';
 
 import { CreateEditStudentDialog } from './CreateEditStudentDialog';
 
 type CreateStudentDialogProps = {
   existingClassNames: string[];
-  existingStudents: Student[];
-  currentEditStudent: Student;
+  existingStudents: StudentWithClassNames[];
+  currentEditStudent: StudentWithClassNames;
 };
 
 export const EditStudentDialog: FunctionComponent<CreateStudentDialogProps> = ({

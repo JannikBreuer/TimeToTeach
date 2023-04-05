@@ -14,42 +14,38 @@ public class GradeService : IGradeService
         this.unitOfWork = unitOfWork;
     }
 
-    public async Task<Result<IList<Grade>>> GetFromStudentClassAndGradeTypeAsync(Guid studentId, string className, GradeType gradeType, Guid teacherId)
+    public async Task<IList<Grade>> GetFromSubjectClassAndGradeTypeAsync(Guid subjectId, Guid classId, GradeType gradeType, Guid teacherId)
     {
-        var studentExists = await this.unitOfWork.StudentRepository
-            .AnyAsync(x => x.Id == studentId && x.TeacherId == teacherId && x.Classes.Any(x => x.Name == className));
+        // We are just returning a empty list if the class with the subject and class doesn't exist.
 
-        if (!studentExists)
-        {
-            return new Result<IList<Grade>>(ResultStatus.NotFound, $"Couldn't find a student with the id '{studentId}'.");
-        }
-
-        // Todo: Add Date filter. Maybe pass the filter via frontend
-        var grades = await this.unitOfWork.GradeRepository
-            .FindMultipleAsync(x => x.StudentId == studentId && x.Class.Name == className && x.Type == gradeType, false);
-
-        return new Result<IList<Grade>>(grades);
+        // A other solution would be the following: First get class by classId and subject id --> Include all grades --> Filter grades. That would bring the following disadvantage:
+        // We would have to include all grades from a class.
+        return await this.unitOfWork.ClassRepository.GetGradesWithTypeFromClassWithSubjectAsync(classId, subjectId, gradeType, teacherId, true);
     }
 
-    public async Task<Result<IList<Grade>>> CreateGradesAsync(IList<CreateGrade> createGradeBatchRequest)
+    public async Task<Result<IList<Grade>>> CreateGradesAsync(CreateGrades request)
     {
+        var affectedStudents = request.NewGrades.DistinctBy(x => x.RelatedStudentId).ToList();
+
         // Find all students with the corresponding class and subject to make sure
         // that all three dependencies of the grade exist.
-        var students = await this.unitOfWork.StudentRepository.FindMultipleAsync(x => createGradeBatchRequest
-            .Any(y => x.Classes.Any(cs => cs.Id == y.RelatedClassId && cs.Subjects.Any(s => s.Id == y.RelatedSubjectId))), true);
+        var students = await this.unitOfWork.StudentRepository
+            .FindMultipleAsync(x => affectedStudents.Any(g => g.RelatedStudentId == x.Id && x.TeacherId == request.TeacherId) && x.Classes.Any(cs => cs.Id == request.RelatedClassId && cs.Subjects.Any(s => s.Id == request.RelatedSubjectId)), true);
 
-        if (students.Count < createGradeBatchRequest.Count)
+        // we want to make sure that the teacher has access to all the students.
+        if (students.Count < affectedStudents.Count)
         {
             return new Result<IList<Grade>>(ResultStatus.Invalid, "Couldn't find all students that should be created");
         }
 
-        var gradesToAdd = createGradeBatchRequest.Select(x => new Grade
+        var gradesToAdd = request.NewGrades.Select(x => new Grade
         {
-            ClassId = x.RelatedClassId,
-            SubjectId = x.RelatedSubjectId,
+            ClassId = request.RelatedClassId,
+            SubjectId = request.RelatedSubjectId,
             StudentId = x.RelatedStudentId,
             GradeNumber = x.GradeNumber,
-            Type = x.GradeType,
+            // In the frontend your just able to add grades of one specific type that is why the grade type is not defined per grade.
+            Type = request.GradeType,
             Id = Guid.NewGuid()
         }).ToList();
 

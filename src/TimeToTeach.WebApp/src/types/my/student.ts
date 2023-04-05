@@ -1,7 +1,5 @@
-export type Student = {
-  firstName: string;
-  lastName: string;
-  createdAt: string;
-  id: string;
+import { Student } from './studentWithClassNames';
+
+export type StudentWithClassNames = Student & {
   classes: string[];
 };

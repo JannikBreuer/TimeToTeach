@@ -4,5 +4,5 @@ namespace TimeToTeach.WebApi.Models.Dtos.Class;
 
 public class ClassWithStudentsDto: ClassDto
 {
-    public List<StudentDto> StudentIds { get; set; }
+    public List<StudentWithClassNamesDto> StudentIds { get; set; }
 }

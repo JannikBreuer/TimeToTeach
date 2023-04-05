@@ -1,6 +1,6 @@
 import { ClassDetail } from './class';
-import { Student } from './student';
+import { StudentWithClassNames } from './student';
 
 export type ClassWithStudents = ClassDetail & {
-  students: Student;
+  students: StudentWithClassNames;
 };

@@ -2,8 +2,8 @@ import { Alert, Autocomplete, TextField } from '@mui/material';
 import { FunctionComponent } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { useAddClassToSubject } from '../../../hooks/mutation/useAddClassToSubject';
-import { useCreateClass } from '../../../hooks/mutation/useCreateClass';
+import { useAddClassToSubject } from '../../../hooks/mutation/Subject/useAddClassToSubject';
+import { useCreateClass } from '../../../hooks/mutation/Class/useCreateClass';
 import { useDialog } from '../../../providers/DialogContext';
 import {
   NOTIFICATION_TYPE,

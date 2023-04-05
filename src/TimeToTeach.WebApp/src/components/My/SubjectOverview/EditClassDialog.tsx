@@ -5,9 +5,9 @@ import { useForm } from 'react-hook-form';
 import {
   UpdateClassProps,
   useUpdateClass,
-} from '../../../hooks/mutation/useUpdateClass';
+} from '../../../hooks/mutation/Class/useUpdateClass';
 import { useDialog } from '../../../providers/DialogContext';
-import { Student } from '../../../types/my/student';
+import { StudentWithClassNames } from '../../../types/my/student';
 import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
 import {
   MultiAutoComplete,
@@ -20,7 +20,7 @@ type EditClassModalProps = {
   existingClassNames: string[];
   // Todo: Maybe it is better to get the students in the dialog so we dont force a reload
   // on the whole subjectItem component if we update the students of a class.
-  existingStudents: Student[];
+  existingStudents: StudentWithClassNames[];
 };
 
 export const EditClassDialog: FunctionComponent<EditClassModalProps> = ({

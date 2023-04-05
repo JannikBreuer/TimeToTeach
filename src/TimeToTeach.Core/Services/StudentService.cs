@@ -39,7 +39,7 @@ public class StudentService : IStudentService
 
     public async Task<Result<Student>> UpdateStudentAsync(UpdateStudent request)
     {
-        var studentToEdit = await this.unitOfWork.StudentRepository.FindIncludeClassesAsync(x => x.TeacherId == request.TeacherId && x.Id == request.StudentId);
+        var studentToEdit = await this.unitOfWork.StudentRepository.FindIncludeClassesAsync(x => x.TeacherId == request.TeacherId && x.Id == request.StudentId, false);
 
         if (studentToEdit == null)
         {
@@ -58,9 +58,14 @@ public class StudentService : IStudentService
         return new Result<Student>(studentToEdit);
     }
 
-    public async Task<IList<Student>> GetListAsync(Guid teacherId)
+    public async Task<IList<Student>> GetListIncludeClassesAsync(Guid teacherId)
     {
-        return await this.unitOfWork.StudentRepository.FindMultipleIncludeClassesAsync(x => x.TeacherId == teacherId);
+        return await this.unitOfWork.StudentRepository.FindMultipleIncludeClassesAsync(x => x.TeacherId == teacherId, true);
+    }
+
+    public async Task<IList<Student>> GetListByClassNameAsync(string className, Guid teacherId)
+    {
+        return await this.unitOfWork.StudentRepository.FindMultipleAsync(x => x.TeacherId == teacherId && x.Classes.Any(c => c.Name == className), true);
     }
 
     public async Task<Result> DeleteAsync(Guid studentId, Guid teacherId)
@@ -98,7 +103,7 @@ public class StudentService : IStudentService
 
     public async Task<Result<Student>> AddClassToStudentAsync(string className, Guid studentId, Guid teacherId)
     {
-        var studentToUpdate = await this.unitOfWork.StudentRepository.FindIncludeClassesAsync(x => x.Id == studentId && x.TeacherId == teacherId);
+        var studentToUpdate = await this.unitOfWork.StudentRepository.FindIncludeClassesAsync(x => x.Id == studentId && x.TeacherId == teacherId, false);
 
         if (studentToUpdate == null)
         {
@@ -127,7 +132,7 @@ public class StudentService : IStudentService
 
     public async Task<Result<Student>> RemoveClassFromStudentAsync(string className, Guid studentId, Guid teacherId)
     {
-        var studentToUpdate = await this.unitOfWork.StudentRepository.FindIncludeClassesAsync(x => x.Id == studentId && x.TeacherId == teacherId);
+        var studentToUpdate = await this.unitOfWork.StudentRepository.FindIncludeClassesAsync(x => x.Id == studentId && x.TeacherId == teacherId, false);
 
         if (studentToUpdate == null)
         {

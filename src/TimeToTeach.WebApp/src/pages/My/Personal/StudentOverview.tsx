@@ -8,15 +8,15 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import { useForm } from 'react-hook-form';
 
-import { PersonalContainer } from '../../components/Common/Container/PersonalContainer';
-import { TeachDataGrid } from '../../components/Common/Grid/TeachDataGrid';
-import { useDialog } from '../../providers/DialogContext';
-import { CreateStudentDialog } from '../../components/My/StudentOverview/CreateStudentDialog';
-import { useClasses } from '../../hooks/queries/useClasses';
-import { useStudents } from '../../hooks/queries/useStudents';
-import { EditStudentDialog } from '../../components/My/StudentOverview/EditStudentDialog';
-import { useDeleteStudents } from '../../hooks/mutation/useDeleteStudents';
-import { SimpleFormDialog } from '../../components/Common/Dialog/SimpleFormDialog';
+import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
+import { TeachDataGrid } from '../../../components/Common/Grid/TeachDataGrid';
+import { useDialog } from '../../../providers/DialogContext';
+import { CreateStudentDialog } from '../../../components/My/StudentOverview/CreateStudentDialog';
+import { useClasses } from '../../../hooks/queries/useClasses';
+import { useStudents } from '../../../hooks/queries/useStudents';
+import { EditStudentDialog } from '../../../components/My/StudentOverview/EditStudentDialog';
+import { useDeleteStudents } from '../../../hooks/mutation/Student/useDeleteStudents';
+import { SimpleFormDialog } from '../../../components/Common/Dialog/SimpleFormDialog';
 
 export const StudentOverview = () => {
   const {

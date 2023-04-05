@@ -10,5 +10,4 @@ public class StudentDto
 
     public DateTime CreatedAt { get; set; }
 
-    public IList<string> Classes { get; set; }
 }

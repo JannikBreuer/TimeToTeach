@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import * as classApi from '../../services/classService';
-import { ClassDetail } from '../../types/my/class';
-import { ClassWithStudents } from '../../types/my/classWithStudents';
+import * as classApi from '../../../services/classService';
+import { ClassDetail } from '../../../types/my/class';
+import { ClassWithStudents } from '../../../types/my/classWithStudents';
 
 export type UpdateClassProps = {
   currentClassName: string;

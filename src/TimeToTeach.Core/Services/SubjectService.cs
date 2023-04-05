@@ -76,8 +76,6 @@ public class SubjectService : ISubjectService
 
     public async Task DeleteSubjectsAsync(IList<Subject> subjectsToDelete)
     {
-        ArgumentNullException.ThrowIfNull($"The parameter '{subjectsToDelete}' can not be null.");
-
         var classesToDelete = subjectsToDelete.SelectMany(x => x.Classes).ToList();
 
         await this.classService.DeleteClassesAsync(classesToDelete);

@@ -1,6 +1,6 @@
-import { AddClassToSubjectProps } from '../hooks/mutation/useAddClassToSubject';
-import { RemoveClassFromSubjectProps } from '../hooks/mutation/useRemoveClassFromSubject';
-import { RenameSubjectProps } from '../hooks/mutation/useRenameSubject';
+import { AddClassToSubjectProps } from '../hooks/mutation/Subject/useAddClassToSubject';
+import { RemoveClassFromSubjectProps } from '../hooks/mutation/Subject/useRemoveClassFromSubject';
+import { RenameSubjectProps } from '../hooks/mutation/Subject/useRenameSubject';
 import { httpClient } from '../httpClient';
 import { ClassDetail } from '../types/my/class';
 import { Subject } from '../types/my/subject';
