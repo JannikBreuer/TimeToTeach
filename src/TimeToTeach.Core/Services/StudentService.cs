@@ -63,11 +63,6 @@ public class StudentService : IStudentService
         return await this.unitOfWork.StudentRepository.FindMultipleIncludeClassesAsync(x => x.TeacherId == teacherId, true);
     }
 
-    public async Task<IList<Student>> GetListByClassNameAsync(string className, Guid teacherId)
-    {
-        return await this.unitOfWork.StudentRepository.FindMultipleAsync(x => x.TeacherId == teacherId && x.Classes.Any(c => c.Name == className), true);
-    }
-
     public async Task<Result> DeleteAsync(Guid studentId, Guid teacherId)
     {
         var student = await this.unitOfWork.StudentRepository.FindAsync(x => x.Id == studentId && teacherId == x.TeacherId, true);

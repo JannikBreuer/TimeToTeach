@@ -4,7 +4,6 @@ import { DeleteStudentsProps } from '../hooks/mutation/Student/useDeleteStudents
 import { UpdateStudentProps } from '../hooks/mutation/Student/useUpdateStudent';
 import { httpClient } from '../httpClient';
 import { StudentWithClassNames } from '../types/my/student';
-import { Student } from '../types/my/studentWithClassNames';
 
 const studentBaseUrl = '/students';
 
@@ -12,10 +11,6 @@ export function createStudent(props: CreateStudentProps) {
   return httpClient.post<StudentWithClassNames>(studentBaseUrl, {
     ...props,
   });
-}
-
-export function getStudentsByClass(className: string) {
-  return httpClient.get<Student[]>(studentBaseUrl, { params: { className } });
 }
 
 export function getStudentsWithClassNames() {

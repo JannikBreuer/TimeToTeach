@@ -12,6 +12,10 @@ export function getSubjects() {
   return httpClient.get<Subject[]>(subjectBaseUrl);
 }
 
+export function getSubject(name: string) {
+  return httpClient.get<Subject>(name);
+}
+
 export function createSubject(name: string) {
   return httpClient.post<Subject>(subjectBaseUrl, {
     name,

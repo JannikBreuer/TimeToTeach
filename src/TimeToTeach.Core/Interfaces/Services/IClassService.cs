@@ -8,6 +8,8 @@ public interface IClassService
 {
     Task<Result<IList<Class>>> GetList(Guid teacherId);
 
+    Task<Result<Class>> GetByNameAsync(string className, Guid teacherId);
+
     Task<Result<Class>> CreateAsync(string name, Guid teacherId, string subjectName);
 
     Task<Result> DeleteAsync(string name, Guid teacherId);
@@ -15,4 +17,6 @@ public interface IClassService
     Task DeleteClassesAsync(IList<Class> classesToDelete);
 
     Task<Result<Class>> UpdateClassAsync(UpdateClass request);
+
+    Task<Result<IList<Student>>> GetStudentsFromClass(string className, Guid teacherId);
 }

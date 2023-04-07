@@ -36,10 +36,17 @@ public class SubjectService : ISubjectService
         return new Result<Subject>(subject);
     }
 
-    public async Task<Subject> FindByNameAsync(string subjectName, Guid teacherId)
+    public async Task<Result<Subject>> GetByNameAsync(string subjectName, Guid teacherId)
     {
-        return await this.unitOfWork.SubjectRepository
+        var subject = await this.unitOfWork.SubjectRepository
             .FindAsync(x => x.Name == subjectName && x.TeacherId == teacherId, true);
+
+        if (subject == null)
+        {
+            return new Result<Subject>(ResultStatus.NotFound, $"Couldn't find a Subject with the name {subjectName}");
+        }
+
+        return new Result<Subject>(subject);
     }
 
     public async Task<IList<Subject>> GetListAsync(Guid teacherId)

@@ -61,14 +61,6 @@ public class StudentController : ApiControllerBase
         return this.Ok(this.mapper.Map<IList<StudentWithClassNamesDto>>(students));
     }
 
-    [HttpGet]
-    public async Task<ActionResult> GetListByClassName(string className)
-    {
-        var students = await this.studentService.GetListByClassNameAsync(className, this.TeacherUser.Id);
-
-        return this.Ok(this.mapper.Map<IList<StudentDto>>(students));
-    }
-
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult> Delete([FromRoute] Guid id)
     {

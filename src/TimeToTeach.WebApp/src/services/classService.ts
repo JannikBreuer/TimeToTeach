@@ -7,6 +7,7 @@ import { UpdateClassProps } from '../hooks/mutation/Class/useUpdateClass';
 import { httpClient } from '../httpClient';
 import { ClassDetail } from '../types/my/class';
 import { ClassWithStudents } from '../types/my/classWithStudents';
+import { Student } from '../types/my/studentWithClassNames';
 
 const classBaseUrl = '/classes';
 
@@ -26,6 +27,10 @@ export function getClasses() {
 
 export function getClass(className: string) {
   return httpClient.get<ClassDetail>(`${classBaseUrl}/${className}`);
+}
+
+export function getStudentsFromClass(className: string) {
+  return httpClient.get<Student[]>(`${classBaseUrl}/${className}/students`);
 }
 
 export function updateClass(props: UpdateClassProps) {

@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
-using TimeToTeach.WebApi.Models;
 using TimeToTeach.WebApi.Models.Dtos.Class;
 using TimeToTeach.WebApi.Models.Dtos.Subject;
 using TimeToTeach.WebApi.Models.Requests;
@@ -28,6 +27,14 @@ public class SubjectController : ApiControllerBase
     public async Task<ActionResult> Create(CreateSubjectRequest request)
     {
         var result = await this.subjectService.CreateSubjectAsync(request.Name, this.TeacherUser.Id);
+
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Subject, SubjectDto>));
+    }
+
+    [HttpGet("{name}")]
+    public async Task<ActionResult> GetByName(string name)
+    {
+        var result = await this.subjectService.GetByNameAsync(name, this.TeacherUser.Id);
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Subject, SubjectDto>));
     }

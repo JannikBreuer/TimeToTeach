@@ -5,6 +5,7 @@ using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
 using TimeToTeach.WebApi.Models.Dtos.Class;
+using TimeToTeach.WebApi.Models.Dtos.Student;
 using TimeToTeach.WebApi.Models.Requests;
 using TimeToTeach.WebApi.Models.Responses;
 
@@ -47,6 +48,14 @@ public class ClassController : ApiControllerBase
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<IList<Class>, IList<ClassDto>>));
     }
 
+    [HttpGet("{name}")]
+    public async Task<ActionResult> GetByName(string name)
+    {
+        var result = await this.classService.GetByNameAsync(name, this.TeacherUser.Id);
+
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Class, ClassDto>));
+    }
+
     [HttpDelete("{name}")]
     public async Task<ActionResult> Delete([FromRoute] string name)
     {
@@ -67,5 +76,13 @@ public class ClassController : ApiControllerBase
         });
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Class, ClassWithStudentsDto>));
+    }
+
+    [HttpGet("{name}/students")]
+    public async Task<ActionResult> GetStudentsFromClass(string name)
+    {
+        var result = await this.classService.GetStudentsFromClass(name, this.TeacherUser.Id);
+
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<IList<Student>, IList<StudentDto>>));
     }
 }

@@ -21,6 +21,18 @@ public class ClassService : IClassService
         return new Result<IList<Class>>(classes);
     }
 
+    public async Task<Result<Class>> GetByNameAsync(string className, Guid teacherId)
+    {
+        var existingClass = await this.unitOfWork.ClassRepository.FindAsync(x => x.TeacherId == teacherId && x.Name == className, true);
+
+        if (existingClass == null)
+        {
+            return new Result<Class>(ResultStatus.NotFound, $"Couldn't find a class with the name {className}");
+        }
+
+        return new Result<Class>(existingClass);
+    }
+
     public async Task<Result<Class>> CreateAsync(string name, Guid teacherId, string subjectName)
     {
         var existingSubject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == subjectName && x.TeacherId == teacherId, true);
@@ -70,8 +82,6 @@ public class ClassService : IClassService
 
     public async Task DeleteClassesAsync(IList<Class> classesToDelete)
     {
-        ArgumentNullException.ThrowIfNull($"The parameter '{nameof(classesToDelete)}' can not be null.");
-
         var classNames = classesToDelete.Select(x => x.Name);
 
         await this.unitOfWork.GradeRepository.DeleteWhereAsync(x => classNames.Contains(x.Class.Name));
@@ -79,6 +89,18 @@ public class ClassService : IClassService
         this.unitOfWork.ClassRepository.DeleteRange(classesToDelete);
 
         await this.unitOfWork.SaveChangesAsync();
+    }
+
+    public async Task<Result<IList<Student>>> GetStudentsFromClass(string className, Guid teacherId)
+    {
+        var requestedClass = await this.unitOfWork.ClassRepository.FindIncludeStudentsAsync(x => x.TeacherId == teacherId && x.Name == className, false);
+
+        if (requestedClass == null)
+        {
+            return new Result<IList<Student>>(ResultStatus.NotFound, $"Couldn't find a class with the name {className}");
+        }
+
+        return new Result<IList<Student>>(requestedClass.Students);
     }
 
     public async Task<Result<Class>> UpdateClassAsync(UpdateClass request)

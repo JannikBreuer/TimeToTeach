@@ -9,7 +9,7 @@ public interface ISubjectService
 
     Task<IList<Subject>> GetListAsync(Guid teacherId);
 
-    Task<Subject> FindByNameAsync(string subjectName, Guid teacherId);
+    Task<Result<Subject>> GetByNameAsync(string subjectName, Guid teacherId);
 
     Task<Result> DeleteAsync(string name, Guid teacherId);
 
