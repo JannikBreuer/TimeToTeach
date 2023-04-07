@@ -33,11 +33,11 @@ export function useCourse(): CourseContextProps {
   return ctx;
 }
 
-export const CourseProvider: FunctionComponent<
-  PropsWithChildren<CourseProviderProps>
-> = ({ children, className, subjectName }) => {
+// export const CourseProvider: FunctionComponent<
+//   PropsWithChildren<CourseProviderProps>
+// > = ({ children, className, subjectName }) => {
 
-    const currentClass = getClass
+//     const currentClass = getClass
 
-  <CourseContext.Provider value={}>{children}</CourseContext.Provider>;
-};
+//   <CourseContext.Provider value={}>{children}</CourseContext.Provider>;
+// };

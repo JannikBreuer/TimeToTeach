@@ -1,8 +1,10 @@
-import { Box, Typography } from '@mui/material';
+import { Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { blue } from '@mui/material/colors';
 import { useParams } from 'react-router-dom';
 
 import { useStudentsByClass } from '../../../hooks/queries/useStudentsByClass';
+
+const buttonStyles = {};
 
 export const GradesOverview = () => {
   // Todo: We should create a context/provider for that or?
@@ -21,8 +23,13 @@ export const GradesOverview = () => {
   // Todo: Get grades
 
   return (
-    <Box sx={{ backgroundColor: blue[500], height: '100%' }}>
-      <Typography>Class: Todo</Typography>
+    <Box sx={{ height: '100%' }}>
+      <Stack direction="row" spacing={1}>
+        <Button variant="contained">Oral</Button>
+        <Button variant="contained">Written</Button>
+        <Button variant="contained">Delivery</Button>
+      </Stack>
+      <Paper sx={{ height: '100%' }} />
     </Box>
   );
 };
