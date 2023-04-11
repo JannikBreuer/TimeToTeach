@@ -5,7 +5,7 @@ import {
   NOTIFICATION_TYPE,
   useNotification,
 } from '../../../providers/NotificationContext';
-import { StudentWithClassNames } from '../../../types/my/student';
+import { StudentWithClassNames } from '../../../types/my/studentWithClassNames';
 import { CreateOrUpdateStudent } from '../../../types/my/createOrUpdateStudent';
 import { useCreateStudent } from '../../../hooks/mutation/Student/useCreateStudent';
 

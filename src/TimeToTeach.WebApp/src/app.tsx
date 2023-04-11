@@ -10,9 +10,9 @@ import { ProtectedRoutes } from './components/Common/ProtectedRoutes';
 import { SubjectOverview } from './pages/My/Personal/SubjectOverview';
 import { routes } from './routes';
 import { PersonalLayout } from './components/Common/Layouts/PersonalLayout';
-import { ClassLayout } from './components/Common/Layouts/ClassLayout';
+import { CourseLayout } from './components/Common/Layouts/CourseLayout';
 import { StudentOverview } from './pages/My/Personal/StudentOverview';
-import { GradesOverview } from './pages/My/CourseContext/GradesOverview';
+import { GradeOverview } from './pages/My/CourseContext/GradeOverview';
 
 export const App = () => {
   return (
@@ -55,9 +55,9 @@ export const App = () => {
               />
             </Route>
             <Route path={`${routes.my.subject.root}/:subjectName`}>
-              {/* --------------------- Class Section ----------------------------- */}
+              {/* --------------------- Course Section ----------------------------- */}
               <Route
-                element={<ClassLayout />}
+                element={<CourseLayout />}
                 path={`${routes.my.subject.class.root}/:className`}
               >
                 <Route
@@ -65,7 +65,7 @@ export const App = () => {
                   index
                 />
                 <Route
-                  element={<GradesOverview />}
+                  element={<GradeOverview />}
                   path={routes.my.subject.class.grades}
                 />
               </Route>

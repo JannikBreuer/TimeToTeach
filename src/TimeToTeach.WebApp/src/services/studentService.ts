@@ -3,7 +3,7 @@ import { DeleteStudentProps } from '../hooks/mutation/Student/useDeleteStudent';
 import { DeleteStudentsProps } from '../hooks/mutation/Student/useDeleteStudents';
 import { UpdateStudentProps } from '../hooks/mutation/Student/useUpdateStudent';
 import { httpClient } from '../httpClient';
-import { StudentWithClassNames } from '../types/my/student';
+import { StudentWithClassNames } from '../types/my/studentWithClassNames';
 
 const studentBaseUrl = '/students';
 

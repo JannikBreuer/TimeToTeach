@@ -25,6 +25,10 @@ export const useDeleteSubject = (props?: useDeleteSubjectProps) => {
         props.onSuccessCallback();
       }
 
+      queryClient.invalidateQueries({
+        queryKey: ['subjectByName', { subjectName: request.subjectName }],
+      });
+
       queryClient.setQueryData<Subject[]>(['subjects'], (oldData) => {
         if (!oldData) {
           return;

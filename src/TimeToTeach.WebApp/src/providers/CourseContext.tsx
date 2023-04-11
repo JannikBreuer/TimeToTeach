@@ -4,23 +4,22 @@ import {
   createContext,
   useContext,
 } from 'react';
+import { Backdrop, CircularProgress } from '@mui/material';
+import { useParams } from 'react-router-dom';
 
 import { ClassDetail } from '../types/my/class';
 import { Subject } from '../types/my/subject';
-
-type CourseProviderProps = {
-  className: string;
-  subjectName: string;
-};
+import { useClassByName } from '../hooks/queries/useClassByName';
+import { useSubjectByName } from '../hooks/queries/useSubjectByName';
 
 type CourseContextProps = {
-  currentClass: ClassDetail | null;
-  currentSubject: Subject | null;
+  currentClass: ClassDetail;
+  currentSubject: Subject;
 };
 
 export const CourseContext = createContext<CourseContextProps>({
-  currentClass: null,
-  currentSubject: null,
+  currentClass: { createdAt: '', id: '', name: '' },
+  currentSubject: { createdAt: '', id: '', name: '' },
 });
 
 export function useCourse(): CourseContextProps {
@@ -33,11 +32,46 @@ export function useCourse(): CourseContextProps {
   return ctx;
 }
 
-// export const CourseProvider: FunctionComponent<
-//   PropsWithChildren<CourseProviderProps>
-// > = ({ children, className, subjectName }) => {
+export const CourseProvider: FunctionComponent<PropsWithChildren> = ({
+  children,
+}) => {
+  const { className, subjectName } = useParams();
 
-//     const currentClass = getClass
+  if (!className || !subjectName) {
+    throw new Error(
+      'The course provider can not be used outside of the subject/class route!',
+    );
+  }
 
-//   <CourseContext.Provider value={}>{children}</CourseContext.Provider>;
-// };
+  const {
+    data: receivedClass,
+    isLoading: isLoadingClass,
+    isError: isErrorClass,
+  } = useClassByName(className);
+
+  const {
+    data: receivedSubject,
+    isLoading: isLoadingSubject,
+    isError: isErrorSubject,
+  } = useSubjectByName(subjectName);
+
+  const isLoading = isLoadingSubject || isLoadingClass;
+
+  return (
+    <CourseContext.Provider
+      value={{
+        currentClass: receivedClass as ClassDetail,
+        currentSubject: receivedSubject as Subject,
+      }}
+    >
+      {!isLoading ? (
+        children
+      ) : (
+        // Todo: Redirect to error page if isError is true.
+        <Backdrop open>
+          <CircularProgress />
+        </Backdrop>
+      )}
+    </CourseContext.Provider>
+  );
+};

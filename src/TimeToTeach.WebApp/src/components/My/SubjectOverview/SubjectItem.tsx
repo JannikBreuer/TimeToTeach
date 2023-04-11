@@ -20,7 +20,7 @@ import AddIcon from '@mui/icons-material/Add';
 import { Subject } from '../../../types/my/subject';
 import { useDialog } from '../../../providers/DialogContext';
 import { useClassesBySubject } from '../../../hooks/queries/useClassesBySubject';
-import { StudentWithClassNames } from '../../../types/my/student';
+import { StudentWithClassNames } from '../../../types/my/studentWithClassNames';
 
 import { CreateAddClassDialog } from './CreateAddClassDialog';
 import { ClassItem } from './ClassItem';

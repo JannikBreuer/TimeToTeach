@@ -30,6 +30,10 @@ export const useUpdateClass = (props?: UseUpdateClassProps) => {
 
       queryClient.invalidateQueries({ queryKey: ['classesBySubject'] });
 
+      queryClient.invalidateQueries({
+        queryKey: ['classByName', { className: request.currentClassName }],
+      });
+
       queryClient.setQueryData<ClassDetail[]>(['classes'], (oldData) => {
         if (!oldData) {
           return;

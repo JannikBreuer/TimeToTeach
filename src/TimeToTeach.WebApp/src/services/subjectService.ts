@@ -13,7 +13,7 @@ export function getSubjects() {
 }
 
 export function getSubject(name: string) {
-  return httpClient.get<Subject>(name);
+  return httpClient.get<Subject>(`${subjectBaseUrl}/${name}`);
 }
 
 export function createSubject(name: string) {

@@ -60,6 +60,8 @@ public static class DependencyInjectionConfiguration
 
         services.AddScoped<IStudentService, StudentService>();
 
+        services.AddScoped<IGradeService, GradeService>();
+
         return services;
     }
 }

@@ -15,6 +15,6 @@ const fetchClass: QueryFunction<ClassDetail, ClassKey> = async ({
   return data;
 };
 
-export const useClasses = (className: string) => {
+export const useClassByName = (className: string) => {
   return useQuery(['classByName', { className }], fetchClass);
 };

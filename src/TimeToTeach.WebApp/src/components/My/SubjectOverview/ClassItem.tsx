@@ -7,7 +7,7 @@ import Tooltip from '@mui/material/Tooltip/Tooltip';
 
 import { useDialog } from '../../../providers/DialogContext';
 import { routes } from '../../../routes';
-import { StudentWithClassNames } from '../../../types/my/student';
+import { StudentWithClassNames } from '../../../types/my/studentWithClassNames';
 import { LinkBehavior } from '../../Common/Links/LinkBehavior';
 
 import { DeleteClassDialog } from './DeleteClassDialog';

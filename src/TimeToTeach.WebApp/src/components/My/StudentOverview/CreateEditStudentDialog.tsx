@@ -11,7 +11,7 @@ import { FunctionComponent, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { CreateOrUpdateStudent } from '../../../types/my/createOrUpdateStudent';
-import { StudentWithClassNames } from '../../../types/my/student';
+import { StudentWithClassNames } from '../../../types/my/studentWithClassNames';
 import {
   MultiAutoComplete,
   MultiAutoCompleteOption,

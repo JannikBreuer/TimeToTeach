@@ -12,4 +12,7 @@ public class CreateGradeRequest
 
     [Required]
     public Guid RelatedStudentId { get; set; }
+
+    [Required]
+    public string GradeFieldId { get; set; }
 }

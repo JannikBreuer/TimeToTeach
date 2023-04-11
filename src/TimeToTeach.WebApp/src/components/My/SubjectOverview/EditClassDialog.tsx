@@ -7,7 +7,7 @@ import {
   useUpdateClass,
 } from '../../../hooks/mutation/Class/useUpdateClass';
 import { useDialog } from '../../../providers/DialogContext';
-import { StudentWithClassNames } from '../../../types/my/student';
+import { StudentWithClassNames } from '../../../types/my/studentWithClassNames';
 import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
 import {
   MultiAutoComplete,

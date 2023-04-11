@@ -26,6 +26,13 @@ export const useRenameSubject = (props?: useRenameSubjectProps) => {
         props.onSuccessCallback();
       }
 
+      queryClient.invalidateQueries({
+        queryKey: [
+          'subjectByName',
+          { subjectName: request.currentSubjectName },
+        ],
+      });
+
       queryClient.setQueryData<Subject[]>(['subjects'], (oldData) => {
         if (!oldData) {
           return;

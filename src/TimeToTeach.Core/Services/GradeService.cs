@@ -46,7 +46,8 @@ public class GradeService : IGradeService
             GradeNumber = x.GradeNumber,
             // In the frontend your just able to add grades of one specific type that is why the grade type is not defined per grade.
             Type = request.GradeType,
-            Id = Guid.NewGuid()
+            Id = Guid.NewGuid(),
+            GradeFieldId = x.GradeFieldId
         }).ToList();
 
         await this.unitOfWork.GradeRepository.AddRangeAsync(gradesToAdd);

@@ -31,7 +31,7 @@ public class GradeController : ApiControllerBase
         return this.Ok(result);
     }
 
-    [HttpPost]
+    [HttpPost("batch")]
     public async Task<ActionResult> CreateBatch(CreateGradesRequest createGradesRequest)
     {
         var result = await this.gradeService.CreateGradesAsync(new CreateGrades
@@ -44,4 +44,6 @@ public class GradeController : ApiControllerBase
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<IList<Grade>, IList<GradeDto>>));
     }
+
+    public async Task<ActionResult> Create()
 }

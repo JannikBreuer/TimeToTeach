@@ -5,11 +5,11 @@ import EditIcon from '@mui/icons-material/Edit';
 import ChairAltIcon from '@mui/icons-material/ChairAlt';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { FunctionComponent, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
 import { Divider, Typography, Box, Card, CardContent } from '@mui/material';
 import { blue } from '@mui/material/colors';
 
 import { routes } from '../../../routes';
+import { useCourse } from '../../../providers/CourseContext';
 
 import { SideBar } from './Sidebar';
 
@@ -48,16 +48,8 @@ const InfoBox: FunctionComponent<InfoBoxProps> = ({
   );
 };
 
-export const ClassSideBar = () => {
-  const { className, subjectName } = useParams();
-
-  if (!className) {
-    throw new Error('ClassName can not be null');
-  }
-
-  if (!subjectName) {
-    throw new Error('SubjectName name can not be null');
-  }
+export const CourseSideBar = () => {
+  const { currentClass, currentSubject } = useCourse();
 
   const menuItems = useMemo(() => {
     return [
@@ -97,7 +89,12 @@ export const ClassSideBar = () => {
   return (
     <SideBar
       menuItems={menuItems}
-      topInfoBox={<InfoBox className={className} subjectName={subjectName} />}
+      topInfoBox={
+        <InfoBox
+          className={currentClass.name}
+          subjectName={currentSubject.name}
+        />
+      }
     />
   );
 };

@@ -1,6 +1,6 @@
 import { QueryFunction, useQuery } from '@tanstack/react-query';
 
-import { Student } from '../../types/my/studentWithClassNames';
+import { Student } from '../../types/my/student';
 import * as classApi from '../../services/classService';
 
 type StudentsKey = [key: string, deps: { className: string }];

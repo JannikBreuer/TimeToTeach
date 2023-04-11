@@ -7,7 +7,7 @@ import { UpdateClassProps } from '../hooks/mutation/Class/useUpdateClass';
 import { httpClient } from '../httpClient';
 import { ClassDetail } from '../types/my/class';
 import { ClassWithStudents } from '../types/my/classWithStudents';
-import { Student } from '../types/my/studentWithClassNames';
+import { Student } from '../types/my/student';
 
 const classBaseUrl = '/classes';
 
