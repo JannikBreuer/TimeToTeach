@@ -6,6 +6,7 @@ using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
 using TimeToTeach.WebApi.Models.Dtos.Grade;
 using TimeToTeach.WebApi.Models.Requests;
+using CreateGrade = TimeToTeach.Core.Models.CreateGrade;
 
 namespace TimeToTeach.WebApi.Controllers;
 
@@ -44,6 +45,4 @@ public class GradeController : ApiControllerBase
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<IList<Grade>, IList<GradeDto>>));
     }
-
-    public async Task<ActionResult> Create()
 }

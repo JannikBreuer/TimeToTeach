@@ -6,7 +6,7 @@ namespace TimeToTeach.WebApi.Models.Requests;
 public class CreateGradesRequest
 {
     [Required]
-    public IList<CreateGradeRequest> NewGrades { get; set; }
+    public IList<CreateGrade> NewGrades { get; set; }
 
     [Required]
     public Guid RelatedClassId { get; set; }
