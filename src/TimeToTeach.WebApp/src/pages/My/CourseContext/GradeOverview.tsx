@@ -1,10 +1,10 @@
-import { Button, Tab, Tabs } from '@mui/material';
+import { Button, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import {
   DataGrid,
   GridCellEditCommitParams,
   GridColDef,
 } from '@mui/x-data-grid';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useStudentsByClass } from '../../../hooks/queries/useStudentsByClass';
 import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
@@ -12,6 +12,14 @@ import { Grade } from '../../../types/my/grade';
 import { GradeType } from '../../../types/my/gradeType';
 import { useGradesByClassSubjectAndType } from '../../../hooks/queries/useGradesByClassSubjectAndType';
 import { useCourse } from '../../../providers/CourseContext';
+import {
+  CreateGrade,
+  useCreateGrade,
+} from '../../../hooks/mutation/Grade/useCreateGrade';
+import {
+  NOTIFICATION_TYPE,
+  useNotification,
+} from '../../../providers/NotificationContext';
 
 type StudenWithGrades = {
   id: string;
@@ -24,8 +32,14 @@ export const GradeOverview = () => {
 
   const [selectedTab, setSelectedTab] = useState(0);
 
+  const [students, setStudents] = useState<StudenWithGrades[]>([]);
+
+  const [columns, setColumns] = useState<GridColDef[]>([]);
+
+  const { createNotification } = useNotification();
+
   const {
-    isLoading: loadingStudents,
+    isLoading: isLoadingStudents,
     data: retrievedStudents,
     isError: isErrorLoadingStudents,
   } = useStudentsByClass(currentClass.name);
@@ -40,53 +54,69 @@ export const GradeOverview = () => {
     type: GradeType.Oral,
   });
 
-  const studentOneGrade: Grade = {
-    relatedStudentId: '1',
-    gradeNumber: 1,
-    type: GradeType.Oral,
-    gradeFieldId: 'grades1',
-  };
-  const studentTwoGrade: Grade = {
-    relatedStudentId: '2',
-    gradeNumber: 2,
-    type: GradeType.Oral,
-    gradeFieldId: 'grades1',
-  };
-  const studentThreeGrade: Grade = {
-    relatedStudentId: '3',
-    gradeNumber: 3,
-    type: GradeType.Oral,
-    gradeFieldId: 'grades1',
+  const onError = (failedRequest: CreateGrade) => {
+    createNotification(`Failed to update the grade`, NOTIFICATION_TYPE.ERROR);
   };
 
-  const [students, setStudents] = useState<StudenWithGrades[]>([
-    { id: '1', name: 'John Doe', grades: [studentOneGrade] },
-    { id: '2', name: 'Jane Smith', grades: [studentTwoGrade] },
-    { id: '3', name: 'Bob Johnson', grades: [studentThreeGrade] },
-  ]);
+  // const onSuccess = () => {};
 
-  const gradesLengths = students.map((x) => x.grades.length);
-  const maxGradeLength = Math.max(...gradesLengths);
+  const { mutate: createGrade } = useCreateGrade();
 
-  const gradeColumns: GridColDef[] = [];
+  useEffect(() => {
+    if (grades && retrievedStudents) {
+      const studentsWithGrades = retrievedStudents.map((x) => ({
+        id: x.id,
+        name: `${x.lastName}, ${x.firstName}`,
+        grades: grades.filter((g) => g.relatedStudentId == x.id),
+      }));
 
-  for (let index = 1; index <= maxGradeLength; index++) {
-    gradeColumns.unshift({
-      field: `grades${index}`,
-      headerName: `Grade ${index}`,
-      type: 'number',
-      width: 90,
-      editable: true,
-    });
+      setStudents(studentsWithGrades);
+
+      const allGrades = studentsWithGrades.flatMap((s) => s.grades);
+
+      console.log(allGrades);
+
+      let maxGradeLength = 0;
+
+      if (allGrades.length !== 0) {
+        maxGradeLength = Math.max(...allGrades.map((s) => s.gradeFieldId));
+      }
+      console.log(maxGradeLength);
+
+      const gradeColumns: GridColDef[] = [];
+
+      for (let index = 1; index <= maxGradeLength; index++) {
+        gradeColumns.unshift({
+          field: `${index}`,
+          headerName: `Grade ${index}`,
+          type: 'number',
+          width: 90,
+          editable: true,
+        });
+      }
+
+      setColumns([
+        { field: 'name', headerName: 'Name', width: 130 },
+        ...gradeColumns,
+      ]);
+    }
+  }, [grades, retrievedStudents]);
+
+  if (isLoadingGrades || isLoadingStudents) {
+    return <Skeleton />;
   }
 
-  const [columns, setColumns] = useState<GridColDef[]>([
-    { field: 'name', headerName: 'Name', width: 130 },
-    ...gradeColumns,
-  ]);
+  if (isErrorLoadingGrades || isErrorLoadingStudents) {
+    return (
+      <Typography>
+        Something went wrong while loading the students and grades. Please
+        reload the page.
+      </Typography>
+    );
+  }
 
   const handleAddGradesColumn = () => {
-    const gradeFieldId = `grades${columns.length}`;
+    const gradeFieldId = `${columns.length}`;
 
     const newColumn = {
       field: gradeFieldId,
@@ -100,13 +130,6 @@ export const GradeOverview = () => {
     const [studentColumn, ...existingGrades] = columns;
 
     setColumns([studentColumn, newColumn, ...existingGrades]);
-
-    const newStudents = students.map((student) => ({
-      ...student,
-      grades: [...student.grades, { gradeFieldId, type: GradeType.Oral }],
-    }));
-
-    setStudents(newStudents);
   };
 
   const handleCellEditCommit = (params: GridCellEditCommitParams) => {
@@ -121,26 +144,28 @@ export const GradeOverview = () => {
     const updatedStudent = students[stundentIndex];
 
     const existingGradeIndex = updatedStudent.grades.findIndex(
-      (x) => x.gradeFieldId == field,
+      (x) => x.gradeFieldId == Number.parseInt(field),
     );
 
     // Check if grade already exist.
     if (existingGradeIndex !== -1) {
       updatedStudent.grades[existingGradeIndex].gradeNumber = value;
     } else {
-      updatedStudent.grades.push({
-        relatedStudentId: students[stundentIndex].id,
+      createGrade({
+        relatedClassId: currentClass.id,
+        relatedSubjectId: currentSubject.id,
+        gradeType: GradeType.Oral,
         gradeNumber: value,
-        // Todo: Get type from current selected type.
-        type: GradeType.Oral,
+        relatedStudentId: students[stundentIndex].id,
         gradeFieldId: field,
       });
     }
 
-    setStudents([
-      updatedStudent,
-      ...students.filter((y) => y.id !== studentId),
-    ]);
+    // setStudents([
+    //   updatedStudent,
+    //   ...students.filter((y) => y.id !== studentId),
+    // ]);
+
     // Todo: Update new Grade in backend.
   };
 
@@ -149,9 +174,9 @@ export const GradeOverview = () => {
     id: student.id,
     name: student.name,
     ...student.grades.reduce(
-      (acc, grade, index) => ({
+      (acc, grade) => ({
         ...acc,
-        [`grades${index + 1}`]: grade.gradeNumber,
+        [grade.gradeFieldId]: grade.gradeNumber,
       }),
       {},
     ),

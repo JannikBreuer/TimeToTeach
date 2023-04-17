@@ -8,7 +8,7 @@ public interface IStudentService
 {
     Task<Result<Student>> RemoveClassFromStudentAsync(string className, Guid studentId, Guid teacherId);
 
-    Task<Result> DeleteAsync(Guid studentId, Guid teacherId);
+    Task DeleteAsync(Guid studentId, Guid teacherId);
 
     Task<Result> DeleteRangeAsync(List<Guid> studentIds, Guid teacherId);
 

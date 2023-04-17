@@ -50,9 +50,9 @@ public class SubjectController : ApiControllerBase
     [HttpDelete("{name}")]
     public async Task<ActionResult> Delete([FromRoute] string name)
     {
-        var result = await this.subjectService.DeleteAsync(name, this.TeacherUser.Id);
+        await this.subjectService.DeleteAsync(name, this.TeacherUser.Id);
 
-        return this.GetActionResultFromResult(result);
+        return this.NoContent();
     }
 
     [HttpPost("{name}/rename")]

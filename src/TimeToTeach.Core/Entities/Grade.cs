@@ -15,8 +15,8 @@ public class Grade : BaseEntity
     public Class Class { get; set; }
 
     public Guid ClassId { get; set; }
-    
-    public string GradeFieldId { get; set; }
+
+    public int GradeFieldId { get; set; }
 
     public float GradeNumber { get; set; }
 

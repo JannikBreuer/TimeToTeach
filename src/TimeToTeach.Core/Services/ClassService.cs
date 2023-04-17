@@ -35,7 +35,7 @@ public class ClassService : IClassService
 
     public async Task<Result<Class>> CreateAsync(string name, Guid teacherId, string subjectName)
     {
-        var existingSubject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == subjectName && x.TeacherId == teacherId, true);
+        var existingSubject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == subjectName && x.TeacherId == teacherId, false);
 
         if (existingSubject == null)
         {
@@ -61,30 +61,21 @@ public class ClassService : IClassService
         return new Result<Class>(newClass);
     }
 
-    public async Task<Result> DeleteAsync(string name, Guid teacherId)
+    public async Task DeleteAsync(string name, Guid teacherId)
     {
-        var existingClass = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == name && x.TeacherId == teacherId, true);
-
-        if (existingClass == null)
-        {
-            return Result.NotFound($"A class with the name '{name}' does not exist.");
-        }
-
         // Delete all grades that are related with this class
-        await this.unitOfWork.GradeRepository.DeleteWhereAsync(x => x.Class.Id == existingClass.Id);
+        await this.unitOfWork.GradeRepository.DeleteAsync(x => x.Class.Name == name);
 
-        this.unitOfWork.ClassRepository.Delete(existingClass);
+        await this.unitOfWork.ClassRepository.DeleteAsync(x => x.Name == name && x.TeacherId == teacherId);
 
         await this.unitOfWork.SaveChangesAsync();
-
-        return Result.Success();
     }
 
     public async Task DeleteClassesAsync(IList<Class> classesToDelete)
     {
         var classNames = classesToDelete.Select(x => x.Name);
 
-        await this.unitOfWork.GradeRepository.DeleteWhereAsync(x => classNames.Contains(x.Class.Name));
+        await this.unitOfWork.GradeRepository.DeleteAsync(x => classNames.Contains(x.Class.Name));
 
         this.unitOfWork.ClassRepository.DeleteRange(classesToDelete);
 

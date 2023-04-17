@@ -5,11 +5,12 @@ namespace TimeToTeach.WebApi.Models.Requests;
 
 public class CreateGrade
 {
-    public float? GradeNumber { get; set; }
+    [Required]
+    public float GradeNumber { get; set; }
 
     [Required]
     public Guid RelatedStudentId { get; set; }
 
     [Required]
-    public string GradeFieldId { get; set; }
+    public int GradeFieldId { get; set; }
 }

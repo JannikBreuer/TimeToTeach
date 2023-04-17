@@ -61,7 +61,7 @@ export const EditStudentDialog: FunctionComponent<CreateStudentDialogProps> = ({
       id: data.id,
       firstName: data.firstName,
       lastName: data.lastName,
-      relatedClassNames: data.classes,
+      relatedClassNames: data.relatedClassNames,
     });
   };
 

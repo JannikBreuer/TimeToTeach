@@ -11,7 +11,7 @@ public interface ISubjectService
 
     Task<Result<Subject>> GetByNameAsync(string subjectName, Guid teacherId);
 
-    Task<Result> DeleteAsync(string name, Guid teacherId);
+    Task DeleteAsync(string name, Guid teacherId);
 
     Task DeleteSubjectsAsync(IList<Subject> subjectsToDelete);
 

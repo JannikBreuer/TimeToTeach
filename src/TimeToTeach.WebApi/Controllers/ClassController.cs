@@ -59,9 +59,9 @@ public class ClassController : ApiControllerBase
     [HttpDelete("{name}")]
     public async Task<ActionResult> Delete([FromRoute] string name)
     {
-        var result = await this.classService.DeleteAsync(name, this.TeacherUser.Id);
+        await this.classService.DeleteAsync(name, this.TeacherUser.Id);
 
-        return this.GetActionResultFromResult(result);
+        return this.NoContent();
     }
 
     [HttpPatch("{name}")]

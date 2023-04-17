@@ -12,7 +12,7 @@ public interface IClassService
 
     Task<Result<Class>> CreateAsync(string name, Guid teacherId, string subjectName);
 
-    Task<Result> DeleteAsync(string name, Guid teacherId);
+    Task DeleteAsync(string name, Guid teacherId);
 
     Task DeleteClassesAsync(IList<Class> classesToDelete);
 

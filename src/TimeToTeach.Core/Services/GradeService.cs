@@ -35,7 +35,7 @@ public class GradeService : IGradeService
         // we want to make sure that the teacher has access to all the students.
         if (students.Count < affectedStudents.Count)
         {
-            return new Result<IList<Grade>>(ResultStatus.Invalid, "Couldn't find all students that should be created");
+            return new Result<IList<Grade>>(ResultStatus.Invalid, "Couldn't find all students with the respective classes and subject where the new grades should be added.");
         }
 
         var gradesToAdd = request.NewGrades.Select(x => new Grade
@@ -55,5 +55,40 @@ public class GradeService : IGradeService
         await this.unitOfWork.SaveChangesAsync();
 
         return new Result<IList<Grade>>(gradesToAdd);
+    }
+
+    public async Task<Result<Grade>> CreateGradeAsync(CreateGrade createGradeRequest)
+    {
+        var student = await this.unitOfWork.StudentRepository
+            .FindAsync(x => x.TeacherId == createGradeRequest.TeacherId &&
+                            x.Id == createGradeRequest.RelatedStudentId &&
+                            x.Classes.Any(c => c.Id == createGradeRequest.RelatedClassId && c.Subjects.Any(s => s.Id == createGradeRequest.RelatedSubjectId)), asNoTracking: true);
+
+        if (student == null)
+        {
+            return new Result<Grade>(ResultStatus.Invalid, "Couldn't find the student with the respective class and subject where the new grade should be added");
+        }
+
+        var newGrade = new Grade
+        {
+            ClassId = createGradeRequest.RelatedClassId,
+            SubjectId = createGradeRequest.RelatedSubjectId,
+            StudentId = createGradeRequest.RelatedStudentId,
+            GradeNumber = createGradeRequest.GradeNumber,
+            Type = createGradeRequest.GradeType,
+            Id = Guid.NewGuid(),
+            GradeFieldId = createGradeRequest.GradeFieldId
+        };
+
+        await this.unitOfWork.GradeRepository.AddAsync(newGrade);
+
+        await this.unitOfWork.SaveChangesAsync();
+
+        return new Result<Grade>(newGrade);
+    }
+
+    public async Task DeleteGradeAsync(Guid gradeId, Guid teacherId)
+    {
+        await this.unitOfWork.GradeRepository.DeleteAsync(x => x.Id == gradeId && x.Student.TeacherId == teacherId);
     }
 }

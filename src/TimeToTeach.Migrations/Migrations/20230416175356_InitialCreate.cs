@@ -156,10 +156,12 @@ namespace TimeToTeach.Migrations.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Number = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     StudentId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     SubjectId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    ClassId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                    ClassId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    GradeFieldId = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    GradeNumber = table.Column<float>(type: "real", nullable: false),
+                    Type = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -200,10 +202,9 @@ namespace TimeToTeach.Migrations.Migrations
                 column: "SubjectsId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Grade_ClassId_StudentId_SubjectId",
+                name: "IX_Grade_ClassId",
                 table: "Grade",
-                columns: new[] { "ClassId", "StudentId", "SubjectId" },
-                unique: true);
+                column: "ClassId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Grade_StudentId",

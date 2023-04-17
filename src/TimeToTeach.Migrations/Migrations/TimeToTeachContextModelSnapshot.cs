@@ -98,12 +98,11 @@ namespace TimeToTeach.Migrations.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ClassId");
+
                     b.HasIndex("StudentId");
 
                     b.HasIndex("SubjectId");
-
-                    b.HasIndex("ClassId", "StudentId", "SubjectId")
-                        .IsUnique();
 
                     b.ToTable("Grade");
                 });

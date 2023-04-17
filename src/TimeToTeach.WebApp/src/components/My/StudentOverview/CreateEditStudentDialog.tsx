@@ -62,7 +62,7 @@ export const CreateEditStudentDialog: FunctionComponent<
   >(selectedClassOptions ?? []);
 
   const handleStudentSubmit = handleSubmit((data: CreateOrUpdateStudent) => {
-    data.classes = selectedClasses.map((x) => x.value);
+    data.relatedClassNames = selectedClasses.map((x) => x.value);
 
     onSubmitStudent(data);
   });

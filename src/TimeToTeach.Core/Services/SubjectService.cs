@@ -64,21 +64,11 @@ public class SubjectService : ISubjectService
             : new Result<IList<Class>>(result.Classes);
     }
 
-    public async Task<Result> DeleteAsync(string name, Guid teacherId)
+    public async Task DeleteAsync(string name, Guid teacherId)
     {
-        var subject = await this.unitOfWork.SubjectRepository
-            .FindAsync(x => x.Name == name && x.TeacherId == teacherId, true);
-
-        if (subject == null)
-        {
-            return Result.NotFound($"Can not delete the subject with the name '{name}' since the subject does not exist.");
-        }
-
-        this.unitOfWork.SubjectRepository.Delete(subject);
+        await this.unitOfWork.SubjectRepository.DeleteAsync(x => x.Name == name && x.TeacherId == teacherId);
 
         await this.unitOfWork.SaveChangesAsync();
-
-        return Result.Success();
     }
 
     public async Task DeleteSubjectsAsync(IList<Subject> subjectsToDelete)

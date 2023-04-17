@@ -1,6 +1,6 @@
 export type CreateOrUpdateStudent = {
   firstName: string;
   lastName: string;
-  classes: string[];
+  relatedClassNames: string[];
   id: string | null;
 };

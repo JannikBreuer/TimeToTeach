@@ -12,8 +12,8 @@ using TimeToTeach.Infrastructure.Data;
 namespace TimeToTeach.Migrations.Migrations
 {
     [DbContext(typeof(TimeToTeachContext))]
-    [Migration("20230411054833_UpdatedGridTable")]
-    partial class UpdatedGridTable
+    [Migration("20230416175356_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -101,12 +101,11 @@ namespace TimeToTeach.Migrations.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ClassId");
+
                     b.HasIndex("StudentId");
 
                     b.HasIndex("SubjectId");
-
-                    b.HasIndex("ClassId", "StudentId", "SubjectId")
-                        .IsUnique();
 
                     b.ToTable("Grade");
                 });

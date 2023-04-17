@@ -38,7 +38,7 @@ export const SignIn = () => {
       <AuthenticationForm
         errorText={error}
         hasError={isError}
-        link={routes.public.signUp}
+        link={`${routes.public.root}${routes.public.signUp}`}
         linkDescriptionText="Don't have an account?"
         linkText="Sign Up"
         submitButtonText="Sign In"

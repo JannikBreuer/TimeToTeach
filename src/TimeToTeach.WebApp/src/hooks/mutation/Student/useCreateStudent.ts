@@ -6,7 +6,7 @@ import { StudentWithClassNames } from '../../../types/my/studentWithClassNames';
 export type CreateStudentProps = {
   firstName: string;
   lastName: string;
-  classes: string[];
+  relatedClassNames: string[];
 };
 
 const createStudent = async (props: CreateStudentProps) => {
