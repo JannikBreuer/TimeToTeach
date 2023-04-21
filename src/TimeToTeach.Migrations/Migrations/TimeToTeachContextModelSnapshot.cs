@@ -81,8 +81,8 @@ namespace TimeToTeach.Migrations.Migrations
                     b.Property<Guid>("ClassId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("GradeFieldId")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("GradeFieldId")
+                        .HasColumnType("int");
 
                     b.Property<float>("GradeNumber")
                         .HasColumnType("real");
@@ -93,8 +93,9 @@ namespace TimeToTeach.Migrations.Migrations
                     b.Property<Guid>("SubjectId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("Type")
-                        .HasColumnType("int");
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 

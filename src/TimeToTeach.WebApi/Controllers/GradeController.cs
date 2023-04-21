@@ -24,9 +24,9 @@ public class GradeController : ApiControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult> GetListByClassSubjectAndType(Guid classId, Guid subjectId, GradeType gradeType)
+    public async Task<ActionResult> GetListByClassSubjectAndType(Guid classId, Guid subjectId, GradeType type)
     {
-        var result = await this.gradeService.GetFromSubjectClassAndGradeTypeAsync(subjectId, classId, gradeType, this.TeacherUser.Id);
+        var result = await this.gradeService.GetFromSubjectClassAndGradeTypeAsync(subjectId, classId, type, this.TeacherUser.Id);
 
         return this.Ok(this.mapper.Map<IList<GradeDto>>(result));
     }
@@ -60,6 +60,14 @@ public class GradeController : ApiControllerBase
         });
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Grade,GradeDto>));
+    }
+
+    [HttpPatch("{id}")]
+    public async Task<ActionResult> Update(Guid id, UpdateGradeRequest request)
+    {
+        var result = await this.gradeService.UpdateGradeAsync(id, this.TeacherUser.Id, request.NewAmount);
+
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Grade, GradeDto>));
     }
 
     [HttpDelete("{id}")]

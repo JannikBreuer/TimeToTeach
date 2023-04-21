@@ -66,7 +66,7 @@ public class GradeService : IGradeService
 
         if (student == null)
         {
-            return new Result<Grade>(ResultStatus.Invalid, "Couldn't find the student with the respective class and subject where the new grade should be added");
+            return new Result<Grade>(ResultStatus.Invalid, "Couldn't find the student with the respective class and subject where the new grade should be added.");
         }
 
         var newGrade = new Grade
@@ -87,8 +87,26 @@ public class GradeService : IGradeService
         return new Result<Grade>(newGrade);
     }
 
+    public async Task<Result<Grade>> UpdateGradeAsync(Guid gradeId, Guid teacherId, float gradeNumber)
+    {
+        var gradeToUpdate = await this.unitOfWork.GradeRepository.FindAsync(x => x.Id == gradeId && x.Student.TeacherId == teacherId, asNoTracking: false);
+
+        if (gradeToUpdate == null)
+        {
+            return new Result<Grade>(ResultStatus.Invalid, $"Couldn't find a grade with the id '{gradeId}'.");
+        }
+
+        gradeToUpdate.GradeNumber = gradeNumber;
+
+        await this.unitOfWork.SaveChangesAsync();
+
+        return new Result<Grade>(gradeToUpdate);
+    }
+
     public async Task DeleteGradeAsync(Guid gradeId, Guid teacherId)
     {
         await this.unitOfWork.GradeRepository.DeleteAsync(x => x.Id == gradeId && x.Student.TeacherId == teacherId);
+
+        await this.unitOfWork.SaveChangesAsync();
     }
 }

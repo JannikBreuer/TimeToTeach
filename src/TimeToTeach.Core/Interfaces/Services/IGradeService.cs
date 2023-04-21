@@ -13,4 +13,6 @@ public interface IGradeService
     Task<IList<Grade>> GetFromSubjectClassAndGradeTypeAsync(Guid subjectId, Guid classId, GradeType gradeType, Guid teacherId);
 
     Task DeleteGradeAsync(Guid gradeId, Guid teacherId);
+
+    Task<Result<Grade>> UpdateGradeAsync(Guid gradeId, Guid teacherId, float gradeNumber);
 }

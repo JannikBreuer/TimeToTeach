@@ -159,9 +159,9 @@ namespace TimeToTeach.Migrations.Migrations
                     StudentId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     SubjectId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ClassId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    GradeFieldId = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    GradeFieldId = table.Column<int>(type: "int", nullable: false),
                     GradeNumber = table.Column<float>(type: "real", nullable: false),
-                    Type = table.Column<int>(type: "int", nullable: false)
+                    Type = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
                 constraints: table =>
                 {

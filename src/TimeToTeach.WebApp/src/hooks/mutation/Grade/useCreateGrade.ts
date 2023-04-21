@@ -4,7 +4,7 @@ import { GradeType } from '../../../types/my/gradeType';
 import * as gradeApi from '../../../services/gradeService';
 import { Grade } from '../../../types/my/grade';
 
-export type CreateGrade = {
+export type CreateGradeProps = {
   relatedClassId: string;
   relatedSubjectId: string;
   gradeType: GradeType;
@@ -13,19 +13,19 @@ export type CreateGrade = {
   gradeFieldId: string;
 };
 
-const createGrade = async (createGradeRequest: CreateGrade) => {
+const createGrade = async (createGradeRequest: CreateGradeProps) => {
   return (await gradeApi.createGrade(createGradeRequest)).data;
 };
 
 type useCreateGradeProps = {
   onSuccessCallback?: () => void;
-  onErrorCallback?: (request: CreateGrade) => void;
+  onErrorCallback?: (request: CreateGradeProps) => void;
 };
 
 export const useCreateGrade = (props?: useCreateGradeProps) => {
   const queryClient = useQueryClient();
 
-  return useMutation<Grade, string, CreateGrade>({
+  return useMutation<Grade, string, CreateGradeProps>({
     mutationFn: createGrade,
     onError: (_, request) => {
       if (props?.onErrorCallback) {

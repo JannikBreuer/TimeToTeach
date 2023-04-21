@@ -9,14 +9,14 @@ type CreateGrade = {
   relatedStudentId: string;
 };
 
-export type CreateGrades = {
+export type CreateGradesProps = {
   newGrades: CreateGrade;
   relatedClassId: string;
   relatedSubjectId: string;
   gradeType: GradeType;
 };
 
-const createGrades = async (createGradeRequest: CreateGrades) => {
+const createGrades = async (createGradeRequest: CreateGradesProps) => {
   return (await gradeApi.createGrades(createGradeRequest)).data;
 };
 
@@ -27,7 +27,7 @@ type useCreateGradesProps = {
 export const useCreateGrades = (props?: useCreateGradesProps) => {
   const queryClient = useQueryClient();
 
-  return useMutation<Grade[], string, CreateGrades>({
+  return useMutation<Grade[], string, CreateGradesProps>({
     mutationFn: createGrades,
     onSuccess: (newGrades, request) => {
       if (props?.onSuccessCallback) {
