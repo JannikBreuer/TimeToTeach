@@ -1,6 +1,6 @@
 import { Grade } from './grade';
 import { Student } from './student';
 
-export type StudentWithClassNames = Student & {
+export type StudentWithGrades = Student & {
   grades: Grade[];
 };

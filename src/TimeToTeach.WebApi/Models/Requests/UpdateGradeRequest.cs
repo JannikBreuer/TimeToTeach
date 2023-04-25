@@ -1,6 +1,9 @@
-﻿namespace TimeToTeach.WebApi.Models.Requests;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace TimeToTeach.WebApi.Models.Requests;
 
 public class UpdateGradeRequest
 {
-    public float NewAmount { get; set; }
+    [Required]
+    public string NewGradeWithSign { get; set; }
 }

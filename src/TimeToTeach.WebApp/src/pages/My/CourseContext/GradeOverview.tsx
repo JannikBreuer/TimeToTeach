@@ -1,8 +1,9 @@
 import { Button, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import {
   DataGrid,
-  GridCellEditCommitParams,
+  GridCellParams,
   GridColDef,
+  MuiEvent,
 } from '@mui/x-data-grid';
 import { useEffect, useState } from 'react';
 
@@ -12,9 +13,10 @@ import { Grade } from '../../../types/my/grade';
 import { GradeType } from '../../../types/my/gradeType';
 import { useGradesByClassSubjectAndType } from '../../../hooks/queries/useGradesByClassSubjectAndType';
 import { useCourse } from '../../../providers/CourseContext';
-import { useCreateGrade } from '../../../hooks/mutation/Grade/useCreateGrade';
-import { useUpdateGrade } from '../../../hooks/mutation/Grade/useUpdateGrade';
 import { useDeleteGrade } from '../../../hooks/mutation/Grade/useDeleteGrade';
+import { useDialog } from '../../../providers/DialogContext';
+
+import { GradePicker } from './GradePicker';
 
 type StudenWithGrades = {
   id: string;
@@ -24,6 +26,8 @@ type StudenWithGrades = {
 
 export const GradeOverview = () => {
   const { currentClass, currentSubject } = useCourse();
+
+  const { setDialog } = useDialog();
 
   const [selectedGradeType, setSelectedGradeType] = useState<GradeType>(
     GradeType.Oral,
@@ -48,10 +52,6 @@ export const GradeOverview = () => {
     classId: currentClass.id,
     type: selectedGradeType,
   });
-
-  const { mutate: createGrade } = useCreateGrade();
-
-  const { mutate: updateGrade } = useUpdateGrade();
 
   const { mutate: deleteGrade } = useDeleteGrade();
 
@@ -81,12 +81,12 @@ export const GradeOverview = () => {
           headerName: `Grade ${index}`,
           type: 'number',
           width: 90,
-          editable: true,
         });
       }
 
       setColumns([
         { field: 'name', headerName: 'Name', width: 130 },
+        { field: 'avgGrade', headerName: 'Average grade', width: 130 },
         ...gradeColumns,
       ]);
     }
@@ -102,79 +102,53 @@ export const GradeOverview = () => {
   }
 
   const handleAddGradesColumn = () => {
-    const gradeFieldId = `${columns.length}`;
+    const gradeFieldId = `${columns.length - 1}`;
 
     const newColumn = {
       field: gradeFieldId,
-      headerName: `Grades ${columns.length}`,
+      headerName: `Grades ${columns.length - 1}`,
       type: 'number',
       width: 90,
-      editable: true,
     };
 
     // We alwayse want to display the newest grades after the student names
-    const [studentColumn, ...existingGrades] = columns;
+    const [studentColumn, averageGradeColumn, ...existingGrades] = columns;
 
-    setColumns([studentColumn, newColumn, ...existingGrades]);
+    setColumns([
+      studentColumn,
+      averageGradeColumn,
+      newColumn,
+      ...existingGrades,
+    ]);
   };
 
-  const handleCellEditCommit = (params: GridCellEditCommitParams) => {
-    const { id: studentId, field, value } = params;
-
-    if (value === undefined) {
-      return;
-    }
-
+  const getGradeFromStudent = (studentId: string, gradeFieldId: string) => {
     const stundentIndex = students.findIndex((x) => x.id == studentId);
 
     if (stundentIndex === -1) {
       throw new Error(`Could not find a student with the id ${studentId}`);
     }
 
-    const updatedStudent = students[stundentIndex];
+    const student = students[stundentIndex];
 
-    const existingGradeIndex = updatedStudent.grades.findIndex(
-      (x) => x.gradeFieldId == Number.parseInt(field),
+    const existingGradeIndex = student.grades.findIndex(
+      (x) => x.gradeFieldId == Number.parseInt(gradeFieldId),
     );
 
-    // Check if grade already exist.
-    if (existingGradeIndex !== -1) {
-      if (value === null) {
-        deleteGrade({
-          gradeType: selectedGradeType,
-          gradeId: updatedStudent.grades[existingGradeIndex].id,
-          relatedClassId: currentClass.id,
-          relatedSubjectId: currentSubject.id,
-        });
-      } else {
-        updateGrade({
-          gradeType: selectedGradeType,
-          gradeId: updatedStudent.grades[existingGradeIndex].id,
-          relatedClassId: currentClass.id,
-          relatedSubjectId: currentSubject.id,
-          newAmount: value,
-        });
-      }
-    } else {
-      createGrade({
-        relatedClassId: currentClass.id,
-        relatedSubjectId: currentSubject.id,
-        gradeType: selectedGradeType,
-        gradeNumber: value,
-        relatedStudentId: students[stundentIndex].id,
-        gradeFieldId: field,
-      });
-    }
+    return existingGradeIndex !== -1
+      ? student.grades[existingGradeIndex]
+      : null;
   };
 
   // Todo: Use useMemo here
   const rows = students.map((student) => ({
     id: student.id,
     name: student.name,
+    // avgGrade: calculateAvargeGrade(student.grades.map((s) => s.gradeNumber)),
     ...student.grades.reduce(
       (acc, grade) => ({
         ...acc,
-        [grade.gradeFieldId]: grade.gradeNumber,
+        [grade.gradeFieldId]: grade.gradeWithSign,
       }),
       {},
     ),
@@ -208,10 +182,60 @@ export const GradeOverview = () => {
             rows={rows}
             autoHeight
             hideFooter
-            onCellEditCommit={handleCellEditCommit}
+            onCellDoubleClick={(params: GridCellParams) => {
+              const currentGrade = getGradeFromStudent(
+                params.id.toString(),
+                params.field,
+              );
+
+              const currentGradeWithSign: string | null =
+                currentGrade === null ? null : currentGrade.gradeWithSign;
+
+              setDialog({
+                modalComponent: GradePicker,
+                params: {
+                  selectedGrade: {
+                    gradeType: selectedGradeType,
+                    gradeFieldId: params.field,
+                    relatedStudentId: params.id,
+                    currentGradeWithSign,
+                    relatedSubjectId: currentSubject.id,
+                    relatedClassId: currentClass.id,
+                  },
+                },
+              });
+            }}
+            onCellKeyDown={(
+              params: GridCellParams,
+              event: MuiEvent<React.KeyboardEvent>,
+            ) => {
+              if (event.key === 'Delete') {
+                const currentGrade = getGradeFromStudent(
+                  params.id.toString(),
+                  params.field,
+                );
+
+                if (currentGrade !== null) {
+                  deleteGrade({
+                    gradeId: currentGrade.id,
+                    relatedClassId: currentClass.id,
+                    relatedSubjectId: currentSubject.id,
+                    gradeType: currentGrade.type,
+                  });
+                } else {
+                  console.log('Delete on empty column or none grade column.');
+                }
+              }
+            }}
           />
         </>
       )}
     </PersonalContainer>
   );
 };
+
+// function calculateAvargeGrade(grades: number[]) {
+//   const sum = grades.reduce((sum, p) => sum + p);
+
+//   return sum / grades.length;
+// }

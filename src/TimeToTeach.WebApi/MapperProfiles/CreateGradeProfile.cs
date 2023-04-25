@@ -9,6 +9,6 @@ public class CreateGradeProfile : Profile
 {
     public CreateGradeProfile()
     {
-        this.CreateMap<CreateGrade, Core.Models.GradeModel>();
+        this.CreateMap<CreateGrade, Core.Models.CreateGradeModel>();
     }
 }

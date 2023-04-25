@@ -5,7 +5,7 @@ import * as gradeApi from '../../../services/gradeService';
 import { Grade } from '../../../types/my/grade';
 
 type CreateGrade = {
-  gradeNumber: number;
+  gradeWithSign: number;
   relatedStudentId: string;
 };
 

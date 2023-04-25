@@ -8,11 +8,9 @@ public interface IGradeService
 {
     Task<Result<IList<Grade>>> CreateGradesAsync(CreateGrades request);
 
-    Task<Result<Grade>> CreateGradeAsync(CreateGrade createGradeRequest);
+    Task<Result<GradeModel>> CreateOrUpdateGradeAsync(CreateOrUpdateGrade request);
 
-    Task<IList<Grade>> GetFromSubjectClassAndGradeTypeAsync(Guid subjectId, Guid classId, GradeType gradeType, Guid teacherId);
+    Task<IList<GradeModel>> GetFromSubjectClassAndGradeTypeAsync(Guid subjectId, Guid classId, GradeType gradeType, Guid teacherId);
 
     Task DeleteGradeAsync(Guid gradeId, Guid teacherId);
-
-    Task<Result<Grade>> UpdateGradeAsync(Guid gradeId, Guid teacherId, float gradeNumber);
 }

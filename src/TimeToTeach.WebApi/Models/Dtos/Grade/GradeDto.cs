@@ -6,7 +6,7 @@ public class GradeDto
 {
     public Guid Id { get; set; }
 
-    public float? GradeNumber { get; set; }
+    public string GradeWithSign { get; set; }
 
     public DateTime CreatedAt { get; set; }
 

@@ -15,7 +15,7 @@ public class CreateGradeRequest
     public GradeType GradeType { get; set; }
 
     [Required]
-    public float GradeNumber { get; set; }
+    public string GradeWithSign { get; set; }
 
     [Required]
     public Guid RelatedStudentId { get; set; }

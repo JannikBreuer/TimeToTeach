@@ -1,4 +1,4 @@
-import { CreateGradeProps } from '../hooks/mutation/Grade/useCreateGrade';
+import { CreateGradeProps } from '../hooks/mutation/Grade/useCreateOrUpdateGrade';
 import { CreateGradesProps } from '../hooks/mutation/Grade/useCreateGrades';
 import { GradesByClassSubjectAndType } from '../hooks/queries/useGradesByClassSubjectAndType';
 import { httpClient } from '../httpClient';
@@ -21,16 +21,10 @@ export function createGrades(createGradesRequest: CreateGradesProps) {
   });
 }
 
-export function createGrade(createGradeRequest: CreateGradeProps) {
-  return httpClient.post(gradeBaseUrl, { ...createGradeRequest });
+export function createOrUpdateGrade(createGradeRequest: CreateGradeProps) {
+  return httpClient.put(gradeBaseUrl, { ...createGradeRequest });
 }
 
 export function deleteGrade(gradeId: string) {
   return httpClient.delete(`${gradeBaseUrl}/${gradeId}`);
-}
-
-export function updateGrade(gradeId: string, newAmount: number) {
-  return httpClient.patch(`${gradeBaseUrl}/${gradeId}`, {
-    newAmount,
-  });
 }

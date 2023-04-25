@@ -2,9 +2,15 @@
 
 public class GradeModel
 {
-    public int GradeFieldId { get; set; }
+    public Guid Id { get; set; }
 
-    public float GradeNumber { get; set; }
+    public string GradeWithSign { get; set; }
+
+    public DateTime CreatedAt { get; set; }
 
     public Guid RelatedStudentId { get; set; }
+
+    public GradeType Type { get; set; }
+
+    public int GradeFieldId { get; set; }
 }

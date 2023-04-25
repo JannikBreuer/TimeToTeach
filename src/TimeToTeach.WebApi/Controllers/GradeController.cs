@@ -36,7 +36,7 @@ public class GradeController : ApiControllerBase
     {
         var result = await this.gradeService.CreateGradesAsync(new CreateGrades
         {
-            NewGrades = this.mapper.Map<IList<GradeModel>>(createGradesRequest.NewGrades),
+            NewGrades = this.mapper.Map<IList<CreateGradeModel>>(createGradesRequest.NewGrades),
             RelatedClassId = createGradesRequest.RelatedClassId,
             RelatedSubjectId = createGradesRequest.RelatedSubjectId,
             GradeType = createGradesRequest.GradeType
@@ -45,29 +45,21 @@ public class GradeController : ApiControllerBase
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<IList<Grade>, IList<GradeDto>>));
     }
 
-    [HttpPost]
-    public async Task<ActionResult> Create(CreateGradeRequest createGradeRequest)
+    [HttpPut]
+    public async Task<ActionResult> CreateOrUpdate(CreateGradeRequest createGradeRequest)
     {
-        var result = await this.gradeService.CreateGradeAsync(new TimeToTeach.Core.Models.CreateGrade
+        var result = await this.gradeService.CreateOrUpdateGradeAsync(new TimeToTeach.Core.Models.CreateOrUpdateGrade
         {
             RelatedStudentId = createGradeRequest.RelatedStudentId,
             RelatedClassId = createGradeRequest.RelatedClassId,
             RelatedSubjectId = createGradeRequest.RelatedSubjectId,
-            GradeNumber = createGradeRequest.GradeNumber,
+            GradeWithSign = createGradeRequest.GradeWithSign,
             GradeType = createGradeRequest.GradeType,
             GradeFieldId = createGradeRequest.GradeFieldId,
             TeacherId = this.TeacherUser.Id
         });
 
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Grade,GradeDto>));
-    }
-
-    [HttpPatch("{id}")]
-    public async Task<ActionResult> Update(Guid id, UpdateGradeRequest request)
-    {
-        var result = await this.gradeService.UpdateGradeAsync(id, this.TeacherUser.Id, request.NewAmount);
-
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Grade, GradeDto>));
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<GradeModel,GradeDto>));
     }
 
     [HttpDelete("{id}")]

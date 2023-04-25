@@ -2,7 +2,7 @@
 
 public class CreateGrades
 {
-    public IList<GradeModel> NewGrades { get; set; }
+    public IList<CreateGradeModel> NewGrades { get; set; }
 
     public Guid RelatedSubjectId { get; set; }
 
