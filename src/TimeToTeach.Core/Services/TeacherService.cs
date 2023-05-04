@@ -15,7 +15,6 @@ public class TeacherService : ITeacherService
 
     public async Task<Teacher> GetByEmailAsync(string email)
     {
-        // Todo: Add caching.
         return await this.unitOfWork.TeacherRepository.GetByEmailAsync(email);
     }
 }

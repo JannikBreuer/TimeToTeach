@@ -23,47 +23,18 @@ public class GradeService : IGradeService
         return (await this.unitOfWork.ClassRepository.GetGradesWithTypeFromClassWithSubjectAsync(classId, subjectId, gradeType, teacherId, true)).Select(g => new GradeModel
         {
             Id = g.Id,
-            GradeWithSign = g.GradeWithSign,
-            GradeNumber = GetGradeAsNumber(g.GradeWithSign),
+            GradePoints = g.GradePoints,
             CreatedAt = g.CreatedAt,
             GradeFieldId = g.GradeFieldId,
             Type = g.Type,
-            RelatedStudentId = g.StudentId
+            RelatedStudentId = g.StudentId,
+            Comment = g.Comment
         }).ToList();
     }
 
-    public async Task<Result<IList<Grade>>> CreateGradesAsync(CreateGrades request)
+    public async Task<Result> GetEndGrade(GradeType gradeType, Period period)
     {
-        var affectedStudents = request.NewGrades.DistinctBy(x => x.RelatedStudentId).ToList();
-
-        // Find all students with the corresponding class and subject to make sure
-        // that all three dependencies of the grade exist.
-        var students = await this.unitOfWork.StudentRepository
-            .FindMultipleAsync(x => affectedStudents.Any(g => g.RelatedStudentId == x.Id && x.TeacherId == request.TeacherId) && x.Classes.Any(cs => cs.Id == request.RelatedClassId && cs.Subjects.Any(s => s.Id == request.RelatedSubjectId)), true);
-
-        // we want to make sure that the teacher has access to all the students.
-        if (students.Count < affectedStudents.Count)
-        {
-            return new Result<IList<Grade>>(ResultStatus.Invalid, "Couldn't find all students with the respective classes and subject where the new grades should be added.");
-        }
-
-        var gradesToAdd = request.NewGrades.Select(x => new Grade
-        {
-            ClassId = request.RelatedClassId,
-            SubjectId = request.RelatedSubjectId,
-            StudentId = x.RelatedStudentId,
-            GradeWithSign = x.GradeWithSign,
-            // In the frontend your just able to add grades of one specific type that is why the grade type is not defined per grade.
-            Type = request.GradeType,
-            Id = Guid.NewGuid(),
-            GradeFieldId = x.GradeFieldId
-        }).ToList();
-
-        await this.unitOfWork.GradeRepository.AddRangeAsync(gradesToAdd);
-
-        await this.unitOfWork.SaveChangesAsync();
-
-        return new Result<IList<Grade>>(gradesToAdd);
+        
     }
 
     public async Task<Result<GradeModel>> CreateOrUpdateGradeAsync(CreateOrUpdateGrade request)
@@ -86,19 +57,20 @@ public class GradeService : IGradeService
 
         if (existingGrade != null)
         {
-            existingGrade.GradeWithSign = request.GradeWithSign;
+            existingGrade.GradePoints = request.GradePoints;
+            existingGrade.Comment = request.Comment;
 
             await this.unitOfWork.SaveChangesAsync();
 
             return new Result<GradeModel>(new GradeModel
             {
                 Id = existingGrade.Id,
-                GradeWithSign = existingGrade.GradeWithSign,
-                GradeNumber = GetGradeAsNumber(existingGrade.GradeWithSign),
+                GradePoints = existingGrade.GradePoints,
                 CreatedAt = existingGrade.CreatedAt,
                 GradeFieldId = existingGrade.GradeFieldId,
                 Type = existingGrade.Type,
-                RelatedStudentId = existingGrade.StudentId
+                RelatedStudentId = existingGrade.StudentId,
+                Comment = existingGrade.Comment
             });
         }
 
@@ -107,10 +79,11 @@ public class GradeService : IGradeService
             ClassId = request.RelatedClassId,
             SubjectId = request.RelatedSubjectId,
             StudentId = request.RelatedStudentId,
-            GradeWithSign = request.GradeWithSign,
+            GradePoints = request.GradePoints,
             Type = request.GradeType,
             Id = Guid.NewGuid(),
-            GradeFieldId = request.GradeFieldId
+            GradeFieldId = request.GradeFieldId,
+            Comment = request.Comment
         };
 
         await this.unitOfWork.GradeRepository.AddAsync(newGrade);
@@ -120,12 +93,12 @@ public class GradeService : IGradeService
         return new Result<GradeModel>(new GradeModel
         {
             Id = newGrade.Id,
-            GradeWithSign = newGrade.GradeWithSign,
-            GradeNumber = GetGradeAsNumber(newGrade.GradeWithSign),
+            GradePoints = newGrade.GradePoints,
             CreatedAt = newGrade.CreatedAt,
             GradeFieldId = newGrade.GradeFieldId,
             Type = newGrade.Type,
-            RelatedStudentId = newGrade.StudentId
+            RelatedStudentId = newGrade.StudentId,
+            Comment = newGrade.Comment
         });
     }
 
@@ -134,24 +107,5 @@ public class GradeService : IGradeService
         await this.unitOfWork.GradeRepository.DeleteAsync(x => x.Id == gradeId && x.Student.TeacherId == teacherId);
 
         await this.unitOfWork.SaveChangesAsync();
-    }
-
-    private static float GetGradeAsNumber(string gradeWithSign)
-    {
-        var number = float.Parse(gradeWithSign[0].ToString());
-
-        if (gradeWithSign.Length > 1)
-        {
-            var numberSign = gradeWithSign[1];
-
-            if (numberSign == '+')
-            {
-                return number - 0.3f;
-            }
-
-            return number + 0.3f;
-        }
-
-        return number;
     }
 }

@@ -6,7 +6,9 @@ public class GradeDto
 {
     public Guid Id { get; set; }
 
-    public string GradeWithSign { get; set; }
+    public int GradePoints { get; set; }
+
+    public string Comment { get; set; }
 
     public DateTime CreatedAt { get; set; }
 

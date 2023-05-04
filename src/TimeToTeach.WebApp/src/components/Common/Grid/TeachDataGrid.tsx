@@ -63,11 +63,8 @@ const CustomToolbar: FunctionComponent<CustomToolbarProps> = ({
 };
 
 export const TeachDataGrid = <T extends GridValidRowModel>({
-  rows,
-  columns,
-  onRowClick,
-  columnVisibilityModel,
   onDelete,
+  ...gridProps
 }: TeachDataGridProps<T>) => {
   const [selectedRows, setSelectedRows] = useState<GridSelectionModel>([]);
 
@@ -79,19 +76,16 @@ export const TeachDataGrid = <T extends GridValidRowModel>({
     <Box sx={{ display: 'flex', height: '100%' }}>
       <Box sx={{ flexGrow: 1 }}>
         <DataGrid
-          columnVisibilityModel={columnVisibilityModel}
-          columns={columns}
           components={{ Toolbar: CustomToolbar }}
           componentsProps={{ toolbar: { onDelete, selectedRows } }}
           getRowId={(row) => row.id}
-          rows={rows}
           rowsPerPageOptions={[10, 25, 100]}
           sx={{ height: '600px', border: 0 }}
           autoHeight
           checkboxSelection
           disableSelectionOnClick
+          {...gridProps}
           showColumnRightBorder
-          onRowClick={onRowClick}
           onSelectionModelChange={handleSelectionChange}
         />
       </Box>

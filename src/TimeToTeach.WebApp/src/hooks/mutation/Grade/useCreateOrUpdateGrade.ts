@@ -8,35 +8,22 @@ export type CreateGradeProps = {
   relatedClassId: string;
   relatedSubjectId: string;
   gradeType: GradeType;
-  gradeWithSign: string;
+  gradePoints: number;
   relatedStudentId: string;
   gradeFieldId: string;
+  comment: string;
 };
 
 const createOrUpdateGrade = async (createGradeRequest: CreateGradeProps) => {
   return (await gradeApi.createOrUpdateGrade(createGradeRequest)).data;
 };
 
-type useCreateGradeProps = {
-  onSuccessCallback?: () => void;
-  onErrorCallback?: (request: CreateGradeProps) => void;
-};
-
-export const useCreateOrUpdateGrade = (props?: useCreateGradeProps) => {
+export const useCreateOrUpdateGrade = () => {
   const queryClient = useQueryClient();
 
   return useMutation<Grade, string, CreateGradeProps>({
     mutationFn: createOrUpdateGrade,
-    onError: (_, request) => {
-      if (props?.onErrorCallback) {
-        props.onErrorCallback(request);
-      }
-    },
     onSuccess: (newGrade, request) => {
-      if (props?.onSuccessCallback) {
-        props.onSuccessCallback();
-      }
-
       queryClient.setQueryData<Grade[]>(
         [
           'GradesByClassSubjectAndType',

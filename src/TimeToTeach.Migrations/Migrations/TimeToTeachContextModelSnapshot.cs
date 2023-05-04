@@ -81,11 +81,14 @@ namespace TimeToTeach.Migrations.Migrations
                     b.Property<Guid>("ClassId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("Comment")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("GradeFieldId")
                         .HasColumnType("int");
 
-                    b.Property<string>("GradeWithSign")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("GradePoints")
+                        .HasColumnType("int");
 
                     b.Property<Guid>("StudentId")
                         .HasColumnType("uniqueidentifier");

@@ -1,4 +1,4 @@
-﻿namespace TimeToTeach.Core.Services;
+﻿namespace TimeToTeach.Core.Models;
 
 public class Result<T>
 {

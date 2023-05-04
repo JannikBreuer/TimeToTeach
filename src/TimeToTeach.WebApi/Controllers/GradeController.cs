@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
 using TimeToTeach.WebApi.Models.Dtos.Grade;
@@ -31,32 +30,19 @@ public class GradeController : ApiControllerBase
         return this.Ok(this.mapper.Map<IList<GradeDto>>(result));
     }
 
-    [HttpPost("batch")]
-    public async Task<ActionResult> CreateBatch(CreateGradesRequest createGradesRequest)
-    {
-        var result = await this.gradeService.CreateGradesAsync(new CreateGrades
-        {
-            NewGrades = this.mapper.Map<IList<CreateGradeModel>>(createGradesRequest.NewGrades),
-            RelatedClassId = createGradesRequest.RelatedClassId,
-            RelatedSubjectId = createGradesRequest.RelatedSubjectId,
-            GradeType = createGradesRequest.GradeType
-        });
-
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<IList<Grade>, IList<GradeDto>>));
-    }
-
     [HttpPut]
     public async Task<ActionResult> CreateOrUpdate(CreateGradeRequest createGradeRequest)
     {
-        var result = await this.gradeService.CreateOrUpdateGradeAsync(new TimeToTeach.Core.Models.CreateOrUpdateGrade
+        var result = await this.gradeService.CreateOrUpdateGradeAsync(new CreateOrUpdateGrade
         {
+            Comment = createGradeRequest.Comment,
             RelatedStudentId = createGradeRequest.RelatedStudentId,
             RelatedClassId = createGradeRequest.RelatedClassId,
             RelatedSubjectId = createGradeRequest.RelatedSubjectId,
-            GradeWithSign = createGradeRequest.GradeWithSign,
+            GradePoints = createGradeRequest.GradePoints,
             GradeType = createGradeRequest.GradeType,
             GradeFieldId = createGradeRequest.GradeFieldId,
-            TeacherId = this.TeacherUser.Id
+            TeacherId = this.TeacherUser.Id,
         });
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<GradeModel,GradeDto>));

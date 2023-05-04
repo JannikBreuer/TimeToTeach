@@ -1,6 +1,7 @@
 ﻿using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces;
 using TimeToTeach.Core.Interfaces.Services;
+using TimeToTeach.Core.Models;
 
 namespace TimeToTeach.Core.Services;
 

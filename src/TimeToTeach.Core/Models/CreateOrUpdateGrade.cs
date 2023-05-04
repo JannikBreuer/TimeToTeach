@@ -4,7 +4,9 @@ public class CreateOrUpdateGrade
 {
     public int GradeFieldId { get; set; }
 
-    public string GradeWithSign { get; set; }
+    public string Comment { get; set; }
+
+    public int GradePoints { get; set; }
 
     public Guid RelatedStudentId { get; set; }
 

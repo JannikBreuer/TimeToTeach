@@ -142,7 +142,7 @@ export const StudentOverview = () => {
             columns={columns}
             rows={students}
             onDelete={handleDeleteClicked}
-            onRowClick={handleRowClicked}
+            onRowDoubleClick={handleRowClicked}
           />
         </Box>
       )}

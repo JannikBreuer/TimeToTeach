@@ -8,6 +8,8 @@ public class CreateGradeRequest
     [Required]
     public Guid RelatedClassId { get; set; }
 
+    public string Comment { get; set; }
+
     [Required]
     public Guid RelatedSubjectId { get; set; }
 
@@ -15,7 +17,7 @@ public class CreateGradeRequest
     public GradeType GradeType { get; set; }
 
     [Required]
-    public string GradeWithSign { get; set; }
+    public int GradePoints { get; set; }
 
     [Required]
     public Guid RelatedStudentId { get; set; }

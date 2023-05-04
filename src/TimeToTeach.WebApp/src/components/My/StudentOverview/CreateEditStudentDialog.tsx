@@ -47,8 +47,6 @@ export const CreateEditStudentDialog: FunctionComponent<
     handleSubmit,
   } = useForm<CreateOrUpdateStudent>();
 
-  console.log(currentEditstudent);
-
   const multiSelectOptions = useMemo<MultiAutoCompleteOption[]>(
     () =>
       existingClassNames.map((s) => {

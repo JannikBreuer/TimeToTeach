@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
+using TimeToTeach.Core.Models;
 using TimeToTeach.Core.Services;
 using TimeToTeach.WebApi.Models;
 

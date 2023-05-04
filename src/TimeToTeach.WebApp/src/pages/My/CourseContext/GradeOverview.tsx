@@ -1,8 +1,16 @@
-import { Button, Skeleton, Tab, Tabs, Typography } from '@mui/material';
+import {
+  Button,
+  Skeleton,
+  Tab,
+  Tabs,
+  Tooltip,
+  Typography,
+} from '@mui/material';
 import {
   DataGrid,
   GridCellParams,
   GridColDef,
+  GridRenderCellParams,
   MuiEvent,
 } from '@mui/x-data-grid';
 import { useEffect, useState } from 'react';
@@ -15,8 +23,10 @@ import { useGradesByClassSubjectAndType } from '../../../hooks/queries/useGrades
 import { useCourse } from '../../../providers/CourseContext';
 import { useDeleteGrade } from '../../../hooks/mutation/Grade/useDeleteGrade';
 import { useDialog } from '../../../providers/DialogContext';
+import { getGradeWithSignByGradePoints } from '../../../helpers/gradeFormatter';
 
 import { GradePicker } from './GradePicker';
+import { GridBoxWithCenteredContent } from './GridBoxWithCenteredContent';
 
 type StudenWithGrades = {
   id: string;
@@ -81,12 +91,48 @@ export const GradeOverview = () => {
           headerName: `Grade ${index}`,
           type: 'number',
           width: 90,
+          renderCell: (params: GridRenderCellParams<Grade>) => {
+            if (params.value?.comment) {
+              return (
+                <Tooltip title={params.value.comment}>
+                  <div style={{ height: '100%', width: '100%' }}>
+                    <GridBoxWithCenteredContent
+                      text={getGradeWithSignByGradePoints(
+                        params.value.gradePoints,
+                      )}
+                    />
+                  </div>
+                </Tooltip>
+              );
+            }
+
+            if (params.value?.gradePoints) {
+              return (
+                <GridBoxWithCenteredContent
+                  text={getGradeWithSignByGradePoints(params.value.gradePoints)}
+                />
+              );
+            }
+          },
         });
       }
 
       setColumns([
-        { field: 'name', headerName: 'Name', width: 130 },
-        { field: 'avgGrade', headerName: 'Average grade', width: 130 },
+        {
+          field: 'name',
+          headerName: 'Name',
+          width: 130,
+        },
+        {
+          field: 'avgGrade',
+          headerName: 'Average grade',
+          width: 130,
+          renderCell: (params: GridRenderCellParams<number>) => {
+            return (
+              <GridBoxWithCenteredContent text={params.value?.toString()} />
+            );
+          },
+        },
         ...gradeColumns,
       ]);
     }
@@ -140,19 +186,50 @@ export const GradeOverview = () => {
       : null;
   };
 
-  // Todo: Use useMemo here
   const rows = students.map((student) => ({
     id: student.id,
     name: student.name,
-    // avgGrade: calculateAvargeGrade(student.grades.map((s) => s.gradeNumber)),
+    avgGrade: calculateAvargeGrade(student.grades.map((s) => s.gradePoints)),
     ...student.grades.reduce(
       (acc, grade) => ({
         ...acc,
-        [grade.gradeFieldId]: grade.gradeWithSign,
+        [grade.gradeFieldId]: grade,
       }),
       {},
     ),
   }));
+
+  const handleCellDoubleClick = (params: GridCellParams) => {
+    if (params.field == 'name' || params.field == 'avgGrade') {
+      return;
+    }
+
+    const currentGrade = getGradeFromStudent(
+      params.id.toString(),
+      params.field,
+    );
+
+    const currentGradeWithSign: string | null =
+      currentGrade === null
+        ? null
+        : getGradeWithSignByGradePoints(currentGrade.gradePoints);
+
+    setDialog({
+      modalComponent: GradePicker,
+      params: {
+        selectedGrade: {
+          gradeType: selectedGradeType,
+          gradeFieldId: params.field,
+          relatedStudentId: params.id,
+          currentGradeWithSign,
+          relatedSubjectId: currentSubject.id,
+          relatedClassId: currentClass.id,
+          gradeId: currentGrade?.id,
+          gradeComment: currentGrade?.comment,
+        },
+      },
+    });
+  };
 
   const handleTabChange = (_: React.SyntheticEvent, newValue: GradeType) => {
     setSelectedGradeType(newValue);
@@ -182,29 +259,7 @@ export const GradeOverview = () => {
             rows={rows}
             autoHeight
             hideFooter
-            onCellDoubleClick={(params: GridCellParams) => {
-              const currentGrade = getGradeFromStudent(
-                params.id.toString(),
-                params.field,
-              );
-
-              const currentGradeWithSign: string | null =
-                currentGrade === null ? null : currentGrade.gradeWithSign;
-
-              setDialog({
-                modalComponent: GradePicker,
-                params: {
-                  selectedGrade: {
-                    gradeType: selectedGradeType,
-                    gradeFieldId: params.field,
-                    relatedStudentId: params.id,
-                    currentGradeWithSign,
-                    relatedSubjectId: currentSubject.id,
-                    relatedClassId: currentClass.id,
-                  },
-                },
-              });
-            }}
+            onCellDoubleClick={handleCellDoubleClick}
             onCellKeyDown={(
               params: GridCellParams,
               event: MuiEvent<React.KeyboardEvent>,
@@ -222,8 +277,6 @@ export const GradeOverview = () => {
                     relatedSubjectId: currentSubject.id,
                     gradeType: currentGrade.type,
                   });
-                } else {
-                  console.log('Delete on empty column or none grade column.');
                 }
               }
             }}
@@ -234,8 +287,12 @@ export const GradeOverview = () => {
   );
 };
 
-// function calculateAvargeGrade(grades: number[]) {
-//   const sum = grades.reduce((sum, p) => sum + p);
+function calculateAvargeGrade(grades: number[]) {
+  if (grades.length === 0) {
+    return;
+  }
 
-//   return sum / grades.length;
-// }
+  const sum = grades.reduce((sum, p) => sum + p);
+
+  return getGradeWithSignByGradePoints(Math.round(sum / grades.length));
+}

@@ -1,6 +1,6 @@
-﻿namespace TimeToTeach.Core.Services;
+﻿namespace TimeToTeach.Core.Models;
 
-public class Result : Result<Result>
+public sealed class Result : Result<Result>
 {
     public static Result Success()
     {
