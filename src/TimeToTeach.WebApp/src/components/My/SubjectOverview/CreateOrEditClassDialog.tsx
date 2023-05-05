@@ -2,10 +2,7 @@ import { Alert, TextField } from '@mui/material';
 import { FunctionComponent, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import {
-  UpdateClassProps,
-  useUpdateClass,
-} from '../../../hooks/mutation/Class/useUpdateClass';
+import { useUpdateClass } from '../../../hooks/mutation/Class/useUpdateClass';
 import { useDialog } from '../../../providers/DialogContext';
 import { StudentWithClassNames } from '../../../types/my/studentWithClassNames';
 import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
@@ -13,9 +10,10 @@ import {
   MultiAutoComplete,
   MultiAutoCompleteOption,
 } from '../../Common/Autocomplete/MultiAutoComplete';
+import { GradeWeighting } from '../../../types/my/gradeWeighting';
 
-type EditClassModalProps = {
-  currentClassName: string;
+type CreateOrEditClassModalProps = {
+  currentClassName?: string;
   correspondingSubjectName: string;
   existingClassNames: string[];
   // Todo: Maybe it is better to get the students in the dialog so we dont force a reload
@@ -23,16 +21,27 @@ type EditClassModalProps = {
   existingStudents: StudentWithClassNames[];
 };
 
-export const EditClassDialog: FunctionComponent<EditClassModalProps> = ({
-  currentClassName,
-  existingClassNames,
-  existingStudents,
-}) => {
+type CreateOrEditPros = {
+  currentClassName?: string;
+  newClassName: string;
+  studentIds: string[];
+  gradeWeightings: GradeWeighting[];
+};
+
+export const CreateOrEditClassDialog: FunctionComponent<
+  CreateOrEditClassModalProps
+> = ({ currentClassName, existingClassNames, existingStudents }) => {
+  const isEditMode = currentClassName !== undefined;
+
   const {
     register,
     formState: { errors },
     handleSubmit,
-  } = useForm<UpdateClassProps>();
+    setError,
+    clearErrors,
+  } = useForm<CreateOrEditPros>({
+    mode: 'onChange',
+  });
 
   const alreadyTakenClassNames = existingClassNames.filter(
     (c) => c != currentClassName,
@@ -49,11 +58,13 @@ export const EditClassDialog: FunctionComponent<EditClassModalProps> = ({
     [existingStudents],
   );
 
-  const selectedStudentOptions = existingStudents
-    .filter((s) => s.classes.includes(currentClassName))
-    .map((s) => {
-      return { label: `${s.lastName}, ${s.firstName}`, value: s.id };
-    });
+  const selectedStudentOptions = isEditMode
+    ? existingStudents
+        .filter((s) => s.classes.includes(currentClassName))
+        .map((s) => {
+          return { label: `${s.lastName}, ${s.firstName}`, value: s.id };
+        })
+    : [];
 
   const [selectedStudents, setSelectedStudents] = useState<
     MultiAutoCompleteOption[]
@@ -73,7 +84,9 @@ export const EditClassDialog: FunctionComponent<EditClassModalProps> = ({
     data.currentClassName = currentClassName;
     data.studentIds = selectedStudents.map((x) => x.value);
 
-    updateClass(data);
+    if (isEditMode) {
+      updateClass({});
+    }
   });
 
   return (

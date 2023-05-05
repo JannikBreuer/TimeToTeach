@@ -5,6 +5,7 @@ using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
 using TimeToTeach.WebApi.Models.Dtos.Class;
+using TimeToTeach.WebApi.Models.Dtos.GradeWeighting;
 using TimeToTeach.WebApi.Models.Dtos.Student;
 using TimeToTeach.WebApi.Models.Requests;
 using TimeToTeach.WebApi.Models.Responses;
@@ -29,15 +30,9 @@ public class ClassController : ApiControllerBase
     [HttpPost]
     public async Task<ActionResult> Create(CreateClassRequest request)
     {
-        var result = await this.classService.CreateAsync(request.Name, this.TeacherUser.Id, request.SubjectName);
+        var result = await this.classService.CreateAsync(request.Name, this.TeacherUser.Id, request.SubjectName, this.mapper.Map<IList<GradeWeightingModel>>(request.GradeWeightings), request.StudentIds);
 
-        return this.GetActionResultFromResult(result.Map((createdClass) => new CreateClassResponse
-        {
-            CreatedAt = createdClass.CreatedAt,
-            RelatedSubjectName = request.SubjectName,
-            Name = createdClass.Name,
-            Id = createdClass.Id
-        }));
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Class, ClassWithStudentsDto>));
     }
 
     [HttpGet]

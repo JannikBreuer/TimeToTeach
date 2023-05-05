@@ -11,14 +11,15 @@ import { ClassDetail } from '../types/my/class';
 import { Subject } from '../types/my/subject';
 import { useClassByName } from '../hooks/queries/useClassByName';
 import { useSubjectByName } from '../hooks/queries/useSubjectByName';
+import { ClassGeneralInfo } from '../types/my/classGeneralInfo';
 
 type CourseContextProps = {
-  currentClass: ClassDetail;
+  currentClass: ClassGeneralInfo;
   currentSubject: Subject;
 };
 
 export const CourseContext = createContext<CourseContextProps>({
-  currentClass: { createdAt: '', id: '', name: '' },
+  currentClass: { id: '', name: '' },
   currentSubject: { createdAt: '', id: '', name: '' },
 });
 

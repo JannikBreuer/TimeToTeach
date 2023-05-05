@@ -9,4 +9,6 @@ public class UpdateClass
     public string Name { get; set; }
 
     public Guid TeacherId { get; set; }
+    
+    public IList<GradeWeightingModel> GradeWeightings { get; set; }
 }

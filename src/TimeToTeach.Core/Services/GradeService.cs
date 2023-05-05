@@ -32,10 +32,10 @@ public class GradeService : IGradeService
         }).ToList();
     }
 
-    public async Task<Result> GetEndGrade(GradeType gradeType, Period period)
-    {
-        
-    }
+    // public async Task<Result> GetAverageGrade(GradeType gradeType, Period period)
+    // {
+    //     
+    // }
 
     public async Task<Result<GradeModel>> CreateOrUpdateGradeAsync(CreateOrUpdateGrade request)
     {

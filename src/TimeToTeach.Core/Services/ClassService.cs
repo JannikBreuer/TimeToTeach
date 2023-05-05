@@ -1,4 +1,5 @@
-﻿using TimeToTeach.Core.Entities;
+﻿using System.ComponentModel.DataAnnotations;
+using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
@@ -8,10 +9,12 @@ namespace TimeToTeach.Core.Services;
 public class ClassService : IClassService
 {
     private readonly IUnitOfWork unitOfWork;
+    private readonly IGradeWeightingService gradeWeightingService;
 
-    public ClassService(IUnitOfWork unitOfWork)
+    public ClassService(IUnitOfWork unitOfWork, IGradeWeightingService gradeWeightingService)
     {
         this.unitOfWork = unitOfWork;
+        this.gradeWeightingService = gradeWeightingService;
     }
 
     public async Task<Result<IList<Class>>> GetList(Guid teacherId)
@@ -33,7 +36,7 @@ public class ClassService : IClassService
         return new Result<Class>(existingClass);
     }
 
-    public async Task<Result<Class>> CreateAsync(string name, Guid teacherId, string subjectName)
+    public async Task<Result<Class>> CreateAsync(string name, Guid teacherId, string subjectName, IList<GradeWeightingModel> gradeWeightings, IList<Guid> studentIds)
     {
         var existingSubject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == subjectName && x.TeacherId == teacherId, false);
 
@@ -54,6 +57,26 @@ public class ClassService : IClassService
             TeacherId = teacherId
         };
 
+        var result = await this.UpdateStudentsFromClassAsync(teacherId, studentIds, newClass);
+
+        if (!result.IsSuccess)
+        {
+            return result;
+        }
+
+        var validationResult = this.gradeWeightingService.ValidateGradeWeightings(gradeWeightings);
+
+        if (validationResult != ValidationResult.Success)
+        {
+            return new Result<Class>(ResultStatus.Invalid, validationResult.ErrorMessage);
+        }
+
+        newClass.GradeWeightings = gradeWeightings.Select(x => new GradeWeighting
+        {
+            Percent = x.Percent,
+            Type = x.Type
+        }).ToList();
+        
         await this.unitOfWork.ClassRepository.AddAsync(newClass);
 
         await this.unitOfWork.SaveChangesAsync();
@@ -84,7 +107,7 @@ public class ClassService : IClassService
 
     public async Task<Result<IList<Student>>> GetStudentsFromClass(string className, Guid teacherId)
     {
-        var requestedClass = await this.unitOfWork.ClassRepository.FindIncludeStudentsAsync(x => x.TeacherId == teacherId && x.Name == className, false);
+        var requestedClass = await this.unitOfWork.ClassRepository.FindIncludeStudentsAndGradeWeightingsAsync(x => x.TeacherId == teacherId && x.Name == className, false);
 
         if (requestedClass == null)
         {
@@ -96,26 +119,14 @@ public class ClassService : IClassService
 
     public async Task<Result<Class>> UpdateClassAsync(UpdateClass request)
     {
-        var classToUpdate = await this.unitOfWork.ClassRepository.FindIncludeStudentsAsync(x => x.Name == request.Name && x.TeacherId == request.TeacherId, false);
+        var classToUpdate = await this.unitOfWork.ClassRepository.FindIncludeStudentsAndGradeWeightingsAsync(x => x.Name == request.Name && x.TeacherId == request.TeacherId, false);
 
         if (classToUpdate == null)
         {
             return new Result<Class>(ResultStatus.NotFound,
                 $"The class with the name '{request.Name}' could not be found.");
         }
-
-        if (!classToUpdate.Students.Select(x => x.Id).SequenceEqual(request.StudentIds))
-        {
-            var existingRelatedStudents = await this.unitOfWork.StudentRepository.FindMultipleAsync(x => request.StudentIds.Any(s => s == x.Id) && x.TeacherId == request.TeacherId, true);
-
-            if (existingRelatedStudents.SequenceEqual(classToUpdate.Students))
-            {
-                return new Result<Class>(ResultStatus.Invalid, "Some of the provided student IDs are not present database.");
-            }
-
-            classToUpdate.Students = existingRelatedStudents;
-        }
-
+        
         if (classToUpdate.Name != request.NewName)
         {
             var existingClassWithTheSameName = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == request.NewName && x.TeacherId == request.TeacherId, true);
@@ -128,7 +139,43 @@ public class ClassService : IClassService
             classToUpdate.Name = request.NewName;
         }
 
+        if (!classToUpdate.Students.Select(x => x.Id).SequenceEqual(request.StudentIds))
+        {
+            var result = await this.UpdateStudentsFromClassAsync(request.TeacherId, request.StudentIds, classToUpdate);
+
+            if (!result.IsSuccess)
+            {
+                return result;
+            } 
+        }
+        
+        var validationResult = this.gradeWeightingService.ValidateGradeWeightings(request.GradeWeightings);
+
+        if (validationResult != ValidationResult.Success)
+        {
+            return new Result<Class>(ResultStatus.Invalid, validationResult.ErrorMessage);
+        }
+
+        foreach (var gradeWeight in classToUpdate.GradeWeightings)
+        {
+            gradeWeight.Percent = request.GradeWeightings.First(x => x.Type == gradeWeight.Type).Percent;
+        }
+        
         await this.unitOfWork.SaveChangesAsync();
+
+        return new Result<Class>(classToUpdate);
+    }
+
+    private async Task<Result<Class>> UpdateStudentsFromClassAsync(Guid teacherId, IList<Guid> studentIds, Class classToUpdate)
+    {
+        var existingRelatedStudents = await this.unitOfWork.StudentRepository.FindMultipleAsync(x => studentIds.Any(s => s == x.Id) && x.TeacherId == teacherId, true);
+
+        if (existingRelatedStudents.Count() != studentIds.Count())
+        {
+            return new Result<Class>(ResultStatus.Invalid, "Some of the provided student IDs are not present database.");
+        }
+
+        classToUpdate.Students = existingRelatedStudents;
 
         return new Result<Class>(classToUpdate);
     }

@@ -11,7 +11,7 @@ import { StudentWithClassNames } from '../../../types/my/studentWithClassNames';
 import { LinkBehavior } from '../../Common/Links/LinkBehavior';
 
 import { DeleteClassDialog } from './DeleteClassDialog';
-import { EditClassDialog } from './EditClassDialog';
+import { CreateOrEditClassDialog } from './CreateOrEditClassDialog';
 import { RemoveClassFromSubjectDialog } from './RemoveClassFromSubjectDialog';
 
 const classGridAreas = {
@@ -88,13 +88,13 @@ export const ClassItem: FunctionComponent<ClassItemProps> = ({
             <DeleteForeverIcon fontSize="inherit" />
           </IconButton>
         </Tooltip>
-        <Tooltip title="Rename class">
+        <Tooltip title="Edit class">
           <IconButton
-            aria-label="rename class"
+            aria-label="Edit class"
             size="small"
             onClick={() => {
               setDialog({
-                modalComponent: EditClassDialog,
+                modalComponent: CreateOrEditClassDialog,
                 params: {
                   currentClassName: className,
                   existingClassNames,

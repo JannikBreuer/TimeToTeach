@@ -1,6 +1,5 @@
 ﻿using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Models;
-using TimeToTeach.Core.Services;
 
 namespace TimeToTeach.Core.Interfaces.Services;
 
@@ -10,7 +9,7 @@ public interface IClassService
 
     Task<Result<Class>> GetByNameAsync(string className, Guid teacherId);
 
-    Task<Result<Class>> CreateAsync(string name, Guid teacherId, string subjectName);
+    Task<Result<Class>> CreateAsync(string name, Guid teacherId, string subjectName, IList<GradeWeightingModel> gradeWeightings, IList<Guid> studentIds);
 
     Task DeleteAsync(string name, Guid teacherId);
 

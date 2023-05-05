@@ -29,8 +29,7 @@ public static class DependencyInjectionConfiguration
 
         return services;
     }
-
-
+    
     private static IServiceCollection AddRepositories(IServiceCollection services)
     {
         services.AddScoped<IIdentityUserRepository, IdentityUserRepository>();
@@ -38,6 +37,8 @@ public static class DependencyInjectionConfiguration
         services.AddScoped<ITeacherRepository, TeacherRepository>();
 
         services.AddScoped<IClassRepository, ClassRepository>();
+
+        services.AddScoped<IGradeWeightingRepository, GradeWeightingRepository>();
 
         services.AddScoped<ISubjectRepository, SubjectRepository>();
 
@@ -61,6 +62,8 @@ public static class DependencyInjectionConfiguration
         services.AddScoped<IStudentService, StudentService>();
 
         services.AddScoped<IGradeService, GradeService>();
+
+        services.AddScoped<IGradeWeightingService, GradeWeightingService>();
 
         return services;
     }

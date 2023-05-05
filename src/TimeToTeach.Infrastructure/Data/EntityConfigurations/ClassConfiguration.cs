@@ -11,5 +11,7 @@ public class ClassConfiguration: IEntityTypeConfiguration<Class>
         builder.Property(x => x.Name).IsRequired();
 
         builder.HasMany(x => x.Grades).WithOne(x => x.Class).OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasMany(x => x.GradeWeightings).WithOne(x => x.Class);
     }
 }

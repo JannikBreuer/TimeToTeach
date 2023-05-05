@@ -6,7 +6,7 @@ namespace TimeToTeach.Core.Interfaces.Repositories;
 
 public interface IClassRepository : IBaseRepository<Class>
 {
-    Task<Class> FindIncludeStudentsAsync(Expression<Func<Class, bool>> expression, bool asNoTracking);
+    Task<Class> FindIncludeStudentsAndGradeWeightingsAsync(Expression<Func<Class, bool>> expression, bool asNoTracking);
 
     Task<IList<Grade>> GetGradesWithTypeFromClassWithSubjectAsync(Guid classId, Guid subjectId, GradeType gradeType, Guid teacherId, bool asNoTracking);
 }

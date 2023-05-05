@@ -1,7 +1,4 @@
-import {
-  CreateClassProps,
-  CreateClassResponse,
-} from '../hooks/mutation/Class/useCreateClass';
+import { CreateClassProps } from '../hooks/mutation/Class/useCreateClass';
 import { DeleteClassProps } from '../hooks/mutation/Class/useDeleteClass';
 import { UpdateClassProps } from '../hooks/mutation/Class/useUpdateClass';
 import { httpClient } from '../httpClient';
@@ -12,7 +9,7 @@ import { Student } from '../types/my/student';
 const classBaseUrl = '/classes';
 
 export function createClass(props: CreateClassProps) {
-  return httpClient.post<CreateClassResponse>(`${classBaseUrl}`, {
+  return httpClient.post<ClassWithStudents>(`${classBaseUrl}`, {
     ...props,
   });
 }
@@ -39,6 +36,7 @@ export function updateClass(props: UpdateClassProps) {
     {
       newName: props.newClassName,
       studentIds: props.studentIds,
+      gradeWeightings: props.gradeWeightings,
     },
   );
 }

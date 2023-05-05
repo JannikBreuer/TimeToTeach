@@ -13,9 +13,9 @@ public class ClassRepository: BaseRepository<Class>, IClassRepository
 
     }
 
-    public async Task<Class> FindIncludeStudentsAsync(Expression<Func<Class, bool>> expression, bool asNoTracking)
+    public async Task<Class> FindIncludeStudentsAndGradeWeightingsAsync(Expression<Func<Class, bool>> expression, bool asNoTracking)
     {
-        return await this.GetQueryable(asNoTracking).Include(x => x.Students).FirstOrDefaultAsync(expression);
+        return await this.GetQueryable(asNoTracking).Include(x => x.Students).Include(x => x.GradeWeightings).FirstOrDefaultAsync(expression);
     }
 
     public async Task<IList<Grade>> GetGradesWithTypeFromClassWithSubjectAsync(Guid classId, Guid subjectId, GradeType gradeType, Guid teacherId, bool asNoTracking)

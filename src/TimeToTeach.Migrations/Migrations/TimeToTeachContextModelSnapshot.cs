@@ -111,6 +111,29 @@ namespace TimeToTeach.Migrations.Migrations
                     b.ToTable("Grade");
                 });
 
+            modelBuilder.Entity("TimeToTeach.Core.Entities.GradeWeighting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ClassId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("GradeWeightingType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Percent")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClassId");
+
+                    b.ToTable("GradeWeighting");
+                });
+
             modelBuilder.Entity("TimeToTeach.Core.Entities.IdentityUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -281,6 +304,17 @@ namespace TimeToTeach.Migrations.Migrations
                     b.Navigation("Subject");
                 });
 
+            modelBuilder.Entity("TimeToTeach.Core.Entities.GradeWeighting", b =>
+                {
+                    b.HasOne("TimeToTeach.Core.Entities.Class", "Class")
+                        .WithMany("GradeWeightings")
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Class");
+                });
+
             modelBuilder.Entity("TimeToTeach.Core.Entities.IdentityUser", b =>
                 {
                     b.HasOne("TimeToTeach.Core.Entities.Teacher", "Teacher")
@@ -316,6 +350,8 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Class", b =>
                 {
+                    b.Navigation("GradeWeightings");
+
                     b.Navigation("Grades");
                 });
 
