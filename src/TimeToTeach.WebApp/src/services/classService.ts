@@ -36,7 +36,7 @@ export function updateClass(props: UpdateClassProps) {
     {
       newName: props.newClassName,
       studentIds: props.studentIds,
-      gradeWeightings: props.gradeWeightings,
+      gradeWeights: props.gradeWeights,
     },
   );
 }

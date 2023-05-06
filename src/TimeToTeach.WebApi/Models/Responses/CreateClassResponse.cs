@@ -12,7 +12,7 @@ public class CreateClassResponse
 
     public Guid Id { get; set; }
     
-    public IList<GradeWeightingDto> GradeWeightings { get; set; }
+    public IList<GradeWeightingDto> GradeWeights { get; set; }
     
     public IList<Guid> StudentIds { get; set; }
 }

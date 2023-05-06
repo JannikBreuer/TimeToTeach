@@ -1,7 +1,7 @@
 import { ClassGeneralInfo } from './classGeneralInfo';
-import { GradeWeighting } from './gradeWeighting';
+import { GradeWeight } from './gradeWeight';
 
 export type ClassDetail = ClassGeneralInfo & {
   createdAt: string;
-  gradeWeightings: GradeWeighting[];
+  gradeWeights: GradeWeight[];
 };

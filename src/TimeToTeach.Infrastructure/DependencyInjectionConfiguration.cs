@@ -63,7 +63,7 @@ public static class DependencyInjectionConfiguration
 
         services.AddScoped<IGradeService, GradeService>();
 
-        services.AddScoped<IGradeWeightingService, GradeWeightingService>();
+        services.AddScoped<IGradeWeightService, GradeWeightService>();
 
         return services;
     }

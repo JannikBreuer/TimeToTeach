@@ -30,7 +30,7 @@ public class ClassController : ApiControllerBase
     [HttpPost]
     public async Task<ActionResult> Create(CreateClassRequest request)
     {
-        var result = await this.classService.CreateAsync(request.Name, this.TeacherUser.Id, request.SubjectName, this.mapper.Map<IList<GradeWeightingModel>>(request.GradeWeightings), request.StudentIds);
+        var result = await this.classService.CreateAsync(request.Name, this.TeacherUser.Id, request.SubjectName, this.mapper.Map<IList<GradeWeightingModel>>(request.GradeWeights), request.StudentIds);
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Class, ClassWithStudentsDto>));
     }

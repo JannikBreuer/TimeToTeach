@@ -3,13 +3,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as classApi from '../../../services/classService';
 import { ClassDetail } from '../../../types/my/class';
 import { ClassWithStudents } from '../../../types/my/classWithStudents';
-import { GradeWeighting } from '../../../types/my/gradeWeighting';
+import { GradeWeight } from '../../../types/my/gradeWeight';
 
 export type UpdateClassProps = {
   currentClassName: string;
   newClassName: string;
   studentIds: string[];
-  gradeWeightings: GradeWeighting[];
+  gradeWeights: GradeWeight[];
 };
 
 const updateClass = async (props: UpdateClassProps) => {
@@ -47,7 +47,7 @@ export const useUpdateClass = (props?: UseUpdateClassProps) => {
             name: updatedClass.name,
             createdAt: updatedClass.createdAt,
             id: updatedClass.id,
-            gradeWeightings: updatedClass.gradeWeightings,
+            gradeWeights: updatedClass.gradeWeights,
           },
         ];
       });

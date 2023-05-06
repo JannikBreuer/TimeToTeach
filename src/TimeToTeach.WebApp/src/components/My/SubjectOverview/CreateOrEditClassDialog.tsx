@@ -1,6 +1,6 @@
 import { Alert, TextField } from '@mui/material';
 import { FunctionComponent, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller  } from 'react-hook-form';
 
 import { useUpdateClass } from '../../../hooks/mutation/Class/useUpdateClass';
 import { useDialog } from '../../../providers/DialogContext';
@@ -10,7 +10,9 @@ import {
   MultiAutoComplete,
   MultiAutoCompleteOption,
 } from '../../Common/Autocomplete/MultiAutoComplete';
-import { GradeWeighting } from '../../../types/my/gradeWeighting';
+import { GradeWeight } from '../../../types/my/gradeWeight';
+import { GradeWeightingType } from '../../../types/my/gradeWeightingType';
+import { GradeWeightSlider } from './GradeWeightSlider';
 
 type CreateOrEditClassModalProps = {
   currentClassName?: string;
@@ -21,11 +23,11 @@ type CreateOrEditClassModalProps = {
   existingStudents: StudentWithClassNames[];
 };
 
-type CreateOrEditPros = {
+export type CreateOrEditPros = {
   currentClassName?: string;
   newClassName: string;
   studentIds: string[];
-  gradeWeightings: GradeWeighting[];
+  gradeWeights: GradeWeight[];
 };
 
 export const CreateOrEditClassDialog: FunctionComponent<
@@ -37,6 +39,7 @@ export const CreateOrEditClassDialog: FunctionComponent<
     register,
     formState: { errors },
     handleSubmit,
+    control,
     setError,
     clearErrors,
   } = useForm<CreateOrEditPros>({
@@ -121,10 +124,16 @@ export const CreateOrEditClassDialog: FunctionComponent<
         autoFocus
         fullWidth
       />
-      {/* <MultiSelect selectedItems={} /> */}
       {errors.newClassName && (
         <Alert severity="error">{errors.newClassName.message}</Alert>
       )}
+      {
+        Object.keys(GradeWeightingType).map((type, index) => {
+          return (<Controller key={type}    defaultValue={0} control={control} render={({ field: {value}}) => (
+            <GradeWeightSlider control={control} index={index} initialPercent={value} type={GradeWeightingType[type as keyof typeof GradeWeightingType]}/>
+          )}/>)
+        })
+      }
       <MultiAutoComplete
         items={existingStudentOptions}
         labelText="Students"

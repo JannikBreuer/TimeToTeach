@@ -4,7 +4,7 @@ namespace TimeToTeach.Core.Entities;
 
 public class GradeWeighting : BaseEntity
 {
-    public GradeWeightingType Type { get; set; }
+    public GradeWeightType Type { get; set; }
     
     public int Percent { get; set; }
     

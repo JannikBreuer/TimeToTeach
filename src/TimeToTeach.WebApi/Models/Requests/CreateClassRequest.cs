@@ -12,7 +12,7 @@ public class CreateClassRequest
     public string SubjectName { get; set; }
 
     [Required]
-    public IList<GradeWeightingDto> GradeWeightings { get; set; }
+    public IList<GradeWeightingDto> GradeWeights { get; set; }
     
     public IList<Guid> StudentIds { get; set; }
 }

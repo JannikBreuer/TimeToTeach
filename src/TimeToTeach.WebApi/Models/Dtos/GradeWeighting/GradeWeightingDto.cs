@@ -6,7 +6,7 @@ namespace TimeToTeach.WebApi.Models.Dtos.GradeWeighting;
 public class GradeWeightingDto
 {
     [Required]
-    public GradeWeightingType Type { get; set; }
+    public GradeWeightType Type { get; set; }
     
     [Required]
     public int Percent { get; set; }

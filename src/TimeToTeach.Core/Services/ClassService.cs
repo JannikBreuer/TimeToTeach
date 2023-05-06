@@ -9,12 +9,12 @@ namespace TimeToTeach.Core.Services;
 public class ClassService : IClassService
 {
     private readonly IUnitOfWork unitOfWork;
-    private readonly IGradeWeightingService gradeWeightingService;
+    private readonly IGradeWeightService gradeWeightService;
 
-    public ClassService(IUnitOfWork unitOfWork, IGradeWeightingService gradeWeightingService)
+    public ClassService(IUnitOfWork unitOfWork, IGradeWeightService gradeWeightService)
     {
         this.unitOfWork = unitOfWork;
-        this.gradeWeightingService = gradeWeightingService;
+        this.gradeWeightService = gradeWeightService;
     }
 
     public async Task<Result<IList<Class>>> GetList(Guid teacherId)
@@ -36,7 +36,7 @@ public class ClassService : IClassService
         return new Result<Class>(existingClass);
     }
 
-    public async Task<Result<Class>> CreateAsync(string name, Guid teacherId, string subjectName, IList<GradeWeightingModel> gradeWeightings, IList<Guid> studentIds)
+    public async Task<Result<Class>> CreateAsync(string name, Guid teacherId, string subjectName, IList<GradeWeightingModel> GradeWeights, IList<Guid> studentIds)
     {
         var existingSubject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == subjectName && x.TeacherId == teacherId, false);
 
@@ -64,14 +64,14 @@ public class ClassService : IClassService
             return result;
         }
 
-        var validationResult = this.gradeWeightingService.ValidateGradeWeightings(gradeWeightings);
+        var validationResult = this.gradeWeightService.ValidateGradeWeights(GradeWeights);
 
         if (validationResult != ValidationResult.Success)
         {
             return new Result<Class>(ResultStatus.Invalid, validationResult.ErrorMessage);
         }
 
-        newClass.GradeWeightings = gradeWeightings.Select(x => new GradeWeighting
+        newClass.GradeWeights = GradeWeights.Select(x => new GradeWeighting
         {
             Percent = x.Percent,
             Type = x.Type
@@ -107,7 +107,7 @@ public class ClassService : IClassService
 
     public async Task<Result<IList<Student>>> GetStudentsFromClass(string className, Guid teacherId)
     {
-        var requestedClass = await this.unitOfWork.ClassRepository.FindIncludeStudentsAndGradeWeightingsAsync(x => x.TeacherId == teacherId && x.Name == className, false);
+        var requestedClass = await this.unitOfWork.ClassRepository.FindIncludeStudentsAndGradeWeightsAsync(x => x.TeacherId == teacherId && x.Name == className, false);
 
         if (requestedClass == null)
         {
@@ -119,7 +119,7 @@ public class ClassService : IClassService
 
     public async Task<Result<Class>> UpdateClassAsync(UpdateClass request)
     {
-        var classToUpdate = await this.unitOfWork.ClassRepository.FindIncludeStudentsAndGradeWeightingsAsync(x => x.Name == request.Name && x.TeacherId == request.TeacherId, false);
+        var classToUpdate = await this.unitOfWork.ClassRepository.FindIncludeStudentsAndGradeWeightsAsync(x => x.Name == request.Name && x.TeacherId == request.TeacherId, false);
 
         if (classToUpdate == null)
         {
@@ -149,16 +149,16 @@ public class ClassService : IClassService
             } 
         }
         
-        var validationResult = this.gradeWeightingService.ValidateGradeWeightings(request.GradeWeightings);
+        var validationResult = this.gradeWeightService.ValidateGradeWeights(request.GradeWeights);
 
         if (validationResult != ValidationResult.Success)
         {
             return new Result<Class>(ResultStatus.Invalid, validationResult.ErrorMessage);
         }
 
-        foreach (var gradeWeight in classToUpdate.GradeWeightings)
+        foreach (var gradeWeight in classToUpdate.GradeWeights)
         {
-            gradeWeight.Percent = request.GradeWeightings.First(x => x.Type == gradeWeight.Type).Percent;
+            gradeWeight.Percent = request.GradeWeights.First(x => x.Type == gradeWeight.Type).Percent;
         }
         
         await this.unitOfWork.SaveChangesAsync();

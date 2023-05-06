@@ -13,6 +13,6 @@ public class GradeWeightingConfiguration : IEntityTypeConfiguration<GradeWeighti
     {
         builder.HasIndex(x => new { x.ClassId, x.Type }).IsUnique();
         
-        builder.Property(g => g.Type).HasConversion(new EnumToStringConverter<GradeWeightingType>());
+        builder.Property(g => g.Type).HasConversion(new EnumToStringConverter<GradeWeightType>());
     }
 }

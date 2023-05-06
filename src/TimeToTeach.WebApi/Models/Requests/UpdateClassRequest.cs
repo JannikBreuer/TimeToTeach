@@ -11,5 +11,5 @@ public class UpdateClassRequest
     public IList<Guid> StudentIds { get; set; }
     
     [Required]
-    public IList<GradeWeightingDto> GradeWeightings { get; set; }
+    public IList<GradeWeightingDto> GradeWeights { get; set; }
 }

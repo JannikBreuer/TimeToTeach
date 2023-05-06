@@ -10,5 +10,5 @@ public class ClassDto
 
     public Guid Id { get; set; }
     
-    public IList<GradeWeightingDto> GradeWeightings { get; set; }
+    public IList<GradeWeightingDto> GradeWeights { get; set; }
 }

@@ -2,13 +2,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import * as classApi from '../../../services/classService';
 import { ClassDetail } from '../../../types/my/class';
-import { GradeWeighting } from '../../../types/my/gradeWeighting';
+import { GradeWeight } from '../../../types/my/gradeWeight';
 import { ClassWithStudents } from '../../../types/my/classWithStudents';
 
 export type CreateClassProps = {
   name: string;
   subjectName: string;
-  gradeWeightings: GradeWeighting[];
+  gradeWeights: GradeWeight[];
   studentIds: string[];
 };
 
@@ -30,7 +30,7 @@ export const useCreateClass = (props?: useCreateClassProps) => {
         name: newClass.name,
         createdAt: newClass.createdAt,
         id: newClass.id,
-        gradeWeightings: newClass.gradeWeightings,
+        gradeWeights: newClass.gradeWeights,
       };
 
       if (props?.onSuccessCallback) {

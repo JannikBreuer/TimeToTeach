@@ -1,6 +1,6 @@
 import { GradeWeightingType } from './gradeWeightingType';
 
-export type GradeWeighting = {
+export type GradeWeight = {
   type: GradeWeightingType;
   percent: number;
 };

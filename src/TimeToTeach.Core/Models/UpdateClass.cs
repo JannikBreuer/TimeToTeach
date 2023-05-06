@@ -10,5 +10,5 @@ public class UpdateClass
 
     public Guid TeacherId { get; set; }
     
-    public IList<GradeWeightingModel> GradeWeightings { get; set; }
+    public IList<GradeWeightingModel> GradeWeights { get; set; }
 }
