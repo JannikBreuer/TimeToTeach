@@ -1,25 +1,18 @@
-import {
-  Box,
-  Button,
-  Grid,
-  Paper,
-  Skeleton,
-  Stack,
-  Typography,
-} from '@mui/material';
+import { Box, Button, Grid, Skeleton, Stack } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { useMemo } from 'react';
 
 import { useSubjects } from '../../../hooks/queries/useSubjects';
-import { SubjectItem } from '../../../components/My/SubjectOverview/SubjectItem';
 import { ContentLoadingError } from '../../../components/Common/Error/ContentLoadingError';
-import { AddSubjectDialog } from '../../../components/My/SubjectOverview/AddSubjectDialog';
+import { AddSubjectDialog } from '../../../components/My/SubjectAndClassOverview/AddSubjectDialog';
 import { useDialog } from '../../../providers/DialogContext';
 import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
 import { useClasses } from '../../../hooks/queries/useClasses';
-import { CreateClassDialog } from '../../../components/My/SubjectOverview/CreateClassDialog';
+import { CreateClassDialog } from '../../../components/My/SubjectAndClassOverview/CreateClassDialog';
+import { SubjectOverview } from '../../../components/My/SubjectAndClassOverview/SubjectOverview';
+import { ClassOverview } from '../../../components/My/SubjectAndClassOverview/ClassOverview';
 
-export const SubjectOverview = () => {
+export const SubjectAndClassOverview = () => {
   const {
     data: subjects,
     isLoading: isLoadingSubjects,
@@ -93,32 +86,14 @@ export const SubjectOverview = () => {
               </Button>
             </Stack>
           </Box>
-          {subjects.length > 0 ? (
-            <Grid direction="column" spacing={3} container>
-              {subjects.map((subject) => (
-                <SubjectItem
-                  key={subject.name}
-                  existingClassNames={existingClassNames}
-                  existingSubjectNames={existingSubjectNames}
-                  subject={subject}
-                />
-              ))}
-            </Grid>
-          ) : (
-            <Paper elevation={3}>
-              {' '}
-              <Box
-                sx={{
-                  p: 3,
-                }}
-              >
-                <Typography align="center">
-                  No subjects available. Feel free to add some subjects to your
-                  collection!
-                </Typography>
-              </Box>
-            </Paper>
-          )}
+          <Grid direction="row" container>
+            <SubjectOverview
+              existingClassNames={existingClassNames}
+              existingSubjectNames={existingSubjectNames}
+              subjects={subjects}
+            />
+            <ClassOverview classes={classes} />
+          </Grid>
         </Box>
       )}
     </PersonalContainer>

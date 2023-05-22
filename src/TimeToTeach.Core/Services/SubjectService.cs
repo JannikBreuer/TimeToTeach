@@ -83,7 +83,7 @@ public class SubjectService : ISubjectService
         await this.unitOfWork.SaveChangesAsync();
     }
 
-    public async Task<Result<Subject>> AddClassToSubjectAsync(string subjectName, string className, Guid teacherId)
+    public async Task<Result<Subject>> AddClassesToSubjectAsync(string subjectName, List<string> classNames, Guid teacherId)
     {
         var subjectToUpdate = await this.unitOfWork.SubjectRepository.FindIncludeClassesAsync(x => x.Name == subjectName && x.TeacherId == teacherId);
 
@@ -93,20 +93,20 @@ public class SubjectService : ISubjectService
                 $"The subject with the name '{subjectName}' could not be found.");
         }
 
-        var classToAdd = await this.unitOfWork.ClassRepository
-            .FindAsync(x => x.Name == className && x.TeacherId == teacherId, true);
+        var classesToAdd = await this.unitOfWork.ClassRepository
+            .FindMultipleAsync(x => classNames.Contains(x.Name) && x.TeacherId == teacherId, true);
 
-        if (classToAdd == null)
+        if (classesToAdd == null || classesToAdd.Count < classNames.Count)
         {
-            return new Result<Subject>(ResultStatus.NotFound, $"The class with the name '{className} could not be found'.");
+            return new Result<Subject>(ResultStatus.NotFound, $"Couldn't find all classes to add.");
         }
 
-        if (subjectToUpdate.Classes.Contains(classToAdd))
+        if (subjectToUpdate.Classes.Intersect(classesToAdd).Any())
         {
-            return new Result<Subject>(ResultStatus.Conflict, $"The subject '{subjectName}' already contains the class {className}'.");
+            return new Result<Subject>(ResultStatus.Conflict, $"Some classes already exist for the subject '${subjectToUpdate.Name}'.");
         }
 
-        subjectToUpdate.Classes.Add(classToAdd);
+        subjectToUpdate.Classes.AddRange(classesToAdd);
 
         await this.unitOfWork.SaveChangesAsync();
 

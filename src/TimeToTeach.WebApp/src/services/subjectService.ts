@@ -51,7 +51,7 @@ export function addClassToSubject(request: AddClassToSubjectProps) {
   return httpClient.put<SubjectWithClasses>(
     `${subjectBaseUrl}/${request.subjectName}/classes/`,
     {
-      className: request.className,
+      classNames: request.classNames,
     },
   );
 }

@@ -74,7 +74,7 @@ public class SubjectController : ApiControllerBase
     [HttpPut("{name}/classes")]
     public async Task<ActionResult> AddClass([FromRoute] string name, AddClassToSubjectRequest request)
     {
-        var result = await this.subjectService.AddClassToSubjectAsync(name, request.ClassName, this.TeacherUser.Id);
+        var result = await this.subjectService.AddClassesToSubjectAsync(name, request.ClassNames, this.TeacherUser.Id);
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Subject, SubjectWithClassesDto>));
     }

@@ -18,7 +18,7 @@ public interface ISubjectService
 
     Task<Result<Subject>> RemoveClassFromSubjectAsync(string subjectName, string className, Guid teacherId);
 
-    Task<Result<Subject>> AddClassToSubjectAsync(string subjectName, string className, Guid teacherId);
+    Task<Result<Subject>> AddClassesToSubjectAsync(string subjectName, List<string> classNames, Guid teacherId);
 
     Task<Result<Subject>> RenameSubjectAsync(string oldSubjectName, string newSubjectName, Guid teacherId);
 

@@ -7,7 +7,7 @@ import { LandingPage } from './pages/Public/LandingPage';
 import { SignIn } from './pages/Public/Authentication/SignIn';
 import { SignUp } from './pages/Public/Authentication/SignUp';
 import { ProtectedRoutes } from './components/Common/ProtectedRoutes';
-import { SubjectOverview } from './pages/My/Personal/SubjectOverview';
+import { SubjectAndClassOverview } from './pages/My/Personal/SubjectAndClassOverview';
 import { routes } from './routes';
 import { PersonalLayout } from './components/Common/Layouts/PersonalLayout';
 import { CourseLayout } from './components/Common/Layouts/CourseLayout';
@@ -45,7 +45,7 @@ export const App = () => {
                 index
               />
               <Route
-                element={<SubjectOverview />}
+                element={<SubjectAndClassOverview />}
                 path={routes.my.personal.subjects}
                 index
               />

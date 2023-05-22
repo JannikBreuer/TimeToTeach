@@ -5,7 +5,7 @@ import { ClassDetail } from '../../../types/my/class';
 import { SubjectWithClasses } from '../../../types/my/subjectWithClasses';
 
 export type AddClassToSubjectProps = {
-  className: string;
+  classNames: string[];
   subjectName: string;
 };
 
@@ -17,7 +17,7 @@ type useAddClassToSubject = {
   onSuccessCallback?: () => void;
 };
 
-export const useAddClassToSubject = (props?: useAddClassToSubject) => {
+export const useAddClassesToSubject = (props?: useAddClassToSubject) => {
   const queryClient = useQueryClient();
 
   return useMutation<SubjectWithClasses, string, AddClassToSubjectProps>({

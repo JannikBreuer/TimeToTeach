@@ -33,8 +33,6 @@ u
 Esrc/TimeToTeach.Infrastructure/Data/Repositories/TeacherRepository.cs,c\1\c1aaf9e81093b223c07aca6d757842fbbcfa7ed5
 v
 Fsrc/TimeToTeach.WebApi/Models/Dtos/Student/StudentWithClassNamesDto.cs,7\f\7f7d711221757a6bfdf73c1e7fb514bb53f7fd07
-X
-(src/TimeToTeach.Core/Entities/Subject.cs,7\8\78c33af01891915ffeb7e775f5655c2e955fdc32
 ^
 .src/TimeToTeach.Core/Interfaces/IUnitOfWork.cs,1\2\1206a707339bc591d4ae3b3d1809bfce6a7f2a9b
 r
@@ -55,8 +53,6 @@ o
 ?src/TimeToTeach.Core/Interfaces/Repositories/IBaseRepository.cs,3\0\30caf2d594814563a6e706da6edd6c062228e4d1
 g
 7src/TimeToTeach.WebApi/Controllers/StudentController.cs,a\7\a766117d1eac2d714661aa453b63ee9ad1256967
-k
-;src/TimeToTeach.Core/Interfaces/Services/ISubjectService.cs,1\b\1bfc865e816552ebff2d400f42a95b13a7c8f1dd
 d
 4src/TimeToTeach.WebApi/Models/Dtos/Grade/GradeDto.cs,4\2\42e683cf74184483f8a9a881273c3102a6ac615c
 _
@@ -81,8 +77,6 @@ _
 /src/TimeToTeach.Core/Services/StudentService.cs,0\a\0acaa42ac0bb9218582cb920d0b003e99dc376c9
 _
 /src/TimeToTeach.Core/Services/TeacherService.cs,6\a\6aa59f9f4ec32924405e4399537b49448842b2c2
-_
-/src/TimeToTeach.Core/Services/SubjectService.cs,3\b\3b73641c0e69f7fd464c2a828857f26cfcea9849
 Z
 *src/TimeToTeach.Core/Models/Result.Void.cs,7\8\786f73126809b6b521c313a275d760a11c28a3c1
 U
@@ -145,8 +139,6 @@ n
 >src/TimeToTeach.WebApi/Models/Responses/CreateClassResponse.cs,3\d\3d643ab8087d0b2050574f06e384c69a3719cc26
 Z
 *src/TimeToTeach.Core/Models/UpdateClass.cs,5\5\553fe7a0a0221bad229553bf8038f0c59b03c397
-]
--src/TimeToTeach.Core/Services/ClassService.cs,a\6\a61569dbca8e837f006abb1fc9ecf61a3ce1df44
 e
 5src/TimeToTeach.WebApi/MapperProfiles/GradeProfile.cs,0\5\058cf4c0911688742a3ef3b57101e345f925a73a
 i
@@ -165,3 +157,15 @@ l
 <src/TimeToTeach.WebApi/Models/Requests/CreateClassRequest.cs,7\3\734a7d6c21c2526e4fd1286a1b6a0162969f6d57
 Q
 !src/TimeToTeach.WebApi/Program.cs,2\7\27e5d7a61bb2c9e98f66f4896dcb2a7f1bfd64e6
+]
+-src/TimeToTeach.Core/Services/ClassService.cs,a\6\a61569dbca8e837f006abb1fc9ecf61a3ce1df44
+k
+;src/TimeToTeach.Core/Interfaces/Services/ISubjectService.cs,1\b\1bfc865e816552ebff2d400f42a95b13a7c8f1dd
+X
+(src/TimeToTeach.Core/Entities/Subject.cs,7\8\78c33af01891915ffeb7e775f5655c2e955fdc32
+_
+/src/TimeToTeach.Core/Services/SubjectService.cs,3\b\3b73641c0e69f7fd464c2a828857f26cfcea9849
+r
+Bsrc/TimeToTeach.WebApi/Models/Requests/AddClassToSubjectRequest.cs,2\3\23484ee5a1afedd1e09ac058561e2d9c29bc06ea
+g
+7src/TimeToTeach.WebApi/Controllers/SubjectController.cs,0\c\0c0e896dde795339178f0407a2c418e23b90c5fd

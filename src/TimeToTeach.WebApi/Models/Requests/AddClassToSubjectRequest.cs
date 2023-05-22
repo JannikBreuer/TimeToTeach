@@ -2,5 +2,5 @@
 
 public class AddClassToSubjectRequest
 {
-    public string ClassName { get; set; }
+    public List<string> ClassNames { get; set; }
 }

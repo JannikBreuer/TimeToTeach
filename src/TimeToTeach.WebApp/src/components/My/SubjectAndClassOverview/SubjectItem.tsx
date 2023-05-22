@@ -155,7 +155,7 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
                 });
               }}
             >
-              Add Class
+              Add Classes
             </Button>
           </Box>
         </Box>
