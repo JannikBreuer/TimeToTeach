@@ -36,13 +36,14 @@ public class ClassService : IClassService
         return new Result<Class>(existingClass);
     }
 
-    public async Task<Result<Class>> CreateAsync(string name, Guid teacherId, string subjectName, IList<GradeWeightingModel> GradeWeights, IList<Guid> studentIds)
+    public async Task<Result<Class>> CreateAsync(string name, Guid teacherId, IList<string> subjectNames, IList<GradeWeightingModel> gradeWeights, IList<Guid> studentIds)
     {
-        var existingSubject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Name == subjectName && x.TeacherId == teacherId, false);
+        var existingSubjects = await this.unitOfWork.SubjectRepository.FindMultipleAsync(x => x.TeacherId == teacherId && subjectNames.Contains(x.Name), false);
 
-        if (existingSubject == null)
+        if (existingSubjects.Count != subjectNames.Count)
         {
-            return new Result<Class>(ResultStatus.NotFound, $"Subject with the name '{subjectName}' does not exist.");
+            // Todo: Maybe return a list of names which doesn't exist.
+            return new Result<Class>(ResultStatus.NotFound, $"Couldn't find all all related subjects.");
         }
 
         if (await this.unitOfWork.ClassRepository.AnyAsync(x => x.Name == name && x.TeacherId == teacherId))
@@ -53,7 +54,7 @@ public class ClassService : IClassService
         var newClass = new Class
         {
             Name = name,
-            Subjects = new List<Subject> { existingSubject },
+            Subjects = existingSubjects,
             TeacherId = teacherId
         };
 
@@ -64,14 +65,14 @@ public class ClassService : IClassService
             return result;
         }
 
-        var validationResult = this.gradeWeightService.ValidateGradeWeights(GradeWeights);
+        var validationResult = this.gradeWeightService.ValidateGradeWeights(gradeWeights);
 
         if (validationResult != ValidationResult.Success)
         {
             return new Result<Class>(ResultStatus.Invalid, validationResult.ErrorMessage);
         }
 
-        newClass.GradeWeights = GradeWeights.Select(x => new GradeWeighting
+        newClass.GradeWeights = gradeWeights.Select(x => new GradeWeighting
         {
             Percent = x.Percent,
             Type = x.Type

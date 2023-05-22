@@ -13,7 +13,7 @@ export const PersonalSideBar = () => {
   const menuItems = useMemo(() => {
     return [
       {
-        text: 'Subjects',
+        text: 'Subjects & Classes',
         href: `${routes.my.personal.subjects}`,
         icon: <DashboardIcon />,
       },

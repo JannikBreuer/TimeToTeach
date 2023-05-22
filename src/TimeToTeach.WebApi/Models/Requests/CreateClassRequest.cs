@@ -9,7 +9,7 @@ public class CreateClassRequest
     public string Name { get; set; }
 
     [Required]
-    public string SubjectName { get; set; }
+    public IList<string> RelatedSubjectNames { get; set; }
 
     [Required]
     public IList<GradeWeightingDto> GradeWeights { get; set; }

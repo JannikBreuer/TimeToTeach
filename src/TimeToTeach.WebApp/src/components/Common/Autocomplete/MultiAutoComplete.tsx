@@ -44,7 +44,7 @@ export const MultiAutoComplete: FunctionComponent<MultiAutoCompleteProps> = ({
           {...params}
           label={labelText}
           placeholder={placeholderText}
-          variant="standard"
+          variant="outlined"
         />
       )}
       sx={sx}

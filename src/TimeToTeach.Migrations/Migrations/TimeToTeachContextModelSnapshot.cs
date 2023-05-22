@@ -120,16 +120,17 @@ namespace TimeToTeach.Migrations.Migrations
                     b.Property<Guid>("ClassId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("GradeWeightingType")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<int>("Percent")
                         .HasColumnType("int");
 
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("ClassId");
+                    b.HasIndex("ClassId", "Type")
+                        .IsUnique();
 
                     b.ToTable("GradeWeighting");
                 });
@@ -307,7 +308,7 @@ namespace TimeToTeach.Migrations.Migrations
             modelBuilder.Entity("TimeToTeach.Core.Entities.GradeWeighting", b =>
                 {
                     b.HasOne("TimeToTeach.Core.Entities.Class", "Class")
-                        .WithMany("GradeWeightings")
+                        .WithMany("GradeWeights")
                         .HasForeignKey("ClassId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -350,7 +351,7 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Class", b =>
                 {
-                    b.Navigation("GradeWeightings");
+                    b.Navigation("GradeWeights");
 
                     b.Navigation("Grades");
                 });

@@ -7,11 +7,10 @@ import Tooltip from '@mui/material/Tooltip/Tooltip';
 
 import { useDialog } from '../../../providers/DialogContext';
 import { routes } from '../../../routes';
-import { StudentWithClassNames } from '../../../types/my/studentWithClassNames';
 import { LinkBehavior } from '../../Common/Links/LinkBehavior';
 
 import { DeleteClassDialog } from './DeleteClassDialog';
-import { CreateOrEditClassDialog } from './CreateOrEditClassDialog';
+import { EditClassDialog } from './EditClassDialog';
 import { RemoveClassFromSubjectDialog } from './RemoveClassFromSubjectDialog';
 
 const classGridAreas = {
@@ -26,14 +25,12 @@ type ClassItemProps = {
   className: string;
   subjectName: string;
   existingClassNames: string[];
-  existingStudents: StudentWithClassNames[];
 };
 
 export const ClassItem: FunctionComponent<ClassItemProps> = ({
   className,
   subjectName,
   existingClassNames,
-  existingStudents,
 }) => {
   const { setDialog } = useDialog();
 
@@ -94,11 +91,10 @@ export const ClassItem: FunctionComponent<ClassItemProps> = ({
             size="small"
             onClick={() => {
               setDialog({
-                modalComponent: CreateOrEditClassDialog,
+                modalComponent: EditClassDialog,
                 params: {
                   currentClassName: className,
                   existingClassNames,
-                  existingStudents,
                 },
               });
             }}

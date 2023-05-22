@@ -1,4 +1,12 @@
-import { Box, Button, Grid, Paper, Skeleton, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  Grid,
+  Paper,
+  Skeleton,
+  Stack,
+  Typography,
+} from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { useMemo } from 'react';
 
@@ -9,7 +17,7 @@ import { AddSubjectDialog } from '../../../components/My/SubjectOverview/AddSubj
 import { useDialog } from '../../../providers/DialogContext';
 import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
 import { useClasses } from '../../../hooks/queries/useClasses';
-import { useStudents } from '../../../hooks/queries/useStudents';
+import { CreateClassDialog } from '../../../components/My/SubjectOverview/CreateClassDialog';
 
 export const SubjectOverview = () => {
   const {
@@ -36,44 +44,54 @@ export const SubjectOverview = () => {
     [classes],
   );
 
-  const {
-    data: students,
-    isLoading: isLoadingStudents,
-    isError: isErrorLoadingStudents,
-  } = useStudents();
-
-  if (
-    isErrorLoadingSubjects ||
-    isErrorLoadingClasses ||
-    isErrorLoadingStudents
-  ) {
+  if (isErrorLoadingSubjects || isErrorLoadingClasses) {
     return (
       <ContentLoadingError errorMessage="Something went wrong while loading the subjects" />
     );
   }
 
   return (
-    <PersonalContainer title="Subjects">
-      {isLoadingSubjects || isLoadingClasses || isLoadingStudents ? (
+    <PersonalContainer title="Subjects & Classes">
+      {isLoadingSubjects || isLoadingClasses ? (
         <Skeleton />
       ) : (
         <Box>
-          <Box sx={{ mb: 1 }} textAlign="right">
-            <Button
-              className="Tester"
-              endIcon={<AddIcon />}
-              variant="contained"
-              onClick={() => {
-                setDialog({
-                  modalComponent: AddSubjectDialog,
-                  params: {
-                    existingSubjectNames: subjects.map((x) => x.name),
-                  },
-                });
-              }}
+          <Box sx={{ mb: 1 }}>
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{ justifyContent: 'flex-end' }}
             >
-              Add subject
-            </Button>
+              <Button
+                endIcon={<AddIcon />}
+                variant="contained"
+                onClick={() => {
+                  setDialog({
+                    modalComponent: CreateClassDialog,
+                    params: {
+                      existingSubjectNames,
+                      existingClassNames,
+                    },
+                  });
+                }}
+              >
+                Create Class
+              </Button>
+              <Button
+                endIcon={<AddIcon />}
+                variant="contained"
+                onClick={() => {
+                  setDialog({
+                    modalComponent: AddSubjectDialog,
+                    params: {
+                      existingSubjectNames: subjects.map((x) => x.name),
+                    },
+                  });
+                }}
+              >
+                Create Subject
+              </Button>
+            </Stack>
           </Box>
           {subjects.length > 0 ? (
             <Grid direction="column" spacing={3} container>
@@ -81,7 +99,6 @@ export const SubjectOverview = () => {
                 <SubjectItem
                   key={subject.name}
                   existingClassNames={existingClassNames}
-                  existingStudents={students}
                   existingSubjectNames={existingSubjectNames}
                   subject={subject}
                 />

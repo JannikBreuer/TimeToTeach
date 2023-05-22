@@ -7,7 +7,7 @@ import { ClassWithStudents } from '../../../types/my/classWithStudents';
 
 export type CreateClassProps = {
   name: string;
-  subjectName: string;
+  subjectNames: string[];
   gradeWeights: GradeWeight[];
   studentIds: string[];
 };
@@ -37,16 +37,18 @@ export const useCreateClass = (props?: useCreateClassProps) => {
         props.onSuccessCallback();
       }
 
-      queryClient.setQueryData<ClassDetail[]>(
-        ['classesBySubject', { subjectName: request.subjectName }],
-        (oldData) => {
-          if (!oldData) {
-            return;
-          }
+      request.subjectNames.forEach((subjectName) => {
+        queryClient.setQueryData<ClassDetail[]>(
+          ['classesBySubject', { subjectName }],
+          (oldData) => {
+            if (!oldData) {
+              return;
+            }
 
-          return [...oldData, newClassDetail];
-        },
-      );
+            return [...oldData, newClassDetail];
+          },
+        );
+      });
 
       queryClient.setQueryData<ClassDetail[]>(['classes'], (oldData) => {
         if (!oldData) {

@@ -1,4 +1,4 @@
-export enum GradeWeightingType {
+export enum GradeWeightType {
   Oral,
   Written,
 }
