@@ -1,9 +1,9 @@
 import { FunctionComponent } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { useDeleteClass } from '../../../hooks/mutation/Class/useDeleteClass';
-import { useDialog } from '../../../providers/DialogContext';
-import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
+import { useDeleteClass } from '../../../../hooks/mutation/Class/useDeleteClass';
+import { useDialog } from '../../../../providers/DialogContext';
+import { SimpleFormDialog } from '../../../Common/Dialog/SimpleFormDialog';
 
 type DeleteClassModalProps = {
   className: string;

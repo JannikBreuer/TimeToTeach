@@ -5,9 +5,9 @@ import { useForm } from 'react-hook-form';
 import {
   CreateSubjectProps,
   useCreateSubject,
-} from '../../../hooks/mutation/Subject/useCreateSubject';
-import { useDialog } from '../../../providers/DialogContext';
-import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
+} from '../../../../hooks/mutation/Subject/useCreateSubject';
+import { useDialog } from '../../../../providers/DialogContext';
+import { SimpleFormDialog } from '../../../Common/Dialog/SimpleFormDialog';
 
 type AddSubjectDialogProps = {
   existingSubjectNames: string[];

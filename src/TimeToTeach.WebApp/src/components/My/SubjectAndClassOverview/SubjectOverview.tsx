@@ -1,5 +1,6 @@
 import { Box, Grid, Paper, Typography } from '@mui/material';
 import { FunctionComponent } from 'react';
+import { blue } from '@mui/material/colors';
 
 import { Subject } from '../../../types/my/subject';
 
@@ -18,6 +19,9 @@ export const SubjectOverview: FunctionComponent<SubjectOverviewProps> = ({
 }) => {
   return (
     <Box>
+      <Typography sx={{ color: blue[800], mb: 2 }} variant="h4">
+        Subjects:
+      </Typography>
       {subjects.length > 0 ? (
         <Grid direction="column" spacing={3} container>
           {subjects.map((subject) => (

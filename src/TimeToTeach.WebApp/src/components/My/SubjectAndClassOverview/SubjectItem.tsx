@@ -22,9 +22,9 @@ import { useDialog } from '../../../providers/DialogContext';
 import { useClassesBySubject } from '../../../hooks/queries/useClassesBySubject';
 
 import { ClassItem } from './ClassItem';
-import { RenameSubjectDialog } from './RenameSubjectDialog';
-import { DeleteSubjectDialog } from './DeleteSubjectDialog';
-import { AddClassToSubjectDialog } from './AddClassToSubjectDialog';
+import { RenameSubjectDialog } from './Dialogs/RenameSubjectDialog';
+import { DeleteSubjectDialog } from './Dialogs/DeleteSubjectDialog';
+import { AddClassesToSubjectDialog } from './Dialogs/AddClassesToSubjectDialog';
 
 type SubjectItemProps = {
   subject: Subject;
@@ -121,7 +121,6 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
                   <ClassItem
                     key={classEntry.name}
                     className={classEntry.name}
-                    existingClassNames={existingClassNames}
                     subjectName={subject.name}
                   />
                 ))}
@@ -143,11 +142,11 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
             <Button
               disabled={availableClassNames.length === 0}
               endIcon={<AddIcon />}
-              sx={{ mt: 3 }}
+              sx={{ mt: 2 }}
               variant="contained"
               onClick={() => {
                 setDialog({
-                  modalComponent: AddClassToSubjectDialog,
+                  modalComponent: AddClassesToSubjectDialog,
                   params: {
                     correspondingSubjectName: subject.name,
                     availableClassNames,

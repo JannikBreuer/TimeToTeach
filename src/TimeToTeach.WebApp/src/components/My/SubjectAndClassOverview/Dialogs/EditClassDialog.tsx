@@ -10,19 +10,19 @@ import {
 import { FunctionComponent, useEffect, useState } from 'react';
 import { Controller, useForm, DefaultValues } from 'react-hook-form';
 
-import { useUpdateClass } from '../../../hooks/mutation/Class/useUpdateClass';
-import { useDialog } from '../../../providers/DialogContext';
-import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
+import { useUpdateClass } from '../../../../hooks/mutation/Class/useUpdateClass';
+import { useDialog } from '../../../../providers/DialogContext';
+import { SimpleFormDialog } from '../../../Common/Dialog/SimpleFormDialog';
 import {
   MultiAutoComplete,
   MultiAutoCompleteOption,
-} from '../../Common/Autocomplete/MultiAutoComplete';
-import { GradeWeightType } from '../../../types/my/gradeWeightingType';
-import { getEnumValues } from '../../../helpers/enumHelper';
-import { updateClass } from '../../../services/classService';
-import { GradeWeight } from '../../../types/my/gradeWeight';
-import { useStudents } from '../../../hooks/queries/useStudents';
-import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
+} from '../../../Common/Autocomplete/MultiAutoComplete';
+import { GradeWeightType } from '../../../../types/my/gradeWeightingType';
+import { getEnumValues } from '../../../../helpers/enumHelper';
+import { updateClass } from '../../../../services/classService';
+import { GradeWeight } from '../../../../types/my/gradeWeight';
+import { useStudents } from '../../../../hooks/queries/useStudents';
+import { ContentLoadingError } from '../../../Common/Error/ContentLoadingError';
 
 type EditClassDialogProps = {
   currentClassName: string;

@@ -1,4 +1,5 @@
 import {
+  Backdrop,
   Box,
   Button,
   CircularProgress,
@@ -33,27 +34,31 @@ export const SimpleFormDialog: FunctionComponent<
       <Dialog fullWidth open onClose={onClose}>
         <DialogTitle sx={{ textAlign: 'center' }}>{dialogTitle}</DialogTitle>
         <Box component="form">
-          {isLoading ? (
-            <CircularProgress />
-          ) : (
-            <Box>
-              <DialogContent>
-                {dialogContentText && (
-                  <DialogContentText>{dialogContentText}</DialogContentText>
-                )}
-                {children}
-              </DialogContent>
-              <DialogActions>
-                <Button variant="contained" onClick={onClose}>
-                  Cancel
-                </Button>
-                <Button type="submit" variant="contained" onClick={onSubmit}>
-                  Submit
-                </Button>
-              </DialogActions>
-            </Box>
-          )}
+          <Box>
+            <DialogContent>
+              {dialogContentText && (
+                <DialogContentText>{dialogContentText}</DialogContentText>
+              )}
+              {children}
+            </DialogContent>
+            <DialogActions>
+              <Button variant="contained" onClick={onClose}>
+                Cancel
+              </Button>
+              <Button
+                disabled={isLoading}
+                type="submit"
+                variant="contained"
+                onClick={onSubmit}
+              >
+                Submit
+              </Button>
+            </DialogActions>
+          </Box>
         </Box>
+        <Backdrop open={isLoading}>
+          <CircularProgress />
+        </Backdrop>
       </Dialog>
     </>
   );

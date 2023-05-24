@@ -12,7 +12,7 @@ public class GradeWeightService : IGradeWeightService
 
         var missingGradeTypes = gradeWeightTypes.Where(x => gradeWeights.All(c => x != c.Type)).ToList();
         
-        if (!missingGradeTypes.Any())
+        if (missingGradeTypes.Any())
         {
             return new ValidationResult($"You have to provide weights for all grade types! Missing types: {String.Join(", ", missingGradeTypes.Select(x => x.ToString()))}");
         }
@@ -22,9 +22,9 @@ public class GradeWeightService : IGradeWeightService
             return new ValidationResult("Cannot provide multiple weights for one grade type!");
         }
 
-        if (gradeWeights.Select(x => x.Percent).Sum() == 100)
+        if (gradeWeights.Select(x => x.Percent).Sum() != 100)
         {
-            return new ValidationResult("The sum of all grade weights can not be grader than 100%");
+            return new ValidationResult("The sum of all grade weights has to be 100%");
         }
 
         return ValidationResult.Success;

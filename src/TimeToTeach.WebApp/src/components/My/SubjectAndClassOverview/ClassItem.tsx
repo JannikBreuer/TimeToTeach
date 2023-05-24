@@ -1,17 +1,13 @@
 import { Box, ListItemButton, ListItemText, IconButton } from '@mui/material';
 import { FunctionComponent } from 'react';
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
 import RemoveIcon from '@mui/icons-material/Remove';
-import EditIcon from '@mui/icons-material/Edit';
 import Tooltip from '@mui/material/Tooltip/Tooltip';
 
 import { useDialog } from '../../../providers/DialogContext';
 import { routes } from '../../../routes';
 import { LinkBehavior } from '../../Common/Links/LinkBehavior';
 
-import { DeleteClassDialog } from './DeleteClassDialog';
-import { EditClassDialog } from './EditClassDialog';
-import { RemoveClassFromSubjectDialog } from './RemoveClassFromSubjectDialog';
+import { RemoveClassFromSubjectDialog } from './Dialogs/RemoveClassFromSubjectDialog';
 
 const classGridAreas = {
   xs: `'className actions'`,
@@ -24,13 +20,11 @@ const classGridColumns = {
 type ClassItemProps = {
   className: string;
   subjectName: string;
-  existingClassNames: string[];
 };
 
 export const ClassItem: FunctionComponent<ClassItemProps> = ({
   className,
   subjectName,
-  existingClassNames,
 }) => {
   const { setDialog } = useDialog();
 
@@ -67,39 +61,6 @@ export const ClassItem: FunctionComponent<ClassItemProps> = ({
             }}
           >
             <RemoveIcon fontSize="inherit" />
-          </IconButton>
-        </Tooltip>
-        <Tooltip title="Delete class">
-          <IconButton
-            aria-label="delete class"
-            size="small"
-            onClick={() => {
-              setDialog({
-                modalComponent: DeleteClassDialog,
-                params: {
-                  className,
-                },
-              });
-            }}
-          >
-            <DeleteForeverIcon fontSize="inherit" />
-          </IconButton>
-        </Tooltip>
-        <Tooltip title="Edit class">
-          <IconButton
-            aria-label="Edit class"
-            size="small"
-            onClick={() => {
-              setDialog({
-                modalComponent: EditClassDialog,
-                params: {
-                  currentClassName: className,
-                  existingClassNames,
-                },
-              });
-            }}
-          >
-            <EditIcon fontSize="inherit" />
           </IconButton>
         </Tooltip>
       </Box>

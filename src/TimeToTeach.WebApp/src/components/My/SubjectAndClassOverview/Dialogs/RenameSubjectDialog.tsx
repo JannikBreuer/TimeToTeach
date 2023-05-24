@@ -5,9 +5,9 @@ import { useForm } from 'react-hook-form';
 import {
   RenameSubjectProps,
   useRenameSubject,
-} from '../../../hooks/mutation/Subject/useRenameSubject';
-import { useDialog } from '../../../providers/DialogContext';
-import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
+} from '../../../../hooks/mutation/Subject/useRenameSubject';
+import { useDialog } from '../../../../providers/DialogContext';
+import { SimpleFormDialog } from '../../../Common/Dialog/SimpleFormDialog';
 
 type RenameSubjectDialogProps = {
   currentSubjectName: string;

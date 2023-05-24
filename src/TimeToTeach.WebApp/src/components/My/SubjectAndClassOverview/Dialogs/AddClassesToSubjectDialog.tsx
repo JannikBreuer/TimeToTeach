@@ -1,28 +1,28 @@
 import { FunctionComponent, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { useDialog } from '../../../providers/DialogContext';
-import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
-import { useAddClassesToSubject } from '../../../hooks/mutation/Subject/useAddClassToSubject';
+import { useDialog } from '../../../../providers/DialogContext';
+import { SimpleFormDialog } from '../../../Common/Dialog/SimpleFormDialog';
+import { useAddClassesToSubject } from '../../../../hooks/mutation/Subject/useAddClassToSubject';
 import {
   MultiAutoComplete,
   MultiAutoCompleteOption,
-} from '../../Common/Autocomplete/MultiAutoComplete';
+} from '../../../Common/Autocomplete/MultiAutoComplete';
 
-type AddClassToSubjectDialogProps = {
+type AddClassesToSubjectDialogProps = {
   availableClassNames: string[];
   correspondingSubjectName: string;
 };
 
-type AddClassToSubjectFormValues = {
+type AddClassesToSubjectFormValues = {
   className: string;
 };
 
-export const AddClassToSubjectDialog: FunctionComponent<
-  AddClassToSubjectDialogProps
+export const AddClassesToSubjectDialog: FunctionComponent<
+  AddClassesToSubjectDialogProps
 > = ({ correspondingSubjectName, availableClassNames }) => {
   const { closeDialog } = useDialog();
-  const { handleSubmit } = useForm<AddClassToSubjectFormValues>();
+  const { handleSubmit } = useForm<AddClassesToSubjectFormValues>();
 
   const [selectedClasses, setSelectedClasses] = useState<
     MultiAutoCompleteOption[]
@@ -36,12 +36,12 @@ export const AddClassToSubjectDialog: FunctionComponent<
     closeDialog();
   };
 
-  const { mutate: addClassToSubject, isLoading } = useAddClassesToSubject({
+  const { mutate: addClassesToSubject, isLoading } = useAddClassesToSubject({
     onSuccessCallback: onSuccess,
   });
 
   const onSubmit = handleSubmit(() => {
-    addClassToSubject({
+    addClassesToSubject({
       classNames: selectedClasses.map((x) => x.value),
       subjectName: correspondingSubjectName,
     });

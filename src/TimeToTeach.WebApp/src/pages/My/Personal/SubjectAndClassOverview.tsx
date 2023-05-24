@@ -1,16 +1,19 @@
-import { Box, Button, Grid, Skeleton, Stack } from '@mui/material';
+import { Box, Button, Skeleton, Stack } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { useMemo } from 'react';
 
 import { useSubjects } from '../../../hooks/queries/useSubjects';
 import { ContentLoadingError } from '../../../components/Common/Error/ContentLoadingError';
-import { AddSubjectDialog } from '../../../components/My/SubjectAndClassOverview/AddSubjectDialog';
+import { AddSubjectDialog } from '../../../components/My/SubjectAndClassOverview/Dialogs/AddSubjectDialog';
 import { useDialog } from '../../../providers/DialogContext';
 import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
 import { useClasses } from '../../../hooks/queries/useClasses';
-import { CreateClassDialog } from '../../../components/My/SubjectAndClassOverview/CreateClassDialog';
 import { SubjectOverview } from '../../../components/My/SubjectAndClassOverview/SubjectOverview';
 import { ClassOverview } from '../../../components/My/SubjectAndClassOverview/ClassOverview';
+
+const overviewColumns = {
+  xs: `4fr 3fr`,
+};
 
 export const SubjectAndClassOverview = () => {
   const {
@@ -60,21 +63,6 @@ export const SubjectAndClassOverview = () => {
                 variant="contained"
                 onClick={() => {
                   setDialog({
-                    modalComponent: CreateClassDialog,
-                    params: {
-                      existingSubjectNames,
-                      existingClassNames,
-                    },
-                  });
-                }}
-              >
-                Create Class
-              </Button>
-              <Button
-                endIcon={<AddIcon />}
-                variant="contained"
-                onClick={() => {
-                  setDialog({
                     modalComponent: AddSubjectDialog,
                     params: {
                       existingSubjectNames: subjects.map((x) => x.name),
@@ -86,14 +74,20 @@ export const SubjectAndClassOverview = () => {
               </Button>
             </Stack>
           </Box>
-          <Grid direction="row" container>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: overviewColumns,
+              gap: 2,
+            }}
+          >
             <SubjectOverview
               existingClassNames={existingClassNames}
               existingSubjectNames={existingSubjectNames}
               subjects={subjects}
             />
-            <ClassOverview classes={classes} />
-          </Grid>
+            <ClassOverview />
+          </Box>
         </Box>
       )}
     </PersonalContainer>

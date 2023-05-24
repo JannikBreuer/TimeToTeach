@@ -8,8 +8,7 @@ public class CreateClassRequest
     [Required]
     public string Name { get; set; }
 
-    [Required]
-    public IList<string> RelatedSubjectNames { get; set; }
+    public IList<string> SubjectNames { get; set; }
 
     [Required]
     public IList<GradeWeightingDto> GradeWeights { get; set; }

@@ -10,19 +10,18 @@ import {
 } from '@mui/material';
 import { Controller, DefaultValues, useForm } from 'react-hook-form';
 
-import { getEnumValues } from '../../../helpers/enumHelper';
-import { GradeWeightType } from '../../../types/my/gradeWeightingType';
+import { getEnumValues } from '../../../../helpers/enumHelper';
+import { GradeWeightType } from '../../../../types/my/gradeWeightingType';
 import {
   MultiAutoComplete,
   MultiAutoCompleteOption,
-} from '../../Common/Autocomplete/MultiAutoComplete';
-import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
-import { useStudents } from '../../../hooks/queries/useStudents';
-import { useCreateClass } from '../../../hooks/mutation/Class/useCreateClass';
-import { useDialog } from '../../../providers/DialogContext';
-import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
-import { GradeWeight } from '../../../types/my/gradeWeight';
-import { createClass } from '../../../services/classService';
+} from '../../../Common/Autocomplete/MultiAutoComplete';
+import { SimpleFormDialog } from '../../../Common/Dialog/SimpleFormDialog';
+import { useStudents } from '../../../../hooks/queries/useStudents';
+import { useCreateClass } from '../../../../hooks/mutation/Class/useCreateClass';
+import { useDialog } from '../../../../providers/DialogContext';
+import { ContentLoadingError } from '../../../Common/Error/ContentLoadingError';
+import { GradeWeight } from '../../../../types/my/gradeWeight';
 
 type CreateClassDialogProps = {
   existingClassNames: string[];
@@ -47,7 +46,7 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
 
   const defaultValues: DefaultValues<CreateClassFormPros> = {
     className: '',
-    weights: [0, 0],
+    weights: [50, 50],
     studentIds: [],
   };
 
@@ -79,7 +78,7 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
     closeDialog();
   };
 
-  const { isLoading } = useCreateClass({
+  const { isLoading, mutate: createClass } = useCreateClass({
     onSuccessCallback: onSuccess,
   });
 
@@ -177,7 +176,7 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
                         min={10}
                         step={10}
                         value={value}
-                        valueLabelDisplay="auto"
+                        valueLabelDisplay="on"
                         onChange={onChange}
                       />
                     </>

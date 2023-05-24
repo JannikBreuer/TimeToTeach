@@ -1,9 +1,9 @@
 import { FunctionComponent } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { useRemoveClassFromSubject } from '../../../hooks/mutation/Subject/useRemoveClassFromSubject';
-import { useDialog } from '../../../providers/DialogContext';
-import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
+import { useRemoveClassFromSubject } from '../../../../hooks/mutation/Subject/useRemoveClassFromSubject';
+import { useDialog } from '../../../../providers/DialogContext';
+import { SimpleFormDialog } from '../../../Common/Dialog/SimpleFormDialog';
 
 type RemoeClassFromSubjectDialogProps = {
   className: string;
