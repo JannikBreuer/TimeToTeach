@@ -24,23 +24,7 @@ export const SubjectAndClassOverview = () => {
 
   const { setDialog } = useDialog();
 
-  const existingSubjectNames = useMemo(
-    () => (subjects ? subjects?.map((x) => x.name) : []),
-    [subjects],
-  );
-
-  const {
-    data: classes,
-    isLoading: isLoadingClasses,
-    isError: isErrorLoadingClasses,
-  } = useClasses();
-
-  const existingClassNames = useMemo(
-    () => (classes ? classes.map((x) => x.name) : []),
-    [classes],
-  );
-
-  if (isErrorLoadingSubjects || isErrorLoadingClasses) {
+  if (isErrorLoadingSubjects) {
     return (
       <ContentLoadingError errorMessage="Something went wrong while loading the subjects" />
     );
@@ -48,7 +32,7 @@ export const SubjectAndClassOverview = () => {
 
   return (
     <PersonalContainer title="Subjects & Classes">
-      {isLoadingSubjects || isLoadingClasses ? (
+      {isLoadingSubjects ? (
         <Skeleton />
       ) : (
         <Box>
@@ -81,11 +65,7 @@ export const SubjectAndClassOverview = () => {
               gap: 2,
             }}
           >
-            <SubjectOverview
-              existingClassNames={existingClassNames}
-              existingSubjectNames={existingSubjectNames}
-              subjects={subjects}
-            />
+            <SubjectOverview/>
             <ClassOverview />
           </Box>
         </Box>
