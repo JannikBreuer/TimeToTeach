@@ -11,7 +11,7 @@ import {
 import { Controller, DefaultValues, useForm } from 'react-hook-form';
 
 import { getEnumValues } from '../../../../helpers/enumHelper';
-import { GradeWeightType } from '../../../../types/my/gradeWeightingType';
+import { GradeWeightType } from '../../../../types/my/gradeWeightType';
 import {
   MultiAutoComplete,
   MultiAutoCompleteOption,
@@ -44,6 +44,7 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
     isError: isErrorLoadingStudents,
   } = useStudents();
 
+  // Todo: The weights array should be dynamic.
   const defaultValues: DefaultValues<CreateClassFormPros> = {
     className: '',
     weights: [50, 50],
@@ -54,6 +55,7 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
     register,
     formState: { errors },
     handleSubmit,
+    setError,
     control,
   } = useForm<CreateClassFormPros>({
     mode: 'onChange',
@@ -103,6 +105,19 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
   });
 
   const onSubmit = handleSubmit((data) => {
+    if (
+      data.weights.reduce((accumulation, current) => {
+        return accumulation + current;
+      }, 0) !== 100
+    ) {
+      setError('weights', {
+        type: 'manual',
+        message: 'The total percentage must be 100%',
+      });
+
+      return;
+    }
+
     data.studentIds = selectedStudents.map((x) => x.value);
 
     const gradeWeights: GradeWeight[] = data.weights.map((weight, index) => {
@@ -143,9 +158,9 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
                   'Class name is too long. The max length for a class name is 50 characters.',
               },
               validate: {
-                unique: (name) =>
-                  !existingClassNames.some(
-                    (x) => x.toLowerCase() === name?.toLowerCase(),
+                unique: (className) =>
+                  !existingClassNames?.some(
+                    (x) => x.toLowerCase() === className?.toLowerCase(),
                   ) || 'A class with the same name already exists.',
               },
             })}
@@ -184,6 +199,10 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
                 />
               );
             })}
+
+            {errors.weights && (
+              <Alert severity="error">{errors.weights.message}</Alert>
+            )}
           </Box>
         </Box>
         <MultiAutoComplete

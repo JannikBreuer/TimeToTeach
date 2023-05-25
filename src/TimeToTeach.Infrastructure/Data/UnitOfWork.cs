@@ -19,7 +19,7 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
 
     public IStudentRepository StudentRepository { get; }
 
-    public IGradeWeightingRepository GradeWeightingRepository { get; }
+    public IGradeWeightRepository GradeWeightRepository { get; }
 
     public UnitOfWork(TimeToTeachContext timeToTeachContext,
         IIdentityUserRepository identityUserRepository,
@@ -28,7 +28,7 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
         ISubjectRepository subjectRepository,
         IClassRepository classRepository,
         IStudentRepository studentRepository,
-        IGradeWeightingRepository gradeWeightingRepository)
+        IGradeWeightRepository gradeWeightRepository)
     {
         this.timeToTeachContext = timeToTeachContext;
         this.TeacherRepository = teacherRepository;
@@ -37,7 +37,7 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
         this.SubjectRepository = subjectRepository;
         this.ClassRepository = classRepository;
         this.StudentRepository = studentRepository;
-        this.GradeWeightingRepository = gradeWeightingRepository;
+        this.GradeWeightRepository = gradeWeightRepository;
     }
 
     public async Task<int> SaveChangesAsync()

@@ -2,7 +2,7 @@
 
 namespace TimeToTeach.Core.Entities;
 
-public class GradeWeighting : BaseEntity
+public class GradeWeight : BaseEntity
 {
     public GradeWeightType Type { get; set; }
     

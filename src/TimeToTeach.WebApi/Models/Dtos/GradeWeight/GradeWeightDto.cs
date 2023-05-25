@@ -1,9 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using TimeToTeach.Core.Models;
 
-namespace TimeToTeach.WebApi.Models.Dtos.GradeWeighting;
+namespace TimeToTeach.WebApi.Models.Dtos.GradeWeight;
 
-public class GradeWeightingDto
+public class GradeWeightDto
 {
     [Required]
     public GradeWeightType Type { get; set; }

@@ -1,6 +1,6 @@
 ﻿namespace TimeToTeach.Core.Models;
 
-public class GradeWeightingModel
+public class GradeWeightModel
 {
     public GradeWeightType Type { get; set; }
     

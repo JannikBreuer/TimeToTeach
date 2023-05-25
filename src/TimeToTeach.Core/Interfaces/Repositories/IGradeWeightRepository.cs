@@ -2,7 +2,7 @@
 
 namespace TimeToTeach.Core.Interfaces.Repositories;
 
-public interface IGradeWeightingRepository : IBaseRepository<GradeWeighting>
+public interface IGradeWeightRepository : IBaseRepository<GradeWeight>
 {
     
 }

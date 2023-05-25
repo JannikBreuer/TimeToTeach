@@ -111,7 +111,7 @@ namespace TimeToTeach.Migrations.Migrations
                     b.ToTable("Grade");
                 });
 
-            modelBuilder.Entity("TimeToTeach.Core.Entities.GradeWeighting", b =>
+            modelBuilder.Entity("TimeToTeach.Core.Entities.GradeWeight", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -132,7 +132,7 @@ namespace TimeToTeach.Migrations.Migrations
                     b.HasIndex("ClassId", "Type")
                         .IsUnique();
 
-                    b.ToTable("GradeWeighting");
+                    b.ToTable("GradeWeight");
                 });
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.IdentityUser", b =>
@@ -305,7 +305,7 @@ namespace TimeToTeach.Migrations.Migrations
                     b.Navigation("Subject");
                 });
 
-            modelBuilder.Entity("TimeToTeach.Core.Entities.GradeWeighting", b =>
+            modelBuilder.Entity("TimeToTeach.Core.Entities.GradeWeight", b =>
                 {
                     b.HasOne("TimeToTeach.Core.Entities.Class", "Class")
                         .WithMany("GradeWeights")

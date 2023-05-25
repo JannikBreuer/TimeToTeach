@@ -17,15 +17,16 @@ import {
   MultiAutoComplete,
   MultiAutoCompleteOption,
 } from '../../../Common/Autocomplete/MultiAutoComplete';
-import { GradeWeightType } from '../../../../types/my/gradeWeightingType';
+import { GradeWeightType } from '../../../../types/my/gradeWeightType';
 import { getEnumValues } from '../../../../helpers/enumHelper';
 import { updateClass } from '../../../../services/classService';
 import { GradeWeight } from '../../../../types/my/gradeWeight';
 import { useStudents } from '../../../../hooks/queries/useStudents';
 import { ContentLoadingError } from '../../../Common/Error/ContentLoadingError';
+import { ClassDetail } from '../../../../types/my/class';
 
 type EditClassDialogProps = {
-  currentClassName: string;
+  editClass: ClassDetail;
   existingClassNames: string[];
 };
 
@@ -37,7 +38,7 @@ type EditClassPros = {
 };
 
 export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
-  currentClassName,
+  editClass,
   existingClassNames,
 }) => {
   const {
@@ -47,9 +48,9 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
   } = useStudents();
 
   const defaultValues: DefaultValues<EditClassPros> = {
-    currentClassName,
-    newClassName: '',
-    weights: [0, 0],
+    currentClassName: editClass.name,
+    newClassName: editClass.name,
+    weights: editClass.gradeWeights.map((x) => x.percent),
     studentIds: [],
   };
 
@@ -57,6 +58,7 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
     register,
     formState: { errors },
     handleSubmit,
+    watch,
     control,
   } = useForm<EditClassPros>({
     mode: 'onChange',
@@ -90,14 +92,14 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
       );
 
       const selectedStudentOptions = students
-        .filter((s) => s.classes.includes(currentClassName))
+        .filter((s) => s.classes.includes(editClass.name))
         .map((s) => {
           return { label: `${s.lastName}, ${s.firstName}`, value: s.id };
         });
 
       setSelectedStudents(selectedStudentOptions);
     }
-  }, [currentClassName, isLoadingStudents, students]);
+  }, [editClass.name, isLoadingStudents, students]);
 
   if (isErrorLoadingStudents) {
     return (
@@ -106,7 +108,7 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
   }
 
   const alreadyTakenClassNames = existingClassNames.filter(
-    (c) => c != currentClassName,
+    (c) => c != editClass.name,
   );
 
   const onSubmit = handleSubmit((data) => {
@@ -128,6 +130,16 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
       gradeWeights,
     });
   });
+
+  const validateSliders = () => {
+    let percentSum = 0;
+
+    getEnumValues(GradeWeightType).map((index) => {
+      percentSum += watch(`weights.${index}`);
+    });
+
+    return percentSum === 100;
+  };
 
   return (
     <SimpleFormDialog
@@ -155,7 +167,6 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
                 ) || 'A class with the same name already exists.',
             },
           })}
-          defaultValue={currentClassName}
           label="New class name"
           margin="dense"
           variant="standard"
@@ -182,15 +193,21 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
                         min={10}
                         step={10}
                         value={value}
-                        valueLabelDisplay="auto"
+                        valueLabelDisplay="on"
                         onChange={onChange}
                       />
                     </>
                   )}
+                  rules={{
+                    validate: { validateSliders },
+                  }}
                 />
               );
             })}
           </Box>
+          {errors.weights && (
+            <Alert severity="error">The total percentage must be 100%</Alert>
+          )}
         </Box>
         <MultiAutoComplete
           items={existingStudentOptions}

@@ -19,14 +19,14 @@ public class ClassService : IClassService
 
     public async Task<Result<IList<Class>>> GetList(Guid teacherId)
     {
-        var classes = await this.unitOfWork.ClassRepository.FindMultipleAsync(x => x.TeacherId == teacherId, true);
+        var classes = await this.unitOfWork.ClassRepository.FindMultipleIncludeGradeWeightsAsync(x => x.TeacherId == teacherId, true);
 
         return new Result<IList<Class>>(classes);
     }
 
     public async Task<Result<Class>> GetByNameAsync(string className, Guid teacherId)
     {
-        var existingClass = await this.unitOfWork.ClassRepository.FindAsync(x => x.TeacherId == teacherId && x.Name == className, true);
+        var existingClass = await this.unitOfWork.ClassRepository.FindIncludeGradeWeights(x => x.TeacherId == teacherId && x.Name == className, true);
 
         if (existingClass == null)
         {
@@ -36,7 +36,7 @@ public class ClassService : IClassService
         return new Result<Class>(existingClass);
     }
 
-    public async Task<Result<Class>> CreateAsync(string name, Guid teacherId, IList<string> subjectNames, IList<GradeWeightingModel> gradeWeights, IList<Guid> studentIds)
+    public async Task<Result<Class>> CreateAsync(string name, Guid teacherId, IList<string> subjectNames, IList<GradeWeightModel> gradeWeights, IList<Guid> studentIds)
     {
         var existingSubjects = await this.unitOfWork.SubjectRepository.FindMultipleAsync(x => x.TeacherId == teacherId && subjectNames.Contains(x.Name), false);
 
@@ -72,7 +72,7 @@ public class ClassService : IClassService
             return new Result<Class>(ResultStatus.Invalid, validationResult.ErrorMessage);
         }
 
-        newClass.GradeWeights = gradeWeights.Select(x => new GradeWeighting
+        newClass.GradeWeights = gradeWeights.Select(x => new GradeWeight
         {
             Percent = x.Percent,
             Type = x.Type
@@ -108,7 +108,7 @@ public class ClassService : IClassService
 
     public async Task<Result<IList<Student>>> GetStudentsFromClass(string className, Guid teacherId)
     {
-        var requestedClass = await this.unitOfWork.ClassRepository.FindIncludeStudentsAndGradeWeightsAsync(x => x.TeacherId == teacherId && x.Name == className, false);
+        var requestedClass = await this.unitOfWork.ClassRepository.FindIncludeStudents(x => x.TeacherId == teacherId && x.Name == className, false);
 
         if (requestedClass == null)
         {

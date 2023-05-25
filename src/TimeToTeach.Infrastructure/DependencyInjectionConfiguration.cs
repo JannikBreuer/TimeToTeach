@@ -38,7 +38,7 @@ public static class DependencyInjectionConfiguration
 
         services.AddScoped<IClassRepository, ClassRepository>();
 
-        services.AddScoped<IGradeWeightingRepository, GradeWeightingRepository>();
+        services.AddScoped<IGradeWeightRepository, GradeWeightRepository>();
 
         services.AddScoped<ISubjectRepository, SubjectRepository>();
 

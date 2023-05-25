@@ -41,9 +41,9 @@ export const SubjectOverview: FunctionComponent<SubjectOverviewProps> = ({
               p: 3,
             }}
           >
-            <Typography align="center">
-              No subjects available. Feel free to add some subjects to your
-              collection!
+            <Typography align="center" variant="h6">
+              There are currently no subjects. Feel free to add some subjects to
+              your collection!
             </Typography>
           </Box>
         </Paper>

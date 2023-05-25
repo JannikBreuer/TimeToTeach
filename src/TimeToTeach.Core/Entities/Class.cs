@@ -17,5 +17,5 @@ public class Class : BaseEntity
     /// <summary>
     /// A teacher should have the ability to decide how much each grade type counts toward the final grade. Since this often differs between classes ant not subject I decided to keep the weighting part of the class.
     /// </summary>
-    public IList<GradeWeighting> GradeWeights { get; set; }
+    public IList<GradeWeight> GradeWeights { get; set; }
 }

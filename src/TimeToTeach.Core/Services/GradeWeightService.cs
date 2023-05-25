@@ -6,7 +6,7 @@ namespace TimeToTeach.Core.Services;
 
 public class GradeWeightService : IGradeWeightService
 {
-    public ValidationResult ValidateGradeWeights(IList<GradeWeightingModel> gradeWeights)
+    public ValidationResult ValidateGradeWeights(IList<GradeWeightModel> gradeWeights)
     {
         var gradeWeightTypes = Enum.GetValues(typeof(GradeWeightType)).Cast<GradeWeightType>().ToList();
 

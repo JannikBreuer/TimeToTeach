@@ -19,6 +19,9 @@ import { useDialog } from '../../../providers/DialogContext';
 import { useClasses } from '../../../hooks/queries/useClasses';
 import { useSubjects } from '../../../hooks/queries/useSubjects';
 
+import { EditClassDialog } from './Dialogs/EditClassDialog';
+import { DeleteClassDialog } from './Dialogs/DeleteClassDialog';
+
 const classGridAreas = {
   xs: `'className actions'`,
 };
@@ -42,6 +45,8 @@ export const ClassOverview = () => {
 
   const { setDialog } = useDialog();
 
+  const existingClassNames = classes?.map((x) => x.name);
+
   return (
     <Box>
       <Typography sx={{ color: blue[800], mb: 2 }} variant="h4">
@@ -58,9 +63,13 @@ export const ClassOverview = () => {
           ) : isErrorLoadingClasses || isErrorLoadingSubjects ? (
             <Typography>Something went bad while loading classes.</Typography>
           ) : classes.length === 0 ? (
-            <Box>
-              <Typography>
-                Currently no classes exist. Feel free to create some classes.
+            <Box
+              sx={{
+                p: 3,
+              }}
+            >
+              <Typography align="center" variant="h6">
+                There are currently no class. Feel free to create some classes.
               </Typography>
             </Box>
           ) : (
@@ -80,12 +89,35 @@ export const ClassOverview = () => {
                   </Box>
                   <Box gridArea="actions">
                     <Tooltip title="Delete class">
-                      <IconButton aria-label="Delete class" size="small">
+                      <IconButton
+                        aria-label="Delete class"
+                        size="small"
+                        onClick={() => {
+                          setDialog({
+                            modalComponent: DeleteClassDialog,
+                            params: {
+                              className: classEntry.name,
+                            },
+                          });
+                        }}
+                      >
                         <DeleteForeverIcon fontSize="inherit" />
                       </IconButton>
                     </Tooltip>
                     <Tooltip title="Edit class">
-                      <IconButton aria-label="Edit class" size="small">
+                      <IconButton
+                        aria-label="Edit class"
+                        size="small"
+                        onClick={() => {
+                          setDialog({
+                            modalComponent: EditClassDialog,
+                            params: {
+                              editClass: classEntry,
+                              existingClassNames,
+                            },
+                          });
+                        }}
+                      >
                         <EditIcon fontSize="inherit" />
                       </IconButton>
                     </Tooltip>
@@ -105,7 +137,7 @@ export const ClassOverview = () => {
                   modalComponent: CreateClassDialog,
                   params: {
                     existingSubjectNames: subjects?.map((x) => x.name),
-                    classNames: classes?.map((x) => x.name),
+                    classNames: existingClassNames,
                   },
                 });
               }}

@@ -1,4 +1,4 @@
-import { GradeWeightType } from './gradeWeightingType';
+import { GradeWeightType } from './gradeWeightType';
 
 export type GradeWeight = {
   type: GradeWeightType;

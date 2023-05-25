@@ -9,7 +9,7 @@ public interface IClassService
 
     Task<Result<Class>> GetByNameAsync(string className, Guid teacherId);
 
-    Task<Result<Class>> CreateAsync(string name, Guid teacherId, IList<string> subjectNames, IList<GradeWeightingModel> gradeWeights, IList<Guid> studentIds);
+    Task<Result<Class>> CreateAsync(string name, Guid teacherId, IList<string> subjectNames, IList<GradeWeightModel> gradeWeights, IList<Guid> studentIds);
 
     Task DeleteAsync(string name, Guid teacherId);
 

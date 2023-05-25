@@ -1,4 +1,4 @@
-﻿using TimeToTeach.WebApi.Models.Dtos.GradeWeighting;
+﻿using TimeToTeach.WebApi.Models.Dtos.GradeWeight;
 
 namespace TimeToTeach.WebApi.Models.Responses;
 
@@ -12,7 +12,7 @@ public class CreateClassResponse
 
     public Guid Id { get; set; }
     
-    public IList<GradeWeightingDto> GradeWeights { get; set; }
+    public IList<GradeWeightDto> GradeWeights { get; set; }
     
     public IList<Guid> StudentIds { get; set; }
 }

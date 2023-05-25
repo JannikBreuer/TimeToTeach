@@ -13,9 +13,34 @@ public class ClassRepository: BaseRepository<Class>, IClassRepository
 
     }
 
+    public async Task<Class> FindIncludeStudents(Expression<Func<Class, bool>> expression, bool asNoTracking)
+    {
+        return await this.GetQueryable(asNoTracking)
+            .Include(x => x.Students)
+            .FirstOrDefaultAsync(expression);
+    }
+    
+    public async Task<Class> FindIncludeGradeWeights(Expression<Func<Class, bool>> expression, bool asNoTracking)
+    {
+        return await this.GetQueryable(asNoTracking)
+            .Include(x => x.GradeWeights)
+            .FirstOrDefaultAsync(expression);
+    }
+
     public async Task<Class> FindIncludeStudentsAndGradeWeightsAsync(Expression<Func<Class, bool>> expression, bool asNoTracking)
     {
-        return await this.GetQueryable(asNoTracking).Include(x => x.Students).Include(x => x.GradeWeights).FirstOrDefaultAsync(expression);
+        return await this.GetQueryable(asNoTracking)
+            .Include(x => x.Students)
+            .Include(x => x.GradeWeights)
+            .FirstOrDefaultAsync(expression);
+    }
+
+    public async Task<IList<Class>> FindMultipleIncludeGradeWeightsAsync(Expression<Func<Class, bool>> expression, bool asNoTracking)
+    {
+        return await this.GetQueryable(asNoTracking)
+            .Include(x => x.GradeWeights)
+            .Where(expression)
+            .ToListAsync();
     }
 
     public async Task<IList<Grade>> GetGradesWithTypeFromClassWithSubjectAsync(Guid classId, Guid subjectId, GradeType gradeType, Guid teacherId, bool asNoTracking)

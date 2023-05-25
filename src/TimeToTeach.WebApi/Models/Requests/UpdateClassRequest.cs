@@ -1,5 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using TimeToTeach.WebApi.Models.Dtos.GradeWeighting;
+using TimeToTeach.WebApi.Models.Dtos.GradeWeight;
 
 namespace TimeToTeach.WebApi.Models.Requests;
 
@@ -11,5 +11,5 @@ public class UpdateClassRequest
     public IList<Guid> StudentIds { get; set; }
     
     [Required]
-    public IList<GradeWeightingDto> GradeWeights { get; set; }
+    public IList<GradeWeightDto> GradeWeights { get; set; }
 }

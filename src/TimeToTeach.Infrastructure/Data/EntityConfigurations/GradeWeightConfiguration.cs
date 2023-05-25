@@ -6,10 +6,10 @@ using TimeToTeach.Core.Models;
 
 namespace TimeToTeach.Infrastructure.Data.EntityConfigurations;
 
-public class GradeWeightingConfiguration : IEntityTypeConfiguration<GradeWeighting>
+public class GradeWeightConfiguration : IEntityTypeConfiguration<GradeWeight>
 {
 
-    public void Configure(EntityTypeBuilder<GradeWeighting> builder)
+    public void Configure(EntityTypeBuilder<GradeWeight> builder)
     {
         builder.HasIndex(x => new { x.ClassId, x.Type }).IsUnique();
         
