@@ -65,7 +65,7 @@ export const SubjectAndClassOverview = () => {
               gap: 2,
             }}
           >
-            <SubjectOverview/>
+            <SubjectOverview />
             <ClassOverview />
           </Box>
         </Box>
