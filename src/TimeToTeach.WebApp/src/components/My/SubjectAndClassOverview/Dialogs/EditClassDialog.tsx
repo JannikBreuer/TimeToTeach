@@ -19,11 +19,11 @@ import {
 } from '../../../Common/Autocomplete/MultiAutoComplete';
 import { GradeWeightType } from '../../../../types/my/gradeWeightType';
 import { getEnumValues } from '../../../../helpers/enumHelper';
-import { updateClass } from '../../../../services/classService';
 import { GradeWeight } from '../../../../types/my/gradeWeight';
 import { useStudents } from '../../../../hooks/queries/useStudents';
 import { ContentLoadingError } from '../../../Common/Error/ContentLoadingError';
 import { ClassDetail } from '../../../../types/my/class';
+import { validateGradeWeights } from '../../../../helpers/gradeWeightValidator';
 
 type EditClassDialogProps = {
   editClass: ClassDetail;
@@ -58,7 +58,7 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
     register,
     formState: { errors },
     handleSubmit,
-    watch,
+    setError,
     control,
   } = useForm<EditClassPros>({
     mode: 'onChange',
@@ -79,7 +79,7 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
     closeDialog();
   };
 
-  const { isLoading } = useUpdateClass({
+  const { isLoading, mutate: updateClass } = useUpdateClass({
     onSuccessCallback: onSuccess,
   });
 
@@ -112,6 +112,17 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
   );
 
   const onSubmit = handleSubmit((data) => {
+    const result = validateGradeWeights(data.weights);
+
+    if (!result.isValid) {
+      setError('weights', {
+        type: 'manual',
+        message: result.errorMessage!,
+      });
+
+      return;
+    }
+
     data.studentIds = selectedStudents.map((x) => x.value);
 
     const gradeWeights: GradeWeight[] = data.weights.map((weight, index) => {
@@ -130,16 +141,6 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
       gradeWeights,
     });
   });
-
-  const validateSliders = () => {
-    let percentSum = 0;
-
-    getEnumValues(GradeWeightType).map((index) => {
-      percentSum += watch(`weights.${index}`);
-    });
-
-    return percentSum === 100;
-  };
 
   return (
     <SimpleFormDialog
@@ -198,9 +199,6 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
                       />
                     </>
                   )}
-                  rules={{
-                    validate: { validateSliders },
-                  }}
                 />
               );
             })}

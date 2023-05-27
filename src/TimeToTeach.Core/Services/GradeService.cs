@@ -20,22 +20,21 @@ public class GradeService : IGradeService
 
         // A other solution would be the following: First get class by classId and subject id --> Include all grades --> Filter grades. That would bring the following disadvantage:
         // We would have to include all grades from a class.
-        return (await this.unitOfWork.ClassRepository.GetGradesWithTypeFromClassWithSubjectAsync(classId, subjectId, gradeType, teacherId, true)).Select(g => new GradeModel
+        return (await this.unitOfWork.GradeRepository.GetGradesWithTypeFromClassAndSubjectAsync(classId, subjectId, gradeType, teacherId, true)).Select(g => new GradeModel
         {
             Id = g.Id,
             GradePoints = g.GradePoints,
             CreatedAt = g.CreatedAt,
-            GradeFieldId = g.GradeFieldId,
             Type = g.Type,
             RelatedStudentId = g.StudentId,
             Comment = g.Comment
         }).ToList();
     }
 
-    // public async Task<Result> GetAverageGrade(GradeType gradeType, Period period)
-    // {
-    //     
-    // }
+    public async Task<Result> GetAverageGradesFromStudents(Guid subjectId, Guid classId, GradeType gradeType)
+    {
+           this.unitOfWork.GradeRepository.GetGradesWithTypeFromClassAndSubjectAsync()
+    }
 
     public async Task<Result<GradeModel>> CreateOrUpdateGradeAsync(CreateOrUpdateGrade request)
     {

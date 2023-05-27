@@ -137,7 +137,7 @@ export const ClassOverview = () => {
                   modalComponent: CreateClassDialog,
                   params: {
                     existingSubjectNames: subjects?.map((x) => x.name),
-                    classNames: existingClassNames,
+                    existingClassNames,
                   },
                 });
               }}

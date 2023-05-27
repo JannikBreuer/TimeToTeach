@@ -22,6 +22,7 @@ import { useCreateClass } from '../../../../hooks/mutation/Class/useCreateClass'
 import { useDialog } from '../../../../providers/DialogContext';
 import { ContentLoadingError } from '../../../Common/Error/ContentLoadingError';
 import { GradeWeight } from '../../../../types/my/gradeWeight';
+import { validateGradeWeights } from '../../../../helpers/gradeWeightValidator';
 
 type CreateClassDialogProps = {
   existingClassNames: string[];
@@ -105,14 +106,12 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
   });
 
   const onSubmit = handleSubmit((data) => {
-    if (
-      data.weights.reduce((accumulation, current) => {
-        return accumulation + current;
-      }, 0) !== 100
-    ) {
+    const result = validateGradeWeights(data.weights);
+
+    if (!result.isValid) {
       setError('weights', {
         type: 'manual',
-        message: 'The total percentage must be 100%',
+        message: result.errorMessage!,
       });
 
       return;
