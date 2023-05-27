@@ -15,15 +15,22 @@ public class GradeRepository : BaseRepository<Grade>, IGradeRepository
     public async Task<IList<Grade>> GetGradesWithTypeFromClassAndSubjectAsync(Guid classId, Guid subjectId, GradeType gradeType, Guid teacherId, bool asNoTracking)
     {
         return await this.GetQueryable(asNoTracking)
-            .Where(x => x.ClassId == classId && x.Class.TeacherId == teacherId && x.SubjectId == subjectId)
-            .Where(g => g.Type == gradeType && g.SubjectId == subjectId)
+            .Where(x => x.CourseGradeEntry.ClassId == classId 
+                        && x.CourseGradeEntry.Class.TeacherId == teacherId 
+                        && x.CourseGradeEntry.SubjectId == subjectId
+                        && x.Type == gradeType)
             .ToListAsync();
     }
     
     public async Task<IList<Grade>> GetGradesWithTypeFromClassAndSubjectAsync(Guid classId, Guid subjectId, GradeType gradeType, Guid teacherId, DateTime from, DateTime to)
     {
         return await this.GetQueryable(false)
-            .Where(x => x.ClassId == classId && x.Class.TeacherId == teacherId && x.SubjectId == subjectId && x.Type == gradeType && x.CreatedAt <= from && x.CreatedAt >= to)
+            .Where(x => x.CourseGradeEntry.ClassId == classId 
+                        && x.CourseGradeEntry.Class.TeacherId == teacherId 
+                        && x.CourseGradeEntry.SubjectId == subjectId 
+                        && x.Type == gradeType 
+                        && x.CreatedAt <= from 
+                        && x.CreatedAt >= to)
             .ToListAsync();
     }
 }

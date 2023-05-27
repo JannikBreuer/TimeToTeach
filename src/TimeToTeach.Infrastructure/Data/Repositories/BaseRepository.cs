@@ -30,9 +30,9 @@ public class BaseRepository<TEntity> : IBaseRepository<TEntity>
         await this.DbSet.AddRangeAsync(entities);
     }
 
-    public async Task AddAsync(TEntity entity)
+    public async Task<TEntity> AddAsync(TEntity entity)
     {
-        await this.DbSet.AddAsync(entity);
+        return (await this.DbSet.AddAsync(entity)).Entity;
     }
 
     public async Task<TEntity> FindAsync(Expression<Func<TEntity, bool>> expression, bool asNoTracking)

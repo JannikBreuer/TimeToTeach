@@ -31,28 +31,32 @@ public class GradeService : IGradeService
         }).ToList();
     }
 
-    public async Task<Result> GetAverageGradesFromStudents(Guid subjectId, Guid classId, GradeType gradeType)
-    {
-           this.unitOfWork.GradeRepository.GetGradesWithTypeFromClassAndSubjectAsync()
-    }
+    // public async Task<Result> GetAverageGradesFromStudents(Guid subjectId, Guid classId, GradeType gradeType)
+    // {
+    //        this.unitOfWork.GradeRepository.GetGradesWithTypeFromClassAndSubjectAsync()
+    // }
 
     public async Task<Result<GradeModel>> CreateOrUpdateGradeAsync(CreateOrUpdateGrade request)
     {
+        var courseGradeEntry =
+            await this.unitOfWork.CourseGradeEntryRepository.FindAsync(x => x.Id == request.RelatedCourseGradeEntryId && x.TeacherId == request.TeacherId, false);
+
+        if (courseGradeEntry == null)
+        {
+            return new Result<GradeModel>(ResultStatus.Invalid, "Couldn't find the student with the respective class and subject where the new grade should be added.");
+        }
+        
         var student = await this.unitOfWork.StudentRepository
             .FindAsync(x => x.TeacherId == request.TeacherId &&
                             x.Id == request.RelatedStudentId &&
-                            x.Classes.Any(c => c.Id == request.RelatedClassId && c.Subjects.Any(s => s.Id == request.RelatedSubjectId)), asNoTracking: true);
+                            x.Classes.Any(c => c.Id == courseGradeEntry.ClassId && c.Subjects.Any(s => s.Id == courseGradeEntry.SubjectId)), asNoTracking: true);
 
         if (student == null)
         {
             return new Result<GradeModel>(ResultStatus.Invalid, "Couldn't find the student with the respective class and subject where the new grade should be added.");
         }
 
-        var existingGrade =await this.unitOfWork.GradeRepository
-            .FindAsync(x => x.GradeFieldId == request.GradeFieldId
-                            && x.StudentId == request.RelatedStudentId
-                            && x.ClassId == request.RelatedClassId
-                            && x.SubjectId == request.RelatedSubjectId, false);
+        var existingGrade = courseGradeEntry.Grades.FirstOrDefault(x => x.Id == request.GradeId);
 
         if (existingGrade != null)
         {
@@ -65,8 +69,7 @@ public class GradeService : IGradeService
             {
                 Id = existingGrade.Id,
                 GradePoints = existingGrade.GradePoints,
-                CreatedAt = existingGrade.CreatedAt,
-                GradeFieldId = existingGrade.GradeFieldId,
+                CreatedAt = existingGrade.CreatedAt, 
                 Type = existingGrade.Type,
                 RelatedStudentId = existingGrade.StudentId,
                 Comment = existingGrade.Comment
@@ -75,13 +78,11 @@ public class GradeService : IGradeService
 
         var newGrade = new Grade
         {
-            ClassId = request.RelatedClassId,
-            SubjectId = request.RelatedSubjectId,
+            CourseGradeEntry = courseGradeEntry,
             StudentId = request.RelatedStudentId,
             GradePoints = request.GradePoints,
             Type = request.GradeType,
             Id = Guid.NewGuid(),
-            GradeFieldId = request.GradeFieldId,
             Comment = request.Comment
         };
 
@@ -94,7 +95,6 @@ public class GradeService : IGradeService
             Id = newGrade.Id,
             GradePoints = newGrade.GradePoints,
             CreatedAt = newGrade.CreatedAt,
-            GradeFieldId = newGrade.GradeFieldId,
             Type = newGrade.Type,
             RelatedStudentId = newGrade.StudentId,
             Comment = newGrade.Comment
