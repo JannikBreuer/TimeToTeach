@@ -19,7 +19,6 @@ import { useStudentsByClass } from '../../../hooks/queries/useStudentsByClass';
 import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
 import { Grade } from '../../../types/my/grade';
 import { GradeType } from '../../../types/my/gradeType';
-import { useGradesByClassSubjectAndType } from '../../../hooks/queries/useGradesByClassSubjectAndType';
 import { useCourse } from '../../../providers/CourseContext';
 import { useDeleteGrade } from '../../../hooks/mutation/Grade/useDeleteGrade';
 import { useDialog } from '../../../providers/DialogContext';
@@ -52,16 +51,6 @@ export const GradeOverview = () => {
     data: retrievedStudents,
     isError: isErrorLoadingStudents,
   } = useStudentsByClass(currentClass.name);
-
-  const {
-    isLoading: isLoadingGrades,
-    data: grades,
-    isError: isErrorLoadingGrades,
-  } = useGradesByClassSubjectAndType({
-    subjectId: currentSubject.id,
-    classId: currentClass.id,
-    type: selectedGradeType,
-  });
 
   const { mutate: deleteGrade } = useDeleteGrade();
 
