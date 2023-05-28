@@ -9,10 +9,6 @@ public class GradeModel
     public DateTime CreatedAt { get; set; }
 
     public Guid RelatedStudentId { get; set; }
-
-    public GradeType Type { get; set; }
-
+    
     public string Comment { get; set; }
-
-    public int GradeFieldId { get; set; }
 }

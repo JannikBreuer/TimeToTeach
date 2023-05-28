@@ -15,6 +15,4 @@ public class Grade : BaseEntity
     public int GradePoints { get; set; }
 
     public string Comment { get; set; }
-
-    public GradeType Type { get; set; }
 }

@@ -11,8 +11,6 @@ public class CreateOrUpdateGrade
     public Guid RelatedCourseGradeEntryId { get; set; }
 
     public Guid RelatedStudentId { get; set; }
-
-    public GradeType GradeType { get; set; }
-
+    
     public Guid TeacherId { get; set; }
 }

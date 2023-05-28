@@ -1,4 +1,6 @@
-﻿namespace TimeToTeach.Core.Entities;
+﻿using TimeToTeach.Core.Models;
+
+namespace TimeToTeach.Core.Entities;
 
 public class CourseGradeEntry : BaseEntity
 {
@@ -15,5 +17,7 @@ public class CourseGradeEntry : BaseEntity
     public IList<Grade> Grades { get; set; }
 
     public string DisplayName { get; set; }
+    
+    public GradeType Type { get; set; }
 }
 

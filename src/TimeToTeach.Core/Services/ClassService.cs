@@ -48,7 +48,7 @@ public class ClassService : IClassService
 
         if (await this.unitOfWork.ClassRepository.AnyAsync(x => x.Name == name && x.TeacherId == teacherId))
         {
-            return new Result<Class>(ResultStatus.Conflict, "A class with the name already exists!");
+            return new Result<Class>(ResultStatus.Conflict, $"A class with the name '{name}' already exists!");
         }
 
         var newClass = new Class

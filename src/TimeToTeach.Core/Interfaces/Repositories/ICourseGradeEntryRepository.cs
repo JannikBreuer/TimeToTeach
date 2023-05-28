@@ -5,5 +5,5 @@ namespace TimeToTeach.Core.Interfaces.Repositories;
 
 public interface ICourseGradeEntryRepository : IBaseRepository<CourseGradeEntry>
 {
-    Task<CourseGradeEntry> FindCourseGradeIncludeGradesAsync(Expression<Func<CourseGradeEntry, bool>> expression);
+    Task<IList<CourseGradeEntry>> FindMultipleIncludeGradesAsync(Expression<Func<CourseGradeEntry, bool>> expression);
 }

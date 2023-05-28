@@ -5,7 +5,6 @@ export type Grade = {
   gradePoints: number;
   createdAt: string;
   relatedStudentId: string;
-  type: GradeType;
-  gradeFieldId: number;
+  relatedCourseGradeEntryId: string;
   comment: string;
 };

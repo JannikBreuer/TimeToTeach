@@ -22,14 +22,6 @@ public class GradeController : ApiControllerBase
         this.mapper = mapper;
     }
 
-    [HttpGet]
-    public async Task<ActionResult> GetListByClassSubjectAndType(Guid classId, Guid subjectId, GradeType type)
-    {
-        var result = await this.gradeService.GetFromSubjectClassAndGradeTypeAsync(subjectId, classId, type, this.TeacherUser.Id);
-
-        return this.Ok(this.mapper.Map<IList<GradeDto>>(result));
-    }
-
     [HttpPut]
     public async Task<ActionResult> CreateOrUpdate(CreateGradeRequest createGradeRequest)
     {
@@ -37,11 +29,8 @@ public class GradeController : ApiControllerBase
         {
             Comment = createGradeRequest.Comment,
             RelatedStudentId = createGradeRequest.RelatedStudentId,
-            RelatedClassId = createGradeRequest.RelatedClassId,
-            RelatedSubjectId = createGradeRequest.RelatedSubjectId,
             GradePoints = createGradeRequest.GradePoints,
-            GradeType = createGradeRequest.GradeType,
-            GradeFieldId = createGradeRequest.GradeFieldId,
+            RelatedCourseGradeEntryId = createGradeRequest.RelatedCourseGradeEntry,
             TeacherId = this.TeacherUser.Id,
         });
 

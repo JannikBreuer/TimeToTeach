@@ -5,14 +5,8 @@ namespace TimeToTeach.WebApi.Models.Requests;
 
 public class CreateGradeRequest
 {
-    [Required]
-    public Guid RelatedClassId { get; set; }
-
     public string Comment { get; set; }
-
-    [Required]
-    public Guid RelatedSubjectId { get; set; }
-
+    
     [Required]
     public GradeType GradeType { get; set; }
 
@@ -23,5 +17,5 @@ public class CreateGradeRequest
     public Guid RelatedStudentId { get; set; }
 
     [Required]
-    public int GradeFieldId { get; set; }
+    public Guid RelatedCourseGradeEntry { get; set; }
 }

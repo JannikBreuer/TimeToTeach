@@ -11,8 +11,8 @@ public class CourseGradeEntryRepository : BaseRepository<CourseGradeEntry>, ICou
     {
     }
 
-    public async Task<CourseGradeEntry> FindCourseGradeIncludeGradesAsync(Expression<Func<CourseGradeEntry, bool>> expression)
+    public async Task<IList<CourseGradeEntry>> FindMultipleIncludeGradesAsync(Expression<Func<CourseGradeEntry, bool>> expression)
     {
-        return await this.DbSet.Include(x => x.Grades).FirstOrDefaultAsync(expression);
+        return await this.DbSet.Include(x => x.Grades).Where(expression).ToListAsync();
     }
 }
