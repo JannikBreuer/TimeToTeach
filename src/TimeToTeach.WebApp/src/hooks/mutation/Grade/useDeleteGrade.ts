@@ -23,7 +23,7 @@ export const useDeleteGrade = () => {
     onSuccess: (_, request) => {
       queryClient.setQueryData<Grade[]>(
         [
-          'GradesByClassSubjectAndType',
+          'courseGradeEntries',
           {
             subjectId: request.relatedSubjectId,
             classId: request.relatedClassId,

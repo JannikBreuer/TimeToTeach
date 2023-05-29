@@ -1,7 +1,7 @@
-import { Grade } from "./grade";
+import { Grade } from './grade';
 
 export type CourseGradeEntry = {
-    id: string;
-    displayName: string;
-    grades: Grade[];
-}
+  id: string;
+  displayName: string;
+  grades: Grade[];
+};
