@@ -1,4 +1,4 @@
-import { FunctionComponent, useCallback, useEffect, useState } from 'react';
+import { FunctionComponent, useEffect, useState } from 'react';
 import { Button, Tooltip } from '@mui/material';
 import {
   DataGrid,
@@ -11,7 +11,6 @@ import {
 import { CourseGradeEntry } from '../../../types/my/courseGradeEntry';
 import { GradeType } from '../../../types/my/gradeType';
 import { Student } from '../../../types/my/student';
-import { deleteGrade } from '../../../services/gradeService';
 import { getGradeWithSignByGradePoints } from '../../../helpers/gradeFormatter';
 import { useDialog } from '../../../providers/DialogContext';
 import { useCourse } from '../../../providers/CourseContext';
@@ -20,6 +19,7 @@ import { useDeleteGrade } from '../../../hooks/mutation/Grade/useDeleteGrade';
 
 import { GridBoxWithCenteredContent } from './GridBoxWithCenteredContent';
 import { GradePicker } from './GradePicker';
+import { CreateCourseGradeEntryDialog } from './CreateCourseGradeEntryDialog';
 
 type GradeGridProps = {
   selectedGradeType: GradeType;
@@ -93,38 +93,6 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
     ]);
   }, [existingCourseGradeEntries, existingStudents]);
 
-  const handleCellDoubleClick = (params: GridCellParams) => {
-    if (params.field == 'name' || params.field == 'avgGrade') {
-      return;
-    }
-
-    const currentGrade = getGradeFromStudent(
-      params.id.toString(),
-      params.field,
-    );
-
-    const currentGradeWithSign: string | null =
-      currentGrade === null
-        ? null
-        : getGradeWithSignByGradePoints(currentGrade.gradePoints);
-
-    setDialog({
-      modalComponent: GradePicker,
-      params: {
-        selectedGrade: {
-          gradeType: selectedGradeType,
-          gradeFieldId: params.field,
-          relatedStudentId: params.id,
-          currentGradeWithSign,
-          relatedSubjectId: currentSubject.id,
-          relatedClassId: currentClass.id,
-          gradeId: currentGrade?.id,
-          gradeComment: currentGrade?.comment,
-        },
-      },
-    });
-  };
-
   const getGradeFromStudent = (
     studentId: string,
     courseGradeEntryId: string,
@@ -146,6 +114,38 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
     return existingGrade ? existingGrade : null;
   };
 
+  const handleCellDoubleClick = (params: GridCellParams) => {
+    if (params.field == 'name' || params.field == 'avgGrade') {
+      return;
+    }
+
+    const currentGrade = getGradeFromStudent(
+      params.id.toString(),
+      params.field,
+    );
+
+    const currentGradeWithSign: string | null =
+      currentGrade === null
+        ? null
+        : getGradeWithSignByGradePoints(currentGrade.gradePoints);
+
+    setDialog({
+      dialogComponent: GradePicker,
+      params: {
+        selectedGrade: {
+          gradeType: selectedGradeType,
+          gradeFieldId: params.field,
+          relatedStudentId: params.id,
+          currentGradeWithSign,
+          relatedSubjectId: currentSubject.id,
+          relatedClassId: currentClass.id,
+          gradeId: currentGrade?.id,
+          gradeComment: currentGrade?.comment,
+        },
+      },
+    });
+  };
+
   const rows = existingStudents.map((student) => ({
     id: student.id,
     name: `${student.lastName}, ${student.firstName}`,
@@ -163,7 +163,14 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
   }));
 
   const handleAddGradesColumn = () => {
-    // Todo: Create CourseGradeEntry
+    setDialog({
+      dialogComponent: CreateCourseGradeEntryDialog,
+      params: {
+        subjectId: currentSubject.id,
+        classId: currentClass.id,
+        gradeType: selectedGradeType,
+      },
+    });
   };
 
   return (

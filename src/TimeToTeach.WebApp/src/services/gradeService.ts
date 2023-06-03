@@ -1,6 +1,5 @@
 import { CreateGradeProps } from '../hooks/mutation/Grade/useCreateOrUpdateGrade';
 import { httpClient } from '../httpClient';
-import { Grade } from '../types/my/grade';
 
 const gradeBaseUrl = '/grades';
 

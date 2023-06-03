@@ -9,21 +9,36 @@ export type CreateCourseGradeEntryProps = {
   classId: string;
   displayName: string;
   type: GradeType;
+  createdAt: string;
 };
 
 const createCourseGradeEntry = async (props: CreateCourseGradeEntryProps) => {
   return (await courseGradeEntryService.createCourseGradeEntry(props)).data;
 };
 
-export const useCreateGradeEntry = () => {
+type useCreateGradeEntryProps = {
+  onSuccessCallback?: () => void;
+};
+
+export const useCreateGradeEntry = (props?: useCreateGradeEntryProps) => {
   const queryClient = useQueryClient();
 
   return useMutation<CourseGradeEntry, string, CreateCourseGradeEntryProps>({
     mutationFn: createCourseGradeEntry,
     onSuccess: (newCourseGradeEntry, request) => {
+      if (props?.onSuccessCallback) {
+        props.onSuccessCallback();
+      }
 
       queryClient.setQueryData<CourseGradeEntry[]>(
-        ['courseGradeEntries', { classId: request.classId, subjectId: request.subjectId, type: request.type}],
+        [
+          'courseGradeEntries',
+          {
+            classId: request.classId,
+            subjectId: request.subjectId,
+            type: request.type,
+          },
+        ],
         (oldData) => {
           if (!oldData) {
             return;

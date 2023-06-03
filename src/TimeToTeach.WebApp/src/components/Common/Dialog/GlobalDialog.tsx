@@ -8,7 +8,7 @@ export const GlobalDialog = () => {
 
   return (
     <Box>
-      {dialog && createElement(dialog.modalComponent, dialog.params, null)}
+      {dialog && createElement(dialog.dialogComponent, dialog.params, null)}
     </Box>
   );
 };

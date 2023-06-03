@@ -51,8 +51,6 @@ k
 ;src/TimeToTeach.Core/Interfaces/Services/IStudentService.cs,8\7\870fde54e99529d49feac512751cb8b5248c18cd
 o
 ?src/TimeToTeach.Core/Interfaces/Repositories/IBaseRepository.cs,3\0\30caf2d594814563a6e706da6edd6c062228e4d1
-g
-7src/TimeToTeach.WebApi/Controllers/StudentController.cs,a\7\a766117d1eac2d714661aa453b63ee9ad1256967
 d
 4src/TimeToTeach.WebApi/Models/Dtos/Grade/GradeDto.cs,4\2\42e683cf74184483f8a9a881273c3102a6ac615c
 _
@@ -77,8 +75,6 @@ _
 /src/TimeToTeach.Core/Services/TeacherService.cs,6\a\6aa59f9f4ec32924405e4399537b49448842b2c2
 Z
 *src/TimeToTeach.Core/Models/Result.Void.cs,7\8\786f73126809b6b521c313a275d760a11c28a3c1
-X
-(src/TimeToTeach.Core/Models/GradeType.cs,2\5\25c41226579d13c805f45fd2ded08890092a9741
 i
 9src/TimeToTeach.Infrastructure/Data/TimeToTeachContext.cs,b\9\b98d5c6466151f7baa340e7874f1a1b4073f4f73
 ~
@@ -117,3 +113,19 @@ p
 @src/TimeToTeach.WebApi/Models/Dtos/Class/ClassWithStudentsDto.cs,f\e\fe3352ce02758afcbb0c103263d956c87b84b105
 c
 3src/TimeToTeach.Core/Services/GradeWeightService.cs,a\f\af9c89cef88a29758dbbb906a9b32ca805d03bb8
+]
+-src/TimeToTeach.Core/Services/GradeService.cs,8\9\894525463b4a0ab1d26a2cb9692c704443cd9769
+b
+2src/TimeToTeach.Core/Models/CreateOrUpdateGrade.cs,0\e\0ec8be7863f6de367e831ead676f6e95d88451a5
+p
+@src/TimeToTeach.Core/Interfaces/Repositories/IClassRepository.cs,5\b\5b132aeb4ed39d8df50303c87b7ab19e2bfdff8a
+s
+Csrc/TimeToTeach.Infrastructure/Data/Repositories/GradeRepository.cs,5\4\544fafafe43f6bff85c0bbdb22ace3cf16fc3e84
+s
+Csrc/TimeToTeach.Infrastructure/Data/Repositories/ClassRepository.cs,3\a\3a8a5d701dcd5e7340053b0420e2794cc840b00e
+V
+&src/TimeToTeach.Core/Entities/Grade.cs,b\5\b5b9b3f0cf9fbcce0b33895e8ef6b2dcd4bb8bfe
+[
++src/TimeToTeach.Core/Entities/BaseEntity.cs,b\f\bfbaa6c0750a4b9b2564697cb6aeec90c980c74e
+V
+&src/TimeToTeach.Core/Entities/Class.cs,8\7\8776b60bbbe68ddf71771ae5600109418cdc2322

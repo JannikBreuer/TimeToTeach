@@ -174,7 +174,7 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
           )}
         </Box>
         <Box>
-          <Typography sx={{ fontWeight: '500' }}>Gradeweights:</Typography>
+          <Typography variant="inputLabel">Gradeweights:</Typography>
           <Box sx={{ ml: 2, mt: 2 }}>
             {getEnumValues(GradeWeightType).map((type, index) => {
               return (

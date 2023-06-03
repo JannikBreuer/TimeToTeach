@@ -36,7 +36,7 @@ export const useCourseGradeEntries = (props: UseCourseGradeEntriesProps) => {
       'courseGradeEntries',
       {
         subjectId: props.subjectId,
-        classId: props.subjectId,
+        classId: props.classId,
         type: props.type,
       },
     ],

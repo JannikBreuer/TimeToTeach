@@ -83,7 +83,7 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
                   size="small"
                   onClick={() => {
                     setDialog({
-                      modalComponent: RenameSubjectDialog,
+                      dialogComponent: RenameSubjectDialog,
                       params: {
                         currentSubjectName: subject.name,
                         existingSubjectNames,
@@ -99,7 +99,7 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
                   size="small"
                   onClick={() => {
                     setDialog({
-                      modalComponent: DeleteSubjectDialog,
+                      dialogComponent: DeleteSubjectDialog,
                       params: {
                         subjectName: subject.name,
                       },
@@ -146,7 +146,7 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
               variant="contained"
               onClick={() => {
                 setDialog({
-                  modalComponent: AddClassesToSubjectDialog,
+                  dialogComponent: AddClassesToSubjectDialog,
                   params: {
                     correspondingSubjectName: subject.name,
                     availableClassNames,
