@@ -18,7 +18,7 @@ import { useDialog } from '../../../providers/DialogContext';
 import { getGradePointsByGradeWithSign } from '../../../helpers/gradeFormatter';
 
 type SelectedGrade = {
-  gradeFieldId: string;
+  relatedCourseGradeEntryId: string;
   relatedStudentId: string;
   currentGradeWithSign: string | null;
   gradeComment: string | null;
@@ -55,7 +55,7 @@ export const GradePicker: FunctionComponent<GradePickerProps> = ({
     }
 
     createOrUpdateGrade({
-      gradeFieldId: selectedGrade.gradeFieldId,
+      relatedCourseGradeEntryId: selectedGrade.relatedCourseGradeEntryId,
       gradeType: selectedGrade.gradeType,
       gradePoints: getGradePointsByGradeWithSign(selectedGradeWithSign),
       relatedClassId: selectedGrade.relatedClassId,

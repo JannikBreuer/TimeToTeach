@@ -2,8 +2,6 @@
 
 public class CreateOrUpdateGrade
 {
-    public Guid GradeId { get; set; }
-
     public string Comment { get; set; }
 
     public int GradePoints { get; set; }

@@ -11,8 +11,13 @@ public class CourseGradeEntryRepository : BaseRepository<CourseGradeEntry>, ICou
     {
     }
 
-    public async Task<IList<CourseGradeEntry>> FindMultipleIncludeGradesAsync(Expression<Func<CourseGradeEntry, bool>> expression)
+    public async Task<IList<CourseGradeEntry>> FindMultipleIncludeGradesAsync(Expression<Func<CourseGradeEntry, bool>> expression, bool asNoTracking)
     {
-        return await this.DbSet.Include(x => x.Grades).Where(expression).ToListAsync();
+        return await this.GetQueryable(asNoTracking).Include(x => x.Grades).Where(expression).ToListAsync();
+    }
+
+    public async Task<CourseGradeEntry> FindIncludeGradesAsync(Expression<Func<CourseGradeEntry, bool>> expression, bool asNoTracking)
+    {
+        return await this.GetQueryable(asNoTracking).Include(x => x.Grades).FirstOrDefaultAsync(expression);
     }
 }

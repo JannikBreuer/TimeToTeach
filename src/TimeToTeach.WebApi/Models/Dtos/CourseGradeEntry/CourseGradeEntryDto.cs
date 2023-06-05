@@ -12,4 +12,6 @@ public class CourseGradeEntryDto
     public DateTime CreatedAt { get; set;  }
     
     public GradeType Type { get; set; }
+    
+    public Guid Id { get; set; }
 }

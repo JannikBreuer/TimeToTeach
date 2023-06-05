@@ -14,19 +14,23 @@ public class GradeService : IGradeService
         this.unitOfWork = unitOfWork;
     }
 
-    // public async Task<Result> GetAverageGradesFromStudents(Guid subjectId, Guid classId, GradeType gradeType)
-    // {
-    //        this.unitOfWork.GradeRepository.GetGradesWithTypeFromClassAndSubjectAsync()
-    // }
+    public async Task<Result> GetAverageGradesFromStudents(Guid subjectId, Guid classId, GradeType gradeType)
+    {
+        // Todo: Maybe add check if user has rights to get the end grade for the subject and class
+
+        var existingClass = await this.unitOfWork.ClassRepository.FindIncludeGradeWeights(x => x.Id == classId, asNoTracking: true);
+           
+        this.unitOfWork.GradeRepository.GetGradesWithTypeFromClassAndSubjectAsync()
+    }
 
     public async Task<Result<GradeModel>> CreateOrUpdateGradeAsync(CreateOrUpdateGrade request)
     {
         var courseGradeEntry =
-            await this.unitOfWork.CourseGradeEntryRepository.FindAsync(x => x.Id == request.RelatedCourseGradeEntryId && x.TeacherId == request.TeacherId, false);
+            await this.unitOfWork.CourseGradeEntryRepository.FindIncludeGradesAsync(x => x.Id == request.RelatedCourseGradeEntryId && x.TeacherId == request.TeacherId, false);
 
         if (courseGradeEntry == null)
         {
-            return new Result<GradeModel>(ResultStatus.Invalid, "Couldn't find the student with the respective class and subject where the new grade should be added.");
+            return new Result<GradeModel>(ResultStatus.Invalid, $"Couldn't find the course grade entry with the id '{request.RelatedCourseGradeEntryId}'.");
         }
         
         var student = await this.unitOfWork.StudentRepository
@@ -39,7 +43,8 @@ public class GradeService : IGradeService
             return new Result<GradeModel>(ResultStatus.Invalid, "Couldn't find the student with the respective class and subject where the new grade should be added.");
         }
 
-        var existingGrade = courseGradeEntry.Grades.FirstOrDefault(x => x.Id == request.GradeId);
+        // Todo: Add unique index to database.
+        var existingGrade = courseGradeEntry.Grades.FirstOrDefault(x => x.StudentId == request.RelatedStudentId);
 
         if (existingGrade != null)
         {
@@ -54,7 +59,8 @@ public class GradeService : IGradeService
                 GradePoints = existingGrade.GradePoints,
                 CreatedAt = existingGrade.CreatedAt, 
                 RelatedStudentId = existingGrade.StudentId,
-                Comment = existingGrade.Comment
+                Comment = existingGrade.Comment,
+                RelatedCourseGradeEntryId = existingGrade.CourseGradeEntryId
             });
         }
 
@@ -77,7 +83,8 @@ public class GradeService : IGradeService
             GradePoints = newGrade.GradePoints,
             CreatedAt = newGrade.CreatedAt,
             RelatedStudentId = newGrade.StudentId,
-            Comment = newGrade.Comment
+            Comment = newGrade.Comment,
+            RelatedCourseGradeEntryId = courseGradeEntry.Id
         });
     }
 

@@ -45,7 +45,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
 
     existingCourseGradeEntries.forEach((courseGradeEntry) => {
       gradeColumns.unshift({
-        field: courseGradeEntry.displayName,
+        field: courseGradeEntry.id,
         headerName: courseGradeEntry.displayName,
         type: 'number',
         width: 90,
@@ -134,7 +134,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
       params: {
         selectedGrade: {
           gradeType: selectedGradeType,
-          gradeFieldId: params.field,
+          relatedCourseGradeEntryId: params.field,
           relatedStudentId: params.id,
           currentGradeWithSign,
           relatedSubjectId: currentSubject.id,

@@ -1,32 +1,12 @@
-import {
-  Button,
-  Skeleton,
-  Tab,
-  Tabs,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import {
-  DataGrid,
-  GridCellParams,
-  GridColDef,
-  GridRenderCellParams,
-  MuiEvent,
-} from '@mui/x-data-grid';
+import { Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 
 import { useStudentsByClass } from '../../../hooks/queries/useStudentsByClass';
 import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
-import { Grade } from '../../../types/my/grade';
 import { GradeType } from '../../../types/my/gradeType';
 import { useCourse } from '../../../providers/CourseContext';
-import { useDeleteGrade } from '../../../hooks/mutation/Grade/useDeleteGrade';
-import { useDialog } from '../../../providers/DialogContext';
-import { getGradeWithSignByGradePoints } from '../../../helpers/gradeFormatter';
 import { useCourseGradeEntries } from '../../../hooks/queries/useCourseGradeEntries';
 
-import { GradePicker } from './GradePicker';
-import { GridBoxWithCenteredContent } from './GridBoxWithCenteredContent';
 import { GradeGrid } from './GradeGrid';
 
 export const GradeOverview = () => {

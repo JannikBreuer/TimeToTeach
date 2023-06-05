@@ -3,8 +3,9 @@ using TimeToTeach.Core.Models;
 
 namespace TimeToTeach.WebApi.Models.Requests;
 
-public class CreateGradeRequest
+public class CreateOrUpdateGradeRequest
 {
+    
     public string Comment { get; set; }
     
     [Required]
@@ -17,5 +18,5 @@ public class CreateGradeRequest
     public Guid RelatedStudentId { get; set; }
 
     [Required]
-    public Guid RelatedCourseGradeEntry { get; set; }
+    public Guid RelatedCourseGradeEntryId { get; set; }
 }

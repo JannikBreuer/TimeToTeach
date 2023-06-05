@@ -10,5 +10,7 @@ public class GradeModel
 
     public Guid RelatedStudentId { get; set; }
     
+    public Guid RelatedCourseGradeEntryId { get; set; }
+    
     public string Comment { get; set; }
 }

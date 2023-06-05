@@ -13,7 +13,7 @@ public class CourseGradeEntryService : ICourseGradeEntryService
     {
         this.unitOfWork = unitOfWork;
     }
-    
+
     public async Task<Result<CourseGradeEntry>> CreateAsync(Guid classId, Guid subjectId, Guid teacherId, string displayName, GradeType type)
     {
         var existingSubject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Id == subjectId && x.TeacherId == teacherId, true);
@@ -51,6 +51,6 @@ public class CourseGradeEntryService : ICourseGradeEntryService
     public async Task<IList<CourseGradeEntry>> GetListWithGradesByType(Guid classId, Guid subjectId, Guid teacherId, GradeType type)
     {
         return await this.unitOfWork.CourseGradeEntryRepository
-            .FindMultipleIncludeGradesAsync(x => x.TeacherId == teacherId && x.ClassId == classId && x.SubjectId == subjectId && x.Type == type);
+            .FindMultipleIncludeGradesAsync(x => x.TeacherId == teacherId && x.ClassId == classId && x.SubjectId == subjectId && x.Type == type, asNoTracking: true);
     }
 }
