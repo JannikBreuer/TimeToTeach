@@ -11,4 +11,11 @@ public class GradeRepository : BaseRepository<Grade>, IGradeRepository
     public GradeRepository(TimeToTeachContext dbContext) : base(dbContext)
     {
     }
+
+    public async Task<List<Grade>> GetGradesWithTypeFromClassAndSubjectAsync(GradeType gradeType, Guid subjectId, Guid classId, bool asNoTracking)
+    {
+        return await this.GetQueryable(asNoTracking)
+            .Where(x => x.CourseGradeEntry.ClassId == classId && x.CourseGradeEntry.SubjectId == subjectId && x.CourseGradeEntry.Type == gradeType)
+            .ToListAsync();
+    }
 }

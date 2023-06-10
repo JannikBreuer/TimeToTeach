@@ -19,8 +19,16 @@ public class GradeService : IGradeService
         // Todo: Maybe add check if user has rights to get the end grade for the subject and class
 
         var existingClass = await this.unitOfWork.ClassRepository.FindIncludeGradeWeights(x => x.Id == classId, asNoTracking: true);
-           
-        this.unitOfWork.GradeRepository.GetGradesWithTypeFromClassAndSubjectAsync()
+
+        var grades  = await this.unitOfWork.GradeRepository.GetGradesWithTypeFromClassAndSubjectAsync(gradeType, subjectId, classId, true);
+
+
+        var gradesTest = grades.GroupBy(x => x.StudentId).ToList();
+
+        foreach (var gradeGroupings in gradesTest)
+        {
+            var avgGrade = grades.Sum(x => x.GradePoints) / gradeGroupings.Count();
+        }
     }
 
     public async Task<Result<GradeModel>> CreateOrUpdateGradeAsync(CreateOrUpdateGrade request)
