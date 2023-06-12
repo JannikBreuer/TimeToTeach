@@ -2,8 +2,4 @@
 
 namespace TimeToTeach.WebApi.Models.Requests;
 
-public class RenameSubjectRequest
-{
-    [Required]
-    public string NewName { get; set; }
-}
+public record RenameSubjectRequest([Required] string NewName);

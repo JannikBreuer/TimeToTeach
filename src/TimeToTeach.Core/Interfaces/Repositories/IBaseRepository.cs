@@ -14,7 +14,7 @@ public interface IBaseRepository<TEntity> where TEntity : IBaseEntity
 
     Task<IList<TEntity>> FindMultipleAsync(Expression<Func<TEntity, bool>> expression, bool asNoTracking);
 
-    Task<TEntity> FindAsync(Expression<Func<TEntity, bool>> expression, bool asNoTracking);
+    Task<TEntity?> FindAsync(Expression<Func<TEntity, bool>> expression, bool asNoTracking);
 
     Task<bool> AnyAsync(Expression<Func<TEntity, bool>> expression);
 

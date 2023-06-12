@@ -11,7 +11,7 @@ public class StudentRepository: BaseRepository<Student>, IStudentRepository
     {
     }
 
-    public async Task<Student> FindIncludeClassesAsync(Expression<Func<Student, bool>> expression, bool asNoTracking)
+    public async Task<Student?> FindIncludeClassesAsync(Expression<Func<Student, bool>> expression, bool asNoTracking)
     {
         return await this.GetQueryable(asNoTracking).Include(x => x.Classes).FirstOrDefaultAsync(expression);
     }

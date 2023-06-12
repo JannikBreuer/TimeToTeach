@@ -8,7 +8,7 @@ public class GradeWeight : BaseEntity
     
     public int Percent { get; set; }
     
-    public Class Class { get; set; }
+    public Class Class { get; set; } = null!;
     
     public Guid ClassId { get; set; }
 }

@@ -23,17 +23,10 @@ public class GradeController : ApiControllerBase
     }
 
     [HttpPut]
-    public async Task<ActionResult> CreateOrUpdate(CreateOrUpdateGradeRequest createOrUpdateGradeRequest)
+    public async Task<ActionResult> CreateOrUpdate(CreateOrUpdateGradeRequest request)
     {
-        var result = await this.gradeService.CreateOrUpdateGradeAsync(new CreateOrUpdateGrade
-        {
-            Comment = createOrUpdateGradeRequest.Comment,
-            RelatedStudentId = createOrUpdateGradeRequest.RelatedStudentId,
-            GradePoints = createOrUpdateGradeRequest.GradePoints,
-            RelatedCourseGradeEntryId = createOrUpdateGradeRequest.RelatedCourseGradeEntryId,
-            TeacherId = this.TeacherUser.Id,
-        });
-
+        var result = await this.gradeService.CreateOrUpdateGradeAsync(new CreateOrUpdateGrade(request.GradePoints, request.RelatedCourseGradeEntryId, request.RelatedStudentId, this.TeacherUser.Id, request.Comment));
+        
         var mappedObject = this.mapper.Map<GradeDto>(result.Value);
 
         return this.Ok(mappedObject);

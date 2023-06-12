@@ -2,8 +2,10 @@
 
 public class Result<T>
 {
-    public Result() { }
-
+    public Result()
+    {
+    }
+    
     public Result(T value)
     {
         this.Value = value;
@@ -21,11 +23,11 @@ public class Result<T>
         this.Status = resultStatus;
     }
 
-    public T Value { get; set; }
+    public T? Value { get; set; }
 
-    public string SuccessMessage { get; init; }
+    public string? SuccessMessage { get; init; }
 
-    public string ErrorMessage { get; init; }
+    public string? ErrorMessage { get; init; }
     public ResultStatus Status { get; init; }
 
     public bool IsSuccess => Status == ResultStatus.Ok;
@@ -33,8 +35,8 @@ public class Result<T>
     public Result<TDestination> Map<TDestination>(Func<T, TDestination> func)
     {
         return this.IsSuccess
-            ? new Result<TDestination>(func(this.Value), this.SuccessMessage)
-            : new Result<TDestination>(this.Status, this.ErrorMessage);
+            ? new Result<TDestination>(func(this.Value!), this.SuccessMessage!)
+            : new Result<TDestination>(this.Status, this.ErrorMessage!);
     }
 }
 

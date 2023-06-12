@@ -1,7 +1,6 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Models;
-using TimeToTeach.Core.Services;
 using TimeToTeach.WebApi.Models;
 
 namespace TimeToTeach.WebApi.Controllers;
@@ -10,8 +9,8 @@ namespace TimeToTeach.WebApi.Controllers;
 public abstract class ApiControllerBase : ControllerBase
 {
     protected HttpUser TeacherUser => new(
-        HttpContext?.User.Claims.First(x => x.Type == ClaimTypes.Email).Value,
-        HttpContext?.User.Claims.First(x => x.Type == ClaimTypes.Sid).Value);
+        HttpContext.User.Claims.First(x => x.Type == ClaimTypes.Email).Value,
+        HttpContext.User.Claims.First(x => x.Type == ClaimTypes.Sid).Value);
 
     protected ActionResult GetActionResultFromResult<T>(Result<T> result)
     {
@@ -23,14 +22,14 @@ public abstract class ApiControllerBase : ControllerBase
         return this.GetActionResult(result.ErrorMessage, result.Status, null);
     }
 
-    private ActionResult GetActionResult(string errorMessage, ResultStatus status, object value)
+    private ActionResult GetActionResult(string? errorMessage, ResultStatus status, object? value)
     {
         switch (status)
         {
             case ResultStatus.Conflict:
                 return this.Conflict(errorMessage);
             case ResultStatus.Forbidden:
-                return this.Forbid(errorMessage);
+                return this.Forbid();
             case ResultStatus.Invalid:
                 return this.BadRequest(errorMessage);
             case ResultStatus.NotFound:

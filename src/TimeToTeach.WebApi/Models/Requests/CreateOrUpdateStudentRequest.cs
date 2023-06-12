@@ -2,14 +2,4 @@
 
 namespace TimeToTeach.WebApi.Models.Requests;
 
-public class CreateOrUpdateStudentRequest
-{
-    [Required]
-    public string FirstName { get; set; }
-
-    [Required]
-    public string LastName { get; set; }
-
-    [Required]
-    public IList<string> RelatedClassNames { get; set; }
-}
+public record CreateOrUpdateStudentRequest([Required] string FirstName, [Required] string LastName, [Required] List<string> RelatedClassNames);

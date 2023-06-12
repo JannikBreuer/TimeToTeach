@@ -67,7 +67,7 @@ public class ClassService : IClassService
 
         var validationResult = this.gradeWeightService.ValidateGradeWeights(gradeWeights);
 
-        if (validationResult != ValidationResult.Success)
+        if (validationResult?.ErrorMessage != null)
         {
             return new Result<Class>(ResultStatus.Invalid, validationResult.ErrorMessage);
         }
@@ -152,7 +152,7 @@ public class ClassService : IClassService
         
         var validationResult = this.gradeWeightService.ValidateGradeWeights(request.GradeWeights);
 
-        if (validationResult != ValidationResult.Success)
+        if (validationResult?.ErrorMessage != null)
         {
             return new Result<Class>(ResultStatus.Invalid, validationResult.ErrorMessage);
         }

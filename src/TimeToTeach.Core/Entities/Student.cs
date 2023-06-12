@@ -2,15 +2,15 @@
 
 public class Student : BaseEntity
 {
-    public string FirstName { get; set; }
+    public string FirstName { get; set; } = null!;
 
-    public string LastName { get; set; }
+    public string LastName { get; set; } = null!;
 
-    public List<Class> Classes { get; set; }
+    public List<Class> Classes { get; set; } = null!;
 
     public Guid TeacherId { get; set; }
 
-    public Teacher Teacher { get; set; }
+    public Teacher Teacher { get; set; } = null!;
 
-    public List<Grade> Grades { get; set; }
+    public List<Grade> Grades { get; set; } = null!;
 }

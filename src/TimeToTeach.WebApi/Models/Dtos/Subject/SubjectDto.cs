@@ -2,7 +2,7 @@
 
 public class SubjectDto
 {
-    public string Name { get; set; }
+    public string Name { get; set; } = null!;
 
     public DateTime CreatedAt { get; set; }
 

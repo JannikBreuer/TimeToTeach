@@ -16,8 +16,8 @@ import { useDialog } from '../../../providers/DialogContext';
 import { useCourse } from '../../../providers/CourseContext';
 import { Grade } from '../../../types/my/grade';
 import { useDeleteGrade } from '../../../hooks/mutation/Grade/useDeleteGrade';
+import { GridBoxWithCenteredContent } from '../../Common/Box/GridBoxWithCenteredContent';
 
-import { GridBoxWithCenteredContent } from './GridBoxWithCenteredContent';
 import { GradePicker } from './GradePicker';
 import { CreateCourseGradeEntryDialog } from './CreateCourseGradeEntryDialog';
 
@@ -212,13 +212,3 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
     </>
   );
 };
-
-function calculateAvargeGrade(grades: number[]) {
-  if (grades.length === 0) {
-    return;
-  }
-
-  const sum = grades.reduce((sum, p) => sum + p);
-
-  return getGradeWithSignByGradePoints(Math.round(sum / grades.length));
-}

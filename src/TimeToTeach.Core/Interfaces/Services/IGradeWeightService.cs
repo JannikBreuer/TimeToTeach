@@ -5,5 +5,5 @@ namespace TimeToTeach.Core.Interfaces.Services;
 
 public interface IGradeWeightService
 {
-    public ValidationResult ValidateGradeWeights(IList<GradeWeightModel> gradeWeights);
+    public ValidationResult? ValidateGradeWeights(IList<GradeWeightModel> gradeWeights);
 }

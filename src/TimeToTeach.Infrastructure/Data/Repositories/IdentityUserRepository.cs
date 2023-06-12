@@ -10,12 +10,12 @@ public sealed class IdentityUserRepository : BaseRepository<IdentityUser>, IIden
     {
     }
 
-    public async Task<IdentityUser> FindByEmailAsync(string email)
+    public async Task<IdentityUser?> FindByEmailAsync(string email)
     {
         return await this.DbSet.FirstOrDefaultAsync(x => x.Email == email);
     }
 
-    public async Task<IdentityUser> FindByEmailIncludeTeacherProfileAsync(string email)
+    public async Task<IdentityUser?> FindByEmailIncludeTeacherProfileAsync(string email)
     {
         return await this.DbSet.Include(x => x.Teacher).FirstOrDefaultAsync(x => x.Email == email);
     }

@@ -35,7 +35,7 @@ public class BaseRepository<TEntity> : IBaseRepository<TEntity>
         return (await this.DbSet.AddAsync(entity)).Entity;
     }
 
-    public async Task<TEntity> FindAsync(Expression<Func<TEntity, bool>> expression, bool asNoTracking)
+    public async Task<TEntity?> FindAsync(Expression<Func<TEntity, bool>> expression, bool asNoTracking)
     {
         return await this.GetQueryable(asNoTracking).FirstOrDefaultAsync(expression);
     }

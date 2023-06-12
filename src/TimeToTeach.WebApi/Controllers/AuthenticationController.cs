@@ -47,11 +47,7 @@ public class AuthController : ApiControllerBase
                 )
             ));
 
-        return this.Ok(new UserProfileDto
-        {
-            IsAuthenticated = true,
-            Email = result.Value.Email
-        });
+        return this.Ok(new UserProfileDto(result.Value.Email, true));
     }
 
     [HttpPost("signout")]
@@ -67,15 +63,11 @@ public class AuthController : ApiControllerBase
     {
         if (this.User.Identity?.IsAuthenticated != true)
         {
-            return new UserProfileDto { IsAuthenticated = false };
+            return new UserProfileDto(null, false);
         }
 
         var email = this.HttpContext.User.Claims.First(x => x.Type == ClaimTypes.Email).Value;
 
-        return this.Ok(new UserProfileDto
-        {
-            Email = email,
-            IsAuthenticated = true
-        });
+        return this.Ok(new UserProfileDto(email, true));
     }
 }

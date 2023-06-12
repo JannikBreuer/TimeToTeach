@@ -1,13 +1,12 @@
 import { Skeleton, Tab, Tabs, Typography } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { useStudentsByClass } from '../../../hooks/queries/useStudentsByClass';
 import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
 import { GradeType } from '../../../types/my/gradeType';
 import { useCourse } from '../../../providers/CourseContext';
 import { useCourseGradeEntries } from '../../../hooks/queries/useCourseGradeEntries';
-
-import { GradeGrid } from './GradeGrid';
+import { GradeGrid } from '../../../components/My/GradeOverview/GradeGrid';
 
 export const GradeOverview = () => {
   const { currentClass, currentSubject } = useCourse();

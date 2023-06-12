@@ -3,14 +3,14 @@ import { useForm } from 'react-hook-form';
 import { FunctionComponent } from 'react';
 import dayjs from 'dayjs';
 
-import { SimpleFormDialog } from '../../../components/Common/Dialog/SimpleFormDialog';
+import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
 import {
   CreateCourseGradeEntryProps,
   useCreateGradeEntry,
 } from '../../../hooks/mutation/CourseGradeEntry/useCreateCourseGradeEntry';
 import { useDialog } from '../../../providers/DialogContext';
 import { GradeType } from '../../../types/my/gradeType';
-import { DatePicker } from '../../../components/Common/Picker/DatePicker';
+import { DatePicker } from '../../Common/Picker/DatePicker';
 
 type CreateCourseGradeEntryDialogProps = {
   subjectId: string;

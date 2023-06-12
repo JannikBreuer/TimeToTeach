@@ -14,21 +14,29 @@ public class GradeService : IGradeService
         this.unitOfWork = unitOfWork;
     }
 
-    public async Task<Result> GetAverageGradesFromStudents(Guid subjectId, Guid classId, GradeType gradeType)
+    public async Task<Result<List<AverageGradeModel>>> GetAverageGradesFromStudents(Guid subjectId, Guid classId, GradeType gradeType)
     {
         // Todo: Maybe add check if user has rights to get the end grade for the subject and class
-
-        var existingClass = await this.unitOfWork.ClassRepository.FindIncludeGradeWeights(x => x.Id == classId, asNoTracking: true);
-
+        
+        // Todo: Currently we are just returning all grades and the average grades from all grades --> In the future it makes sense to filter the grades
+        // by a specific date range (for example: Half year or so)
         var grades  = await this.unitOfWork.GradeRepository.GetGradesWithTypeFromClassAndSubjectAsync(gradeType, subjectId, classId, true);
-
-
+        
         var gradesTest = grades.GroupBy(x => x.StudentId).ToList();
 
-        foreach (var gradeGroupings in gradesTest)
+        return new Result<List<AverageGradeModel>>(gradesTest.Select(g => new AverageGradeModel
         {
-            var avgGrade = grades.Sum(x => x.GradePoints) / gradeGroupings.Count();
-        }
+            StudentId = g.Key,
+            AverageGradePoints = Convert.ToInt32(double.Round(g.Average(x => x.GradePoints)))
+        }).ToList());
+    }
+
+    public async Task<Result> GetEndGradesFromStudents(Guid subjectId, Guid classId)
+    {
+        // Todo: Add date filter
+        
+        // Get all average end grades and calculate them together
+        return null;
     }
 
     public async Task<Result<GradeModel>> CreateOrUpdateGradeAsync(CreateOrUpdateGrade request)

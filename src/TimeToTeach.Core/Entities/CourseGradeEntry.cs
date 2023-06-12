@@ -4,20 +4,20 @@ namespace TimeToTeach.Core.Entities;
 
 public class CourseGradeEntry : BaseEntity
 {
-    public Subject Subject { get; set; }
+    public string DisplayName { get; set; } = null!;
+    
+    public GradeType Type { get; set; }
+    
+    public Subject Subject { get; set; } = null!;
     
     public Guid SubjectId { get; set; }
     
-    public Guid TeacherId { get; set; }
-    
-    public Class Class { get; set; }
+    public Class Class { get; set; } = null!;
     
     public Guid ClassId { get; set; }
-    
-    public IList<Grade> Grades { get; set; }
 
-    public string DisplayName { get; set; }
+    public IList<Grade> Grades { get; set; } = null!;
     
-    public GradeType Type { get; set; }
+    public Guid TeacherId { get; set; }
 }
 
