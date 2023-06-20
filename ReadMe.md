@@ -9,6 +9,4 @@
 
 # Todos:
 
-1. Eine Möglichkeit hinzufügen, um Gewichtung pro Klasse festzulegen (z.B 60% mündlich, 40% schriftlich)
-2. hierbei müssen wir sicherstellen, dass man am Ende auf 100% kommt
 3. Hausaufgaben zählen nicht mit zur Noten, aber bei der Entnotenübersicht, will man wissen, wie oft ein Student eine Hausaufgabe vergessen hat.

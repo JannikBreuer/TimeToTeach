@@ -10,9 +10,9 @@ public class GradeProfile : Profile
     public GradeProfile()
     {
         this.CreateMap<GradeModel, GradeDto>();
-        
+
         this.CreateMap<Grade, GradeDto>()
-            .ForMember(x => x.RelatedStudentId, o => o.MapFrom(c => c.StudentId))
-            .ForMember(x => x.RelatedCourseGradeEntryId, o => o.MapFrom(c => c.CourseGradeEntryId));
+            .ForCtorParam(ctorParamName: "RelatedStudentId", m => m.MapFrom(g => g.StudentId))
+            .ForCtorParam(ctorParamName: "RelatedCourseGradeEntryId", m => m.MapFrom(g => g.CourseGradeEntryId));
     }
 }

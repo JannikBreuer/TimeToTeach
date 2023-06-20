@@ -5,7 +5,11 @@ namespace TimeToTeach.Core.Interfaces.Services;
 
 public interface ICourseGradeEntryService
 {
-    Task<Result<CourseGradeEntry>> CreateAsync(Guid classId, Guid subjectId, Guid teacherId, string displayName, GradeType type);
+    Task<Result<CourseGradeEntry>> CreateAsync(Guid classId, Guid subjectId, Guid teacherId, string displayName, GradeType type, DateOnly createdAt);
 
     Task<IList<CourseGradeEntry>> GetListWithGradesByType(Guid classId, Guid subjectId, Guid teacherId, GradeType type);
+    
+    Task<Result<List<AverageGradeModel>>> GetAverageGradesFromStudentsAsync(Guid teacherId, Guid subjectId, Guid classId, GradeType gradeType, DateOnly from, DateOnly to);
+
+    Task<Result> GetEndGradesFromStudents(Guid teacherId, Guid subjectId, Guid classId, DateOnly from, DateOnly to);
 }

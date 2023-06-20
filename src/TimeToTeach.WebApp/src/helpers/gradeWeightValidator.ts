@@ -9,7 +9,7 @@ export function validateGradeWeights(
   if (
     gradeWeights.reduce((accumulation, current) => {
       return accumulation + current;
-    }, 0) !== 100
+    }, 0) !== 1.0
   ) {
     return {
       errorMessage: 'The total percentage must be 100%',

@@ -23,16 +23,12 @@ import { useDialog } from '../../../../providers/DialogContext';
 import { ContentLoadingError } from '../../../Common/Error/ContentLoadingError';
 import { GradeWeight } from '../../../../types/my/gradeWeight';
 import { validateGradeWeights } from '../../../../helpers/gradeWeightValidator';
+import { CreateOrEditClassFormProps } from '../CreateOrEditClassFormProps';
+import { GradeWeightSliders } from '../GradeWeightSliders';
 
 type CreateClassDialogProps = {
   existingClassNames: string[];
   existingSubjectNames: string[];
-};
-
-type CreateClassFormPros = {
-  className: string;
-  studentIds: string[];
-  weights: number[];
 };
 
 export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
@@ -46,9 +42,9 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
   } = useStudents();
 
   // Todo: The weights array should be dynamic.
-  const defaultValues: DefaultValues<CreateClassFormPros> = {
+  const defaultValues: DefaultValues<CreateOrEditClassFormProps> = {
     className: '',
-    weights: [50, 50],
+    weights: [0.5, 0.5],
     studentIds: [],
   };
 
@@ -58,7 +54,7 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
     handleSubmit,
     setError,
     control,
-  } = useForm<CreateClassFormPros>({
+  } = useForm<CreateOrEditClassFormProps>({
     mode: 'onChange',
     defaultValues,
   });
@@ -174,35 +170,10 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
           )}
         </Box>
         <Box>
-          <Typography variant="inputLabel">Gradeweights:</Typography>
-          <Box sx={{ ml: 2, mt: 2 }}>
-            {getEnumValues(GradeWeightType).map((type, index) => {
-              return (
-                <Controller
-                  key={type}
-                  control={control}
-                  name={`weights.${index}`}
-                  render={({ field: { value, onChange } }) => (
-                    <>
-                      <Typography>{GradeWeightType[index]}</Typography>
-                      <Slider
-                        max={90}
-                        min={10}
-                        step={10}
-                        value={value}
-                        valueLabelDisplay="on"
-                        onChange={onChange}
-                      />
-                    </>
-                  )}
-                />
-              );
-            })}
-
-            {errors.weights && (
-              <Alert severity="error">{errors.weights.message}</Alert>
-            )}
-          </Box>
+          <GradeWeightSliders control={control} />
+          {errors.weights && (
+            <Alert severity="error">{errors.weights.message}</Alert>
+          )}
         </Box>
         <MultiAutoComplete
           items={existingStudentOptions}

@@ -22,6 +22,12 @@ public class GradeController : ApiControllerBase
         this.mapper = mapper;
     }
 
+    // [HttpGet("")]
+    // public async Task<ActionResult> GetAverageGrade()
+    // {
+    //     this.gradeService.GetAverageGradesFromStudents()
+    // }
+    
     [HttpPut]
     public async Task<ActionResult> CreateOrUpdate(CreateOrUpdateGradeRequest request)
     {

@@ -22,7 +22,8 @@ public class GradeWeightService : IGradeWeightService
             return new ValidationResult("Cannot provide multiple weights for one grade type!");
         }
 
-        if (gradeWeights.Select(x => x.Percent).Sum() != 100)
+        // ReSharper disable once CompareOfFloatsByEqualityOperator
+        if (gradeWeights.Select(x => x.Percent).Sum() != 1.00d)
         {
             return new ValidationResult("The sum of all grade weights has to be 100%");
         }

@@ -6,7 +6,7 @@ public class GradeWeight : BaseEntity
 {
     public GradeWeightType Type { get; set; }
     
-    public int Percent { get; set; }
+    public double Percent { get; set; }
     
     public Class Class { get; set; } = null!;
     

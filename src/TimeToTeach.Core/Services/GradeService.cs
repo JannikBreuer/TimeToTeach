@@ -13,32 +13,7 @@ public class GradeService : IGradeService
     {
         this.unitOfWork = unitOfWork;
     }
-
-    public async Task<Result<List<AverageGradeModel>>> GetAverageGradesFromStudents(Guid subjectId, Guid classId, GradeType gradeType)
-    {
-        // Todo: Maybe add check if user has rights to get the end grade for the subject and class
-        
-        // Todo: Currently we are just returning all grades and the average grades from all grades --> In the future it makes sense to filter the grades
-        // by a specific date range (for example: Half year or so)
-        var grades  = await this.unitOfWork.GradeRepository.GetGradesWithTypeFromClassAndSubjectAsync(gradeType, subjectId, classId, true);
-        
-        var gradesTest = grades.GroupBy(x => x.StudentId).ToList();
-
-        return new Result<List<AverageGradeModel>>(gradesTest.Select(g => new AverageGradeModel
-        {
-            StudentId = g.Key,
-            AverageGradePoints = Convert.ToInt32(double.Round(g.Average(x => x.GradePoints)))
-        }).ToList());
-    }
-
-    public async Task<Result> GetEndGradesFromStudents(Guid subjectId, Guid classId)
-    {
-        // Todo: Add date filter
-        
-        // Get all average end grades and calculate them together
-        return null;
-    }
-
+    
     public async Task<Result<GradeModel>> CreateOrUpdateGradeAsync(CreateOrUpdateGrade request)
     {
         var courseGradeEntry =
@@ -73,7 +48,6 @@ public class GradeService : IGradeService
             {
                 Id = existingGrade.Id,
                 GradePoints = existingGrade.GradePoints,
-                CreatedAt = existingGrade.CreatedAt, 
                 RelatedStudentId = existingGrade.StudentId,
                 Comment = existingGrade.Comment,
                 RelatedCourseGradeEntryId = existingGrade.CourseGradeEntryId
@@ -97,7 +71,6 @@ public class GradeService : IGradeService
         {
             Id = newGrade.Id,
             GradePoints = newGrade.GradePoints,
-            CreatedAt = newGrade.CreatedAt,
             RelatedStudentId = newGrade.StudentId,
             Comment = newGrade.Comment,
             RelatedCourseGradeEntryId = courseGradeEntry.Id

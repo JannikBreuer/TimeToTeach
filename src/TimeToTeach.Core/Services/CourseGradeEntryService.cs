@@ -13,8 +13,33 @@ public class CourseGradeEntryService : ICourseGradeEntryService
     {
         this.unitOfWork = unitOfWork;
     }
+    
+    public async Task<Result<List<AverageGradeModel>>> GetAverageGradesFromStudentsAsync(Guid teacherId, Guid subjectId, Guid classId, GradeType gradeType, DateOnly from, DateOnly to)
+    {
+        var grades  = await this.unitOfWork.CourseGradeEntryRepository.GetGradesWithType(teacherId, gradeType, subjectId, classId,  from, to, true);
+        
+        var gradesTest = grades.GroupBy(x => x.StudentId).ToList();
 
-    public async Task<Result<CourseGradeEntry>> CreateAsync(Guid classId, Guid subjectId, Guid teacherId, string displayName, GradeType type)
+        return new Result<List<AverageGradeModel>>(gradesTest.Select(g => new AverageGradeModel
+        {
+            StudentId = g.Key,
+            AverageGradePoints = Convert.ToInt32(double.Round(g.Average(x => x.GradePoints)))
+        }).ToList());
+    }
+
+    public async Task<Result> GetEndGradesFromStudents(Guid teacherId, Guid subjectId, Guid classId, DateOnly from, DateOnly to)
+    {
+        var currentClass = await this.unitOfWork.ClassRepository.FindIncludeGradeWeights(x => x.Id == classId && x.TeacherId == teacherId, true);
+
+        var oralAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, subjectId, classId, GradeType.Oral, from, to);
+
+        var writtenAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, subjectId, classId, GradeType.Written, from, to);
+
+        
+        return null;
+    }
+
+    public async Task<Result<CourseGradeEntry>> CreateAsync(Guid classId, Guid subjectId, Guid teacherId, string displayName, GradeType type, DateOnly createdAt)
     {
         var existingSubject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Id == subjectId && x.TeacherId == teacherId, true);
 
@@ -40,7 +65,8 @@ public class CourseGradeEntryService : ICourseGradeEntryService
             SubjectId = subjectId,
             DisplayName = displayName,
             TeacherId = teacherId,
-            Type = type
+            Type = type,
+            CreateAtFilterDate = createdAt
         });
 
         await this.unitOfWork.SaveChangesAsync();
