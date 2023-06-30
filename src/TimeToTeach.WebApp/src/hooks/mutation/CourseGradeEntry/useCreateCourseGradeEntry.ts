@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Dayjs } from 'dayjs';
 
 import * as courseGradeEntryService from '../../../services/courseGradeEntryService';
 import { CourseGradeEntry } from '../../../types/my/courseGradeEntry';
@@ -9,7 +10,7 @@ export type CreateCourseGradeEntryProps = {
   classId: string;
   displayName: string;
   type: GradeType;
-  createdAt: string;
+  createdAt: Dayjs;
 };
 
 const createCourseGradeEntry = async (props: CreateCourseGradeEntryProps) => {

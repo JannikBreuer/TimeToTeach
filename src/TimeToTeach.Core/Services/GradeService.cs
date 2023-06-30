@@ -17,7 +17,7 @@ public class GradeService : IGradeService
     public async Task<Result<GradeModel>> CreateOrUpdateGradeAsync(CreateOrUpdateGrade request)
     {
         var courseGradeEntry =
-            await this.unitOfWork.CourseGradeEntryRepository.FindIncludeGradesAsync(x => x.Id == request.RelatedCourseGradeEntryId && x.TeacherId == request.TeacherId, false);
+            await this.unitOfWork.CourseGradeEntryRepository.FindIncludeGradesAsync(x => x.Id == request.RelatedCourseGradeEntryId && x.Class.TeacherId == request.TeacherId, false);
 
         if (courseGradeEntry == null)
         {

@@ -14,29 +14,76 @@ public class CourseGradeEntryService : ICourseGradeEntryService
         this.unitOfWork = unitOfWork;
     }
     
-    public async Task<Result<List<AverageGradeModel>>> GetAverageGradesFromStudentsAsync(Guid teacherId, Guid subjectId, Guid classId, GradeType gradeType, DateOnly from, DateOnly to)
+    public async Task<Result<List<CalculatedGradeModel>>> GetAverageGradesFromStudentsAsync(Guid teacherId, Guid subjectId, Guid classId, GradeType gradeType, DateOnly from, DateOnly to)
     {
         var grades  = await this.unitOfWork.CourseGradeEntryRepository.GetGradesWithType(teacherId, gradeType, subjectId, classId,  from, to, true);
         
         var gradesTest = grades.GroupBy(x => x.StudentId).ToList();
 
-        return new Result<List<AverageGradeModel>>(gradesTest.Select(g => new AverageGradeModel
-        {
-            StudentId = g.Key,
-            AverageGradePoints = Convert.ToInt32(double.Round(g.Average(x => x.GradePoints)))
-        }).ToList());
+        return new Result<List<CalculatedGradeModel>>(gradesTest
+            .Select(g => new CalculatedGradeModel(g.Key,  (int)Math.Round(g.Average(x => x.GradePoints)))).ToList());
     }
 
-    public async Task<Result> GetEndGradesFromStudents(Guid teacherId, Guid subjectId, Guid classId, DateOnly from, DateOnly to)
+    public async Task<Result<List<CalculatedGradeModel>>> GetEndGradesFromStudents(Guid teacherId, Guid subjectId, Guid classId, DateOnly from, DateOnly to)
     {
         var currentClass = await this.unitOfWork.ClassRepository.FindIncludeGradeWeights(x => x.Id == classId && x.TeacherId == teacherId, true);
 
+        if (currentClass == null)
+        {
+            return new Result<List<CalculatedGradeModel>>(ResultStatus.Invalid, $"Couldn't find the class with the id '{classId}'.");
+        }
+        
+        var oralGradeWeight = currentClass.GradeWeights.Single(x => x.Type == GradeWeightType.Oral);
+        
         var oralAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, subjectId, classId, GradeType.Oral, from, to);
 
         var writtenAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, subjectId, classId, GradeType.Written, from, to);
 
+        if (!oralAverageGrades.IsSuccess)
+        {
+            return new Result<List<CalculatedGradeModel>>(oralAverageGrades.Status, oralAverageGrades.ErrorMessage!);
+        }
         
-        return null;
+        if (!writtenAverageGrades.IsSuccess)
+        {
+            return new Result<List<CalculatedGradeModel>>(writtenAverageGrades.Status, writtenAverageGrades.ErrorMessage!);
+        }
+
+        IList<CalculatedGradeModel> calculatedOralAverageGrades = oralAverageGrades.Value == null ? Array.Empty<CalculatedGradeModel>() : oralAverageGrades.Value
+            .Select(x => x with { GradePoints =(int)Math.Round(x.GradePoints * oralGradeWeight.Percent) })
+            .ToList();
+        
+        
+        IList<CalculatedGradeModel> calculatedWrittenAverageGrades = writtenAverageGrades.Value == null ? Array.Empty<CalculatedGradeModel>() : writtenAverageGrades.Value
+            .Select(x => x with { GradePoints = (int)Math.Round(x.GradePoints * oralGradeWeight.Percent) })
+            .ToList();
+
+        var allStudentIds = calculatedOralAverageGrades
+            .Select(x => x.StudentId).Union(calculatedWrittenAverageGrades.Select(x => x.StudentId)).ToList();
+
+        var endGrades = new List<CalculatedGradeModel>();
+        
+        foreach (var studentId in allStudentIds)
+        {
+            var calculatedOralAverageGrade = calculatedOralAverageGrades.SingleOrDefault(x => x.StudentId == studentId);
+            var calculatedWrittenAverageGrade = calculatedWrittenAverageGrades.SingleOrDefault(x => x.StudentId == studentId);
+
+
+            if (calculatedOralAverageGrade == null && calculatedWrittenAverageGrade != null)
+            {
+                endGrades.Add(new CalculatedGradeModel(studentId, writtenAverageGrades.Value!.Single(x => x.StudentId == studentId).GradePoints));
+            }
+            else if (calculatedWrittenAverageGrade != null && calculatedOralAverageGrade != null)
+            {
+                endGrades.Add(new CalculatedGradeModel(studentId, oralAverageGrades.Value!.Single(x => x.StudentId == studentId).GradePoints));
+            }
+            else if(calculatedOralAverageGrade != null && calculatedWrittenAverageGrade != null)
+            {
+                endGrades.Add(new CalculatedGradeModel(studentId, calculatedWrittenAverageGrade.GradePoints + calculatedOralAverageGrade.GradePoints));
+            }
+        }
+
+        return new Result<List<CalculatedGradeModel>>(endGrades);
     }
 
     public async Task<Result<CourseGradeEntry>> CreateAsync(Guid classId, Guid subjectId, Guid teacherId, string displayName, GradeType type, DateOnly createdAt)
@@ -64,7 +111,6 @@ public class CourseGradeEntryService : ICourseGradeEntryService
             ClassId = classId,
             SubjectId = subjectId,
             DisplayName = displayName,
-            TeacherId = teacherId,
             Type = type,
             CreateAtFilterDate = createdAt
         });
@@ -74,9 +120,11 @@ public class CourseGradeEntryService : ICourseGradeEntryService
         return new Result<CourseGradeEntry>(newCourseGradeEntry);
     }
 
-    public async Task<IList<CourseGradeEntry>> GetListWithGradesByType(Guid classId, Guid subjectId, Guid teacherId, GradeType type)
+    public async Task<IList<CourseGradeEntry>> GetListWithGradesByType(Guid classId, Guid subjectId, Guid teacherId, GradeType type, DateOnly from, DateOnly to)
     {
         return await this.unitOfWork.CourseGradeEntryRepository
-            .FindMultipleIncludeGradesAsync(x => x.TeacherId == teacherId && x.ClassId == classId && x.SubjectId == subjectId && x.Type == type, asNoTracking: true);
+            .FindMultipleIncludeGradesAsync(x =>
+                x.Class.TeacherId == teacherId && x.Type == type && x.SubjectId == subjectId && x.ClassId == classId && x.CreateAtFilterDate >= from && x.CreateAtFilterDate <= to, true);
+
     }
 }

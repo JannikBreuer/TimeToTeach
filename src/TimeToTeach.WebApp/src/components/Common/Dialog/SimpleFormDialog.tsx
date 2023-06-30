@@ -17,6 +17,7 @@ export type SimpleFormDialogProps = {
   onSubmit: () => void;
   dialogContentText?: string;
   dialogTitle: string;
+  disableSubmitButton?: boolean;
 };
 
 export const SimpleFormDialog: FunctionComponent<
@@ -28,6 +29,7 @@ export const SimpleFormDialog: FunctionComponent<
   children,
   dialogContentText,
   dialogTitle,
+  disableSubmitButton,
 }) => {
   return (
     <>
@@ -46,7 +48,7 @@ export const SimpleFormDialog: FunctionComponent<
                 Cancel
               </Button>
               <Button
-                disabled={isLoading}
+                disabled={disableSubmitButton || isLoading}
                 type="submit"
                 variant="contained"
                 onClick={onSubmit}

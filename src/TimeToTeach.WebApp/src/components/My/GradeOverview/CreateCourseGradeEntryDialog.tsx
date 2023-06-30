@@ -1,5 +1,5 @@
 import { Alert, Divider, Stack, TextField } from '@mui/material';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { FunctionComponent } from 'react';
 import dayjs from 'dayjs';
 
@@ -35,11 +35,13 @@ export const CreateCourseGradeEntryDialog: FunctionComponent<
     register,
     formState: { errors },
     handleSubmit,
+    control,
   } = useForm<CreateCourseGradeEntryProps>({
     defaultValues: {
       subjectId,
       classId,
       type: gradeType,
+      createdAt: dayjs(),
     },
   });
 
@@ -76,10 +78,17 @@ export const CreateCourseGradeEntryDialog: FunctionComponent<
         {errors.displayName && (
           <Alert severity="error">{errors.displayName.message}</Alert>
         )}
-        <DatePicker
-          defaultValue={dayjs()}
-          label="Created at:"
-          maxDate={dayjs()}
+        <Controller
+          control={control}
+          name="createdAt"
+          render={({ field: { value, onChange } }) => (
+            <DatePicker
+              maxDate={dayjs()}
+              outerLabel="Created at:"
+              value={value}
+              onChange={onChange}
+            />
+          )}
         />
       </Stack>
     </SimpleFormDialog>

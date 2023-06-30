@@ -12,6 +12,10 @@ type GradeWeightSlidersProps = {
   control: Control<CreateOrEditClassFormProps, any>;
 };
 
+function getValueText(value: number) {
+  return `${value * 100}%`;
+}
+
 export const GradeWeightSliders: FunctionComponent<GradeWeightSlidersProps> = ({
   control,
 }) => {
@@ -34,6 +38,7 @@ export const GradeWeightSliders: FunctionComponent<GradeWeightSlidersProps> = ({
                     step={0.1}
                     value={value}
                     valueLabelDisplay="on"
+                    valueLabelFormat={getValueText}
                     onChange={onChange}
                   />
                 </>

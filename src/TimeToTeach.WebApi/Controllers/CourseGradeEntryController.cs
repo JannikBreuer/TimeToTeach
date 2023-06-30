@@ -24,15 +24,15 @@ public class CourseGradeEntryController : ApiControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult> GetList(Guid subjectId, Guid classId, [FromQuery] GradeType type)
+    public async Task<ActionResult> GetList(Guid subjectId, Guid classId, [FromQuery]GetCourseGradesRequest request)
     {
         var courseGrades =
-            await this.courseGradeEntryService.GetListWithGradesByType(classId, subjectId, this.TeacherUser.Id, type);
+            await this.courseGradeEntryService.GetListWithGradesByType(classId, subjectId, this.TeacherUser.Id, request.Type, request.From, request.To);
 
         return this.Ok(this.mapper.Map<IList<CourseGradeEntryDto>>(courseGrades));
     }
 
-    [HttpGet("average-grade")]
+    [HttpGet("average-grades")]
     public async Task<ActionResult> GetAverageGrades(Guid subjectId, Guid classId, GetAverageGradeRequest request)
     {
         var result = await this.courseGradeEntryService.GetAverageGradesFromStudentsAsync(this.TeacherUser.Id, subjectId, classId, request.GradeType, request.From, request.To);
@@ -40,13 +40,13 @@ public class CourseGradeEntryController : ApiControllerBase
         return this.GetActionResultFromResult(result);
     }
 
-    // [HttpGet]
-    // public async Task<ActionResult> GetEndGrade(Guid subjectId, Guid classId, GetEndGradeRequest request)
-    // {
-    //     var result = await this.courseGradeEntryService.GetEndGradesFromStudents(this.TeacherUser.Id, subjectId, classId, request.From, request.To);
-    //
-    //     return this.Ok();
-    // }
+    [HttpGet("end-grades")]
+    public async Task<ActionResult> GetEndGrades(Guid subjectId, Guid classId, GetEndGradeRequest request)
+    {
+        var result = await this.courseGradeEntryService.GetEndGradesFromStudents(this.TeacherUser.Id, subjectId, classId, request.From, request.To);
+    
+        return this.GetActionResultFromResult(result);
+    }
 
     [HttpPost]
     public async Task<ActionResult> Create(Guid subjectId, Guid classId, CreateCourseGradeEntryRequest request)

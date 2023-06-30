@@ -1,16 +1,7 @@
 import { FunctionComponent, useEffect, useState } from 'react';
-import {
-  Stack,
-  Divider,
-  TextField,
-  Alert,
-  Box,
-  Typography,
-  Slider,
-} from '@mui/material';
-import { Controller, DefaultValues, useForm } from 'react-hook-form';
+import { Stack, Divider, TextField, Alert, Box } from '@mui/material';
+import { DefaultValues, useForm } from 'react-hook-form';
 
-import { getEnumValues } from '../../../../helpers/enumHelper';
 import { GradeWeightType } from '../../../../types/my/gradeWeightType';
 import {
   MultiAutoComplete,

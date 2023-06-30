@@ -16,7 +16,7 @@ public class CourseGradeEntryRepository : BaseRepository<CourseGradeEntry>, ICou
     {   
         return await this.GetQueryable(asNoTracking)
             .Include(x => x.Grades)
-            .Where(x => x.TeacherId == teacherId && x.Type == gradeType && x.SubjectId == subjectId && x.ClassId == classId && x.CreateAtFilterDate >= from && x.CreateAtFilterDate <= to)
+            .Where(x => x.Class.TeacherId == teacherId && x.Type == gradeType && x.SubjectId == subjectId && x.ClassId == classId && x.CreateAtFilterDate >= from && x.CreateAtFilterDate <= to)
             .SelectMany(x => x.Grades).ToListAsync();
     }
 
