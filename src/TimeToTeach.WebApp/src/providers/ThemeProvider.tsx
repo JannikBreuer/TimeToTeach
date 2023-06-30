@@ -20,6 +20,10 @@ export const ThemeProvider: FunctionComponent<PropsWithChildren> = ({
           },
         },
         typography: {
+          inputLabel: {
+            fontSize: '1rem',
+            color: 'black',
+          },
           allVariants: {
             fontFamily: [
               '"Open SansVariable"',

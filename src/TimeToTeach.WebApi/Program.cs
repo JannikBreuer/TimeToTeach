@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using TimeToTeach.Infrastructure;
+using TimeToTeach.WebApi.Models.Exceptions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,7 +13,14 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddAutoMapper(typeof(Program).Assembly);
 
-builder.Services.AddInfrastructureServices(builder.Configuration.GetConnectionString("TimeToLearn"));
+var connectionString = builder.Configuration.GetConnectionString("TimeToLearn");
+
+if (connectionString == null)
+{
+    throw new ConfigKeyNotFoundException("ConnectionStrings.TimeToLearn");
+}
+
+builder.Services.AddInfrastructureServices(connectionString);
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>

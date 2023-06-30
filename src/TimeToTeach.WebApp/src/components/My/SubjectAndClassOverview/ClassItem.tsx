@@ -52,7 +52,7 @@ export const ClassItem: FunctionComponent<ClassItemProps> = ({
             size="small"
             onClick={() => {
               setDialog({
-                modalComponent: RemoveClassFromSubjectDialog,
+                dialogComponent: RemoveClassFromSubjectDialog,
                 params: {
                   className,
                   correspondingSubjectName: subjectName,

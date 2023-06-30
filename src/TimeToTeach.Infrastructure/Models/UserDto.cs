@@ -1,8 +1,5 @@
-﻿namespace TimeToTeach.Infrastructure.Models;
+﻿using System.ComponentModel.DataAnnotations;
 
-public class UserDto
-{
-    public string Email { get; set; }
+namespace TimeToTeach.Infrastructure.Models;
 
-    public string Password { get; set; }
-}
+public record UserDto([Required] string Email, [Required] string Password);

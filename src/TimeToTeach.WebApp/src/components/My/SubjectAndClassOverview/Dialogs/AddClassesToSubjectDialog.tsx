@@ -50,6 +50,7 @@ export const AddClassesToSubjectDialog: FunctionComponent<
   return (
     <SimpleFormDialog
       dialogTitle="Add class to subject"
+      disableSubmitButton={selectedClasses.length <= 0}
       isLoading={isLoading}
       onClose={closeDialog}
       onSubmit={onSubmit}

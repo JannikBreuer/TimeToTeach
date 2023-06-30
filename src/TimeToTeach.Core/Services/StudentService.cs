@@ -47,7 +47,7 @@ public class StudentService : IStudentService
         }
 
         var classesToAdd = await this.unitOfWork.ClassRepository
-            .FindMultipleAsync(x => request.Classes.Contains(x.Name), false);
+            .FindMultipleAsync(x => request.ClassNames.Contains(x.Name), false);
 
         studentToEdit.Classes = classesToAdd.ToList();
 

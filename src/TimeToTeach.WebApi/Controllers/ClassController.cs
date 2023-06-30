@@ -60,18 +60,9 @@ public class ClassController : ApiControllerBase
     [HttpPatch("{name}")]
     public async Task<ActionResult> Update([FromRoute] string name , UpdateClassRequest request)
     {
-        var result = await this.classService.UpdateClassAsync(new UpdateClass
-        {
-            StudentIds = request.StudentIds,
-            TeacherId = this.TeacherUser.Id,
-            Name = name,
-            NewName = request.NewName,
-            GradeWeights = request.GradeWeights.Select(x => new GradeWeightModel
-            {
-                Type = x.Type,
-                Percent = x.Percent
-            }).ToList()
-        });
+        var gradeWeights = request.GradeWeights.Select(x => new GradeWeightModel(x.Type, x.Percent)).ToList();
+        
+        var result = await this.classService.UpdateClassAsync(new UpdateClass(request.NewName, name, request.StudentIds, this.TeacherUser.Id, gradeWeights));
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Class, ClassWithStudentsDto>));
     }

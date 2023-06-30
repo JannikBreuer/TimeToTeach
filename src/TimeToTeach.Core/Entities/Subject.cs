@@ -2,13 +2,11 @@
 
 public class Subject : BaseEntity
 {
-    public string Name { get; set; }
+    public string Name { get; set; } = null!;
 
     public Guid TeacherId { get; set; }
 
-    public Teacher Teacher { get; set; }
+    public Teacher Teacher { get; set; } = null!;
 
-    public List<Class> Classes { get; set; }
-
-    public List<Grade> Grades { get; set; }
+    public List<Class> Classes { get; set; } = null!;
 }

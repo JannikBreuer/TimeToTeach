@@ -53,6 +53,11 @@ export const useUpdateClass = (props?: UseUpdateClassProps) => {
       });
 
       // Todo: Maybe find a way to update the data from the query directly.
+      queryClient.invalidateQueries([
+        'studentsByClass',
+        { className: request.currentClassName },
+      ]);
+
       queryClient.invalidateQueries(['students']);
     },
   });

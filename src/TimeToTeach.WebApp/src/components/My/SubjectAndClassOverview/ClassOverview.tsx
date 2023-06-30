@@ -94,7 +94,7 @@ export const ClassOverview = () => {
                         size="small"
                         onClick={() => {
                           setDialog({
-                            modalComponent: DeleteClassDialog,
+                            dialogComponent: DeleteClassDialog,
                             params: {
                               className: classEntry.name,
                             },
@@ -110,7 +110,7 @@ export const ClassOverview = () => {
                         size="small"
                         onClick={() => {
                           setDialog({
-                            modalComponent: EditClassDialog,
+                            dialogComponent: EditClassDialog,
                             params: {
                               editClass: classEntry,
                               existingClassNames,
@@ -134,10 +134,10 @@ export const ClassOverview = () => {
               variant="contained"
               onClick={() => {
                 setDialog({
-                  modalComponent: CreateClassDialog,
+                  dialogComponent: CreateClassDialog,
                   params: {
                     existingSubjectNames: subjects?.map((x) => x.name),
-                    classNames: existingClassNames,
+                    existingClassNames,
                   },
                 });
               }}

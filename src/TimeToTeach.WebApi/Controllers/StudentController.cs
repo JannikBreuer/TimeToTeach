@@ -27,13 +27,7 @@ public class StudentController : ApiControllerBase
     [HttpPost]
     public async Task<ActionResult> Create(CreateOrUpdateStudentRequest request)
     {
-        var result = await this.studentService.CreateStudentAsync(new CreateStudent
-        {
-            FirstName = request.FirstName,
-            LastName = request.LastName,
-            TeacherId = this.TeacherUser.Id,
-            ClassNames = request.RelatedClassNames
-        });
+        var result = await this.studentService.CreateStudentAsync(new CreateStudent(request.FirstName, request.LastName, this.TeacherUser.Id, request.RelatedClassNames));
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentWithClassNamesDto>));
     }
@@ -41,14 +35,7 @@ public class StudentController : ApiControllerBase
     [HttpPatch("{id:guid}")]
     public async Task<ActionResult> Update([FromRoute] Guid id, CreateOrUpdateStudentRequest request)
     {
-        var result = await this.studentService.UpdateStudentAsync(new UpdateStudent
-        {
-            Classes = request.RelatedClassNames,
-            FirstName = request.FirstName,
-            LastName = request.LastName,
-            TeacherId = this.TeacherUser.Id,
-            StudentId = id
-        });
+        var result = await this.studentService.UpdateStudentAsync(new UpdateStudent(request.FirstName, request.LastName, request.RelatedClassNames, id, this.TeacherUser.Id));
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentWithClassNamesDto>));
     }

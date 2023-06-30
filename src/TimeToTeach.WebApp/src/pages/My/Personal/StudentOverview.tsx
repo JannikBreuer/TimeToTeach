@@ -86,7 +86,7 @@ export const StudentOverview = () => {
   const handleRowClicked = (params: GridRowParams) => {
     // open modal
     setDialog({
-      modalComponent: EditStudentDialog,
+      dialogComponent: EditStudentDialog,
       params: {
         existingClassNames,
         existingStudents: students,
@@ -97,7 +97,7 @@ export const StudentOverview = () => {
 
   const handleDeleteClicked = (selectedRows: GridSelectionModel) => {
     setDialog({
-      modalComponent: SimpleFormDialog,
+      dialogComponent: SimpleFormDialog,
       params: {
         isLoading: isDeletingStudents,
         onSubmit: handleSubmit(() => {
@@ -126,7 +126,7 @@ export const StudentOverview = () => {
               variant="contained"
               onClick={() => {
                 setDialog({
-                  modalComponent: CreateStudentDialog,
+                  dialogComponent: CreateStudentDialog,
                   params: {
                     existingClassNames,
                     existingStudents: students,

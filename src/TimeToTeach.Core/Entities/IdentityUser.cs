@@ -2,12 +2,12 @@
 
 public class IdentityUser : BaseEntity
 {
-    public string Email { get; set; }
+    public string Email { get; set; } = null!;
 
-    public byte[] PasswordHash { get; set; }
+    public byte[] PasswordHash { get; set; } = null!;
 
-    public byte[] PasswordSalt { get; set; }
+    public byte[] PasswordSalt { get; set; } = null!;
 
     public Guid TeacherId { get; set; }
-    public Teacher Teacher { get; set; }
+    public Teacher Teacher { get; set; } = null!;
 }

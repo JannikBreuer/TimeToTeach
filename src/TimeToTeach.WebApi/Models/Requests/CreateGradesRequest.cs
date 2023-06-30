@@ -3,17 +3,4 @@ using TimeToTeach.Core.Models;
 
 namespace TimeToTeach.WebApi.Models.Requests;
 
-public class CreateGradesRequest
-{
-    [Required]
-    public IList<CreateGrade> NewGrades { get; set; }
-
-    [Required]
-    public Guid RelatedClassId { get; set; }
-
-    [Required]
-    public Guid RelatedSubjectId { get; set; }
-
-    [Required]
-    public GradeType GradeType { get; set; }
-}
+public record CreateGradesRequest([Required] IList<CreateGrade> NewGrades, [Required] Guid RelatedClassId, [Required] Guid RelatedSubjectId, [Required] GradeType GradeType);

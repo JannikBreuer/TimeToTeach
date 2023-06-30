@@ -1,13 +1,11 @@
 import { Box, Button, Skeleton, Stack } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import { useMemo } from 'react';
 
 import { useSubjects } from '../../../hooks/queries/useSubjects';
 import { ContentLoadingError } from '../../../components/Common/Error/ContentLoadingError';
 import { AddSubjectDialog } from '../../../components/My/SubjectAndClassOverview/Dialogs/AddSubjectDialog';
 import { useDialog } from '../../../providers/DialogContext';
 import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
-import { useClasses } from '../../../hooks/queries/useClasses';
 import { SubjectOverview } from '../../../components/My/SubjectAndClassOverview/SubjectOverview';
 import { ClassOverview } from '../../../components/My/SubjectAndClassOverview/ClassOverview';
 
@@ -47,7 +45,7 @@ export const SubjectAndClassOverview = () => {
                 variant="contained"
                 onClick={() => {
                   setDialog({
-                    modalComponent: AddSubjectDialog,
+                    dialogComponent: AddSubjectDialog,
                     params: {
                       existingSubjectNames: subjects.map((x) => x.name),
                     },

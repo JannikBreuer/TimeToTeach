@@ -1,14 +1,6 @@
-import {
-  Alert,
-  Box,
-  Divider,
-  Slider,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Alert, Box, Divider, Stack, TextField } from '@mui/material';
 import { FunctionComponent, useEffect, useState } from 'react';
-import { Controller, useForm, DefaultValues } from 'react-hook-form';
+import { useForm, DefaultValues } from 'react-hook-form';
 
 import { useUpdateClass } from '../../../../hooks/mutation/Class/useUpdateClass';
 import { useDialog } from '../../../../providers/DialogContext';
@@ -18,23 +10,17 @@ import {
   MultiAutoCompleteOption,
 } from '../../../Common/Autocomplete/MultiAutoComplete';
 import { GradeWeightType } from '../../../../types/my/gradeWeightType';
-import { getEnumValues } from '../../../../helpers/enumHelper';
-import { updateClass } from '../../../../services/classService';
 import { GradeWeight } from '../../../../types/my/gradeWeight';
 import { useStudents } from '../../../../hooks/queries/useStudents';
 import { ContentLoadingError } from '../../../Common/Error/ContentLoadingError';
 import { ClassDetail } from '../../../../types/my/class';
+import { validateGradeWeights } from '../../../../helpers/gradeWeightValidator';
+import { CreateOrEditClassFormProps } from '../CreateOrEditClassFormProps';
+import { GradeWeightSliders } from '../GradeWeightSliders';
 
 type EditClassDialogProps = {
   editClass: ClassDetail;
   existingClassNames: string[];
-};
-
-type EditClassPros = {
-  currentClassName: string;
-  newClassName: string;
-  studentIds: string[];
-  weights: number[];
 };
 
 export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
@@ -47,9 +33,8 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
     isError: isErrorLoadingStudents,
   } = useStudents();
 
-  const defaultValues: DefaultValues<EditClassPros> = {
-    currentClassName: editClass.name,
-    newClassName: editClass.name,
+  const defaultValues: DefaultValues<CreateOrEditClassFormProps> = {
+    className: editClass.name,
     weights: editClass.gradeWeights.map((x) => x.percent),
     studentIds: [],
   };
@@ -58,9 +43,9 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
     register,
     formState: { errors },
     handleSubmit,
-    watch,
+    setError,
     control,
-  } = useForm<EditClassPros>({
+  } = useForm<CreateOrEditClassFormProps>({
     mode: 'onChange',
     defaultValues,
   });
@@ -79,7 +64,7 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
     closeDialog();
   };
 
-  const { isLoading } = useUpdateClass({
+  const { isLoading, mutate: updateClass } = useUpdateClass({
     onSuccessCallback: onSuccess,
   });
 
@@ -112,6 +97,17 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
   );
 
   const onSubmit = handleSubmit((data) => {
+    const result = validateGradeWeights(data.weights);
+
+    if (!result.isValid) {
+      setError('weights', {
+        type: 'manual',
+        message: result.errorMessage!,
+      });
+
+      return;
+    }
+
     data.studentIds = selectedStudents.map((x) => x.value);
 
     const gradeWeights: GradeWeight[] = data.weights.map((weight, index) => {
@@ -124,22 +120,12 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
     });
 
     updateClass({
-      currentClassName: data.currentClassName!,
+      currentClassName: editClass.name!,
       studentIds: data.studentIds,
-      newClassName: data.newClassName,
+      newClassName: data.className,
       gradeWeights,
     });
   });
-
-  const validateSliders = () => {
-    let percentSum = 0;
-
-    getEnumValues(GradeWeightType).map((index) => {
-      percentSum += watch(`weights.${index}`);
-    });
-
-    return percentSum === 100;
-  };
 
   return (
     <SimpleFormDialog
@@ -150,7 +136,7 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
     >
       <Stack divider={<Divider />} spacing={2}>
         <TextField
-          {...register('newClassName', {
+          {...register('className', {
             required: {
               value: true,
               message: 'Please enter a new class name.',
@@ -173,42 +159,17 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
           autoFocus
           fullWidth
         />
-        {errors.newClassName && (
-          <Alert severity="error">{errors.newClassName.message}</Alert>
+        {errors.className && (
+          <Alert severity="error">{errors.className.message}</Alert>
         )}
+
         <Box>
-          <Typography>Gradeweights:</Typography>
-          <Box sx={{ ml: 2, mt: 2 }}>
-            {getEnumValues(GradeWeightType).map((type, index) => {
-              return (
-                <Controller
-                  key={type}
-                  control={control}
-                  name={`weights.${index}`}
-                  render={({ field: { value, onChange } }) => (
-                    <>
-                      <Typography>{GradeWeightType[index]}</Typography>
-                      <Slider
-                        max={90}
-                        min={10}
-                        step={10}
-                        value={value}
-                        valueLabelDisplay="on"
-                        onChange={onChange}
-                      />
-                    </>
-                  )}
-                  rules={{
-                    validate: { validateSliders },
-                  }}
-                />
-              );
-            })}
-          </Box>
-          {errors.weights && (
-            <Alert severity="error">The total percentage must be 100%</Alert>
-          )}
+          <GradeWeightSliders control={control} />
         </Box>
+        {errors.weights && (
+          <Alert severity="error">{errors.weights.message}</Alert>
+        )}
+
         <MultiAutoComplete
           items={existingStudentOptions}
           labelText="Students"

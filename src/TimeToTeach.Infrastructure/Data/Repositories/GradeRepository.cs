@@ -1,5 +1,8 @@
-﻿using TimeToTeach.Core.Entities;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Repositories;
+using TimeToTeach.Core.Models;
 
 namespace TimeToTeach.Infrastructure.Data.Repositories;
 

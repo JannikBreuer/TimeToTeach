@@ -10,6 +10,5 @@ public class GradeConfiguration : IEntityTypeConfiguration<Grade>
 {
     public void Configure(EntityTypeBuilder<Grade> builder)
     {
-        builder.Property(g => g.Type).HasConversion(new EnumToStringConverter<GradeType>());
     }
 }

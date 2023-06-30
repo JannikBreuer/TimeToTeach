@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { GradeType } from '../../../types/my/gradeType';
 import * as gradeApi from '../../../services/gradeService';
 import { Grade } from '../../../types/my/grade';
+import { CourseGradeEntry } from '../../../types/my/courseGradeEntry';
 
 export type CreateGradeProps = {
   relatedClassId: string;
@@ -10,7 +11,7 @@ export type CreateGradeProps = {
   gradeType: GradeType;
   gradePoints: number;
   relatedStudentId: string;
-  gradeFieldId: string;
+  relatedCourseGradeEntryId: string;
   comment: string;
 };
 
@@ -24,9 +25,9 @@ export const useCreateOrUpdateGrade = () => {
   return useMutation<Grade, string, CreateGradeProps>({
     mutationFn: createOrUpdateGrade,
     onSuccess: (newGrade, request) => {
-      queryClient.setQueryData<Grade[]>(
+      queryClient.setQueryData<CourseGradeEntry[]>(
         [
-          'GradesByClassSubjectAndType',
+          'courseGradeEntries',
           {
             subjectId: request.relatedSubjectId,
             classId: request.relatedClassId,
@@ -38,7 +39,27 @@ export const useCreateOrUpdateGrade = () => {
             return;
           }
 
-          return [...oldData.filter((x) => x.id != newGrade.id), newGrade];
+          const courseGradeEntryToUpdate = oldData.filter(
+            (x) => x.id == newGrade.relatedCourseGradeEntryId,
+          )[0];
+
+          // https://github.com/TanStack/query/issues/1535
+          const updatedCourseGradeEntry = {
+            ...courseGradeEntryToUpdate,
+            grades: [
+              ...courseGradeEntryToUpdate.grades.filter(
+                (x) => x.id != newGrade.id,
+              ),
+              newGrade,
+            ],
+          };
+
+          return [
+            ...oldData.filter(
+              (x) => x.id != newGrade.relatedCourseGradeEntryId,
+            ),
+            updatedCourseGradeEntry,
+          ];
         },
       );
     },

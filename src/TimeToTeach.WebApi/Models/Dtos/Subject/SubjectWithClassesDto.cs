@@ -4,5 +4,5 @@ namespace TimeToTeach.WebApi.Models.Dtos.Subject;
 
 public class SubjectWithClassesDto : SubjectDto
 {
-    public IList<ClassDto> Classes { get; set; }
+    public IList<ClassDto> Classes { get; set; } = null!;
 }

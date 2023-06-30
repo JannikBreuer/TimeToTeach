@@ -48,7 +48,7 @@ public class ClassService : IClassService
 
         if (await this.unitOfWork.ClassRepository.AnyAsync(x => x.Name == name && x.TeacherId == teacherId))
         {
-            return new Result<Class>(ResultStatus.Conflict, "A class with the name already exists!");
+            return new Result<Class>(ResultStatus.Conflict, $"A class with the name '{name}' already exists!");
         }
 
         var newClass = new Class
@@ -67,7 +67,7 @@ public class ClassService : IClassService
 
         var validationResult = this.gradeWeightService.ValidateGradeWeights(gradeWeights);
 
-        if (validationResult != ValidationResult.Success)
+        if (validationResult?.ErrorMessage != null)
         {
             return new Result<Class>(ResultStatus.Invalid, validationResult.ErrorMessage);
         }
@@ -88,7 +88,7 @@ public class ClassService : IClassService
     public async Task DeleteAsync(string name, Guid teacherId)
     {
         // Delete all grades that are related with this class
-        await this.unitOfWork.GradeRepository.DeleteAsync(x => x.Class.Name == name);
+        await this.unitOfWork.CourseGradeEntryRepository.DeleteAsync(x => x.Class.Name == name);
 
         await this.unitOfWork.ClassRepository.DeleteAsync(x => x.Name == name && x.TeacherId == teacherId);
 
@@ -99,7 +99,7 @@ public class ClassService : IClassService
     {
         var classNames = classesToDelete.Select(x => x.Name);
 
-        await this.unitOfWork.GradeRepository.DeleteAsync(x => classNames.Contains(x.Class.Name));
+        await this.unitOfWork.CourseGradeEntryRepository.DeleteAsync(x => classNames.Contains(x.Class.Name));
 
         this.unitOfWork.ClassRepository.DeleteRange(classesToDelete);
 
@@ -152,7 +152,7 @@ public class ClassService : IClassService
         
         var validationResult = this.gradeWeightService.ValidateGradeWeights(request.GradeWeights);
 
-        if (validationResult != ValidationResult.Success)
+        if (validationResult?.ErrorMessage != null)
         {
             return new Result<Class>(ResultStatus.Invalid, validationResult.ErrorMessage);
         }

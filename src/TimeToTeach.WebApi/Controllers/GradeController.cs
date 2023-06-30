@@ -22,30 +22,14 @@ public class GradeController : ApiControllerBase
         this.mapper = mapper;
     }
 
-    [HttpGet]
-    public async Task<ActionResult> GetListByClassSubjectAndType(Guid classId, Guid subjectId, GradeType type)
-    {
-        var result = await this.gradeService.GetFromSubjectClassAndGradeTypeAsync(subjectId, classId, type, this.TeacherUser.Id);
-
-        return this.Ok(this.mapper.Map<IList<GradeDto>>(result));
-    }
-
     [HttpPut]
-    public async Task<ActionResult> CreateOrUpdate(CreateGradeRequest createGradeRequest)
+    public async Task<ActionResult> CreateOrUpdate(CreateOrUpdateGradeRequest request)
     {
-        var result = await this.gradeService.CreateOrUpdateGradeAsync(new CreateOrUpdateGrade
-        {
-            Comment = createGradeRequest.Comment,
-            RelatedStudentId = createGradeRequest.RelatedStudentId,
-            RelatedClassId = createGradeRequest.RelatedClassId,
-            RelatedSubjectId = createGradeRequest.RelatedSubjectId,
-            GradePoints = createGradeRequest.GradePoints,
-            GradeType = createGradeRequest.GradeType,
-            GradeFieldId = createGradeRequest.GradeFieldId,
-            TeacherId = this.TeacherUser.Id,
-        });
+        var result = await this.gradeService.CreateOrUpdateGradeAsync(new CreateOrUpdateGrade(request.GradePoints, request.RelatedCourseGradeEntryId, request.RelatedStudentId, this.TeacherUser.Id, request.Comment));
+        
+        var mappedObject = this.mapper.Map<GradeDto>(result.Value);
 
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<GradeModel,GradeDto>));
+        return this.Ok(mappedObject);
     }
 
     [HttpDelete("{id}")]

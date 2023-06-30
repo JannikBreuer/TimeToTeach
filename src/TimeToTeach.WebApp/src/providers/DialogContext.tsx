@@ -10,7 +10,7 @@ import { GlobalDialog } from '../components/Common/Dialog/GlobalDialog';
 
 type DialogProps = {
   // eslint-disable-next-line @typescript-eslint/ban-types
-  modalComponent: FunctionComponent<any>;
+  dialogComponent: FunctionComponent<any>;
   // eslint-disable-next-line @typescript-eslint/ban-types
   params?: {};
 };

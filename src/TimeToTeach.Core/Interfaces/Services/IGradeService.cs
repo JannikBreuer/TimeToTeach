@@ -6,8 +6,6 @@ namespace TimeToTeach.Core.Interfaces.Services;
 public interface IGradeService
 {
     Task<Result<GradeModel>> CreateOrUpdateGradeAsync(CreateOrUpdateGrade request);
-
-    Task<IList<GradeModel>> GetFromSubjectClassAndGradeTypeAsync(Guid subjectId, Guid classId, GradeType gradeType, Guid teacherId);
-
+    
     Task DeleteGradeAsync(Guid gradeId, Guid teacherId);
 }

@@ -2,5 +2,5 @@
 
 public class StudentWithClassNamesDto : StudentDto
 {
-    public IList<string> Classes { get; set; }
+    public IList<string> Classes { get; set; } = null!;
 }
