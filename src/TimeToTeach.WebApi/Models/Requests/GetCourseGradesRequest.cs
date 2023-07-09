@@ -2,4 +2,4 @@
 
 namespace TimeToTeach.WebApi.Models.Requests;
 
-public record GetCourseGradesRequest(GradeType Type, DateOnly From, DateOnly To);
+public record GetCourseGradesRequest(GradeType Type);

@@ -1,4 +1,4 @@
-import { Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
+import { Box, Skeleton, Tab, Tabs } from '@mui/material';
 import { useState } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
 
@@ -6,22 +6,27 @@ import { useStudentsByClass } from '../../../hooks/queries/useStudentsByClass';
 import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
 import { GradeType } from '../../../types/my/gradeType';
 import { useCourse } from '../../../providers/CourseContext';
-import { useCourseGradeEntries } from '../../../hooks/queries/useCourseGradeEntries';
 import { GradeGrid } from '../../../components/My/GradeOverview/GradeGrid';
 import {
   DateRange,
   DateRangePicker,
 } from '../../../components/Common/Date/DateRangePicker';
+import { ContentLoadingError } from '../../../components/Common/Error/ContentLoadingError';
+import { EndGradeGrid } from '../../../components/My/GradeOverview/EndGradeGrid';
+
+enum GradeSummaryType {
+  EndGrade,
+}
 
 export const GradeOverview = () => {
-  const { currentClass, currentSubject } = useCourse();
+  const { currentClass } = useCourse();
 
-  const [selectedGradeType, setSelectedGradeType] = useState<GradeType>(
-    GradeType.Oral,
-  );
+  const [selectedGradeType, setSelectedGradeType] = useState<
+    GradeType | GradeSummaryType
+  >(GradeType.Oral);
 
-  const minStartDate: Dayjs = dayjs().subtract(6, 'month');
-  const maxEndDate: Dayjs = dayjs();
+  const minStartDate: Dayjs = dayjs().startOf('day').subtract(6, 'month');
+  const maxEndDate: Dayjs = dayjs().startOf('day');
 
   const defaultValue: DateRange = {
     startDate: minStartDate,
@@ -32,30 +37,13 @@ export const GradeOverview = () => {
     useState<DateRange>(defaultValue);
 
   const {
-    isLoading: isLoadingCourseGradeEntries,
-    data: courseGradeEntries,
-    isError: isErrorLoadingCourseGradeEntries,
-  } = useCourseGradeEntries({
-    subjectId: currentSubject.id,
-    classId: currentClass.id,
-    type: selectedGradeType,
-    from: filterDateRange.startDate.utc(),
-    to: filterDateRange.endDate.utc(),
-  });
-
-  const {
     isLoading: isLoadingStudents,
     data: retrievedStudents,
     isError: isErrorLoadingStudents,
   } = useStudentsByClass(currentClass.name);
 
-  if (isErrorLoadingCourseGradeEntries || isErrorLoadingStudents) {
-    return (
-      <Typography>
-        Something went wrong while loading the students and grades. Please
-        reload the page.
-      </Typography>
-    );
+  if (isErrorLoadingStudents) {
+    return <ContentLoadingError errorMessage="Failed loading students." />;
   }
 
   const handleTabChange = (_: React.SyntheticEvent, newValue: GradeType) => {
@@ -71,6 +59,7 @@ export const GradeOverview = () => {
           <Tab label="Oral" value={GradeType.Oral} />
           <Tab label="Written" value={GradeType.Written} />
           <Tab label="Delivery" value={GradeType.Delivery} />
+          <Tab label="Summary" />
         </Tabs>
         <DateRangePicker
           defaultValue={defaultValue}
@@ -80,12 +69,14 @@ export const GradeOverview = () => {
         />
       </Box>
 
-      {isLoadingCourseGradeEntries || isLoadingStudents ? (
+      {isLoadingStudents ? (
         <Skeleton />
+      ) : selectedGradeType == GradeSummaryType.EndGrade ? (
+        <EndGradeGrid />
       ) : (
         <GradeGrid
-          existingCourseGradeEntries={courseGradeEntries}
           existingStudents={retrievedStudents}
+          filterDateRange={filterDateRange}
           selectedGradeType={selectedGradeType}
         />
       )}

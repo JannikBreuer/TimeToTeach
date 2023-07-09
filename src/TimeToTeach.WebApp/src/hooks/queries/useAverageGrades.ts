@@ -19,8 +19,8 @@ type AverageGradesKey = [
     subjectId: string;
     classId: string;
     type: GradeType;
-    from: Dayjs;
-    to: Dayjs;
+    from: string;
+    to: string;
   },
 ];
 
@@ -49,8 +49,8 @@ export const useAverageGrades = (props: UseAverageGradesProps) => {
         subjectId: props.subjectId,
         classId: props.classId,
         type: props.type,
-        from: props.from,
-        to: props.to,
+        from: props.from.formatDateOnly(),
+        to: props.to.formatDateOnly(),
       },
     ],
     fetchAverageGrades,

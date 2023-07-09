@@ -24,7 +24,7 @@ public class CourseGradeEntryService : ICourseGradeEntryService
             .Select(g => new CalculatedGradeModel(g.Key,  (int)Math.Round(g.Average(x => x.GradePoints)))).ToList());
     }
 
-    public async Task<Result<List<CalculatedGradeModel>>> GetEndGradesFromStudents(Guid teacherId, Guid subjectId, Guid classId, DateOnly from, DateOnly to)
+    public async Task<Result<List<CalculatedGradeModel>>> GetGradeSummaries(Guid teacherId, Guid subjectId, Guid classId, DateOnly from, DateOnly to)
     {
         var currentClass = await this.unitOfWork.ClassRepository.FindIncludeGradeWeights(x => x.Id == classId && x.TeacherId == teacherId, true);
 
@@ -39,6 +39,8 @@ public class CourseGradeEntryService : ICourseGradeEntryService
 
         var writtenAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, subjectId, classId, GradeType.Written, from, to);
 
+        var deliveryAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, subjectId, classId, GradeType.Delivery, from, to);
+        
         if (!oralAverageGrades.IsSuccess)
         {
             return new Result<List<CalculatedGradeModel>>(oralAverageGrades.Status, oralAverageGrades.ErrorMessage!);
@@ -73,7 +75,7 @@ public class CourseGradeEntryService : ICourseGradeEntryService
             {
                 endGrades.Add(new CalculatedGradeModel(studentId, writtenAverageGrades.Value!.Single(x => x.StudentId == studentId).GradePoints));
             }
-            else if (calculatedWrittenAverageGrade != null && calculatedOralAverageGrade != null)
+            else if (calculatedWrittenAverageGrade == null && calculatedOralAverageGrade != null)
             {
                 endGrades.Add(new CalculatedGradeModel(studentId, oralAverageGrades.Value!.Single(x => x.StudentId == studentId).GradePoints));
             }
@@ -120,11 +122,21 @@ public class CourseGradeEntryService : ICourseGradeEntryService
         return new Result<CourseGradeEntry>(newCourseGradeEntry);
     }
 
-    public async Task<IList<CourseGradeEntry>> GetListWithGradesByType(Guid classId, Guid subjectId, Guid teacherId, GradeType type, DateOnly from, DateOnly to)
+    public async Task<IList<CourseGradeEntry>> GetListWithGradesByType(Guid classId, Guid subjectId, Guid teacherId, GradeType type)
     {
+        var fromFilter = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(-12));
+
+        var currentDate = DateOnly.FromDateTime(DateTime.UtcNow);
+        
         return await this.unitOfWork.CourseGradeEntryRepository
             .FindMultipleIncludeGradesAsync(x =>
-                x.Class.TeacherId == teacherId && x.Type == type && x.SubjectId == subjectId && x.ClassId == classId && x.CreateAtFilterDate >= from && x.CreateAtFilterDate <= to, true);
+                x.Class.TeacherId == teacherId && x.Type == type && x.SubjectId == subjectId && x.ClassId == classId && x.CreateAtFilterDate >= fromFilter && x.CreateAtFilterDate <= currentDate, true);
 
+    }
+
+
+    private int? CalculateEndGrade(CalculatedGradeModel? avgOralGrade, CalculatedGradeModel? avgWrittenGrade)
+    {
+        
     }
 }

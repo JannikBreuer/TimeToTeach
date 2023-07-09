@@ -27,15 +27,15 @@ public class CourseGradeEntryController : ApiControllerBase
     public async Task<ActionResult> GetList(Guid subjectId, Guid classId, [FromQuery]GetCourseGradesRequest request)
     {
         var courseGrades =
-            await this.courseGradeEntryService.GetListWithGradesByType(classId, subjectId, this.TeacherUser.Id, request.Type, request.From, request.To);
+            await this.courseGradeEntryService.GetListWithGradesByType(classId, subjectId, this.TeacherUser.Id, request.Type);
 
         return this.Ok(this.mapper.Map<IList<CourseGradeEntryDto>>(courseGrades));
     }
 
     [HttpGet("average-grades")]
-    public async Task<ActionResult> GetAverageGrades(Guid subjectId, Guid classId, GetAverageGradeRequest request)
+    public async Task<ActionResult> GetAverageGrades(Guid subjectId, Guid classId, [FromQuery]GetAverageGradeRequest request)
     {
-        var result = await this.courseGradeEntryService.GetAverageGradesFromStudentsAsync(this.TeacherUser.Id, subjectId, classId, request.GradeType, request.From, request.To);
+        var result = await this.courseGradeEntryService.GetAverageGradesFromStudentsAsync(this.TeacherUser.Id, subjectId, classId, request.Type, request.From, request.To);
 
         return this.GetActionResultFromResult(result);
     }
@@ -43,13 +43,22 @@ public class CourseGradeEntryController : ApiControllerBase
     [HttpGet("end-grades")]
     public async Task<ActionResult> GetEndGrades(Guid subjectId, Guid classId, GetEndGradeRequest request)
     {
-        var result = await this.courseGradeEntryService.GetEndGradesFromStudents(this.TeacherUser.Id, subjectId, classId, request.From, request.To);
+        var result = await this.courseGradeEntryService.GetGradeSummaries(this.TeacherUser.Id, subjectId, classId, request.From, request.To);
     
         return this.GetActionResultFromResult(result);
     }
 
+    [HttpGet("summary")]
+    public async Task<ActionResult> GetCourseGradeSummary(Guid subjectId, Guid classId, GetGradeSummaryRequest request)
+    {
+        var endGradesResult = await this.courseGradeEntryService.GetGradeSummaries(this.TeacherUser.Id, subjectId, classId, request.From, request.To);
+        
+        var 
+    }
+    
+
     [HttpPost]
-    public async Task<ActionResult> Create(Guid subjectId, Guid classId, CreateCourseGradeEntryRequest request)
+    public async Task<ActionResult> Create(Guid subjectId, Guid classId, [FromBody]CreateCourseGradeEntryRequest request)
     {
         var result = await this.courseGradeEntryService
             .CreateAsync(classId, subjectId, this.TeacherUser.Id, request.DisplayName, request.Type, request.CreatedAt);
