@@ -1,5 +1,90 @@
-import { Box } from '@mui/material';
+import { Skeleton } from '@mui/material';
+import { FunctionComponent } from 'react';
+import { DataGrid, GridColDef } from '@mui/x-data-grid';
 
-export const EndGradeGrid = () => {
-  return <Box />;
+import { useGradeSummaries } from '../../../hooks/queries/useGradeSummaries';
+import { DateRange } from '../../Common/Date/DateRangePicker';
+import { useCourse } from '../../../providers/CourseContext';
+import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
+import { Student } from '../../../types/my/student';
+
+type EndGradeGridProps = {
+  filterDateRange: DateRange;
+  existingStudents: Student[];
+};
+
+export const EndGradeGrid: FunctionComponent<EndGradeGridProps> = ({
+  filterDateRange,
+  existingStudents,
+}) => {
+  const { currentClass, currentSubject } = useCourse();
+
+  const {
+    isLoading: isLoadingGradeSummaries,
+    isError: isErrorLoadingGradeSummaries,
+    data: gradeSummaries,
+  } = useGradeSummaries({
+    subjectId: currentSubject.id,
+    classId: currentClass.id,
+    from: filterDateRange.startDate,
+    to: filterDateRange.endDate,
+  });
+
+  if (isErrorLoadingGradeSummaries) {
+    return (
+      <ContentLoadingError errorMessage="Failed to load grade summaries!" />
+    );
+  }
+
+  if (isLoadingGradeSummaries) {
+    return <Skeleton />;
+  }
+
+  const columns: GridColDef[] = [
+    {
+      field: 'name',
+      headerName: 'Name',
+      sortable: true,
+      minWidth: 200,
+    },
+    {
+      field: 'endGradePoints',
+      headerName: 'End Grade',
+      sortable: true,
+      minWidth: 200,
+    },
+    {
+      field: 'averageOralGradePoints',
+      headerName: 'Average Oral Grade',
+      sortable: true,
+      minWidth: 200,
+    },
+    {
+      field: 'averageWrittenGradePoints',
+      headerName: 'Average Written Grade',
+      sortable: true,
+      minWidth: 200,
+    },
+    {
+      field: 'averageDeliveryGradePoints',
+      headerName: 'Average Delivery Grade',
+      sortable: true,
+      minWidth: 200,
+    },
+  ];
+
+  const rows = existingStudents.map((x) => {
+    const gradeSummary = gradeSummaries.find((y) => y.studentId === x.id);
+
+    return {
+      id: x.id,
+      name: `${x.lastName}, ${x.firstName}`,
+      endGradePoints: gradeSummary?.endGradePoints,
+      averageOralGradePoints: gradeSummary?.averageOralGradePoints,
+      averageWrittenGradePoints: gradeSummary?.averageWrittenGradePoints,
+      averageDeliveryGradePoints: gradeSummary?.averageDeliveryGradePoints,
+    };
+  });
+
+  return <DataGrid columns={columns} rows={rows} autoHeight hideFooter />;
 };

@@ -235,16 +235,13 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
 
   return (
     <>
-      <Button
-        sx={{ my: 2 }}
-        variant="contained"
-        onClick={handleAddGradesColumn}
-      >
+      <Button variant="contained" onClick={handleAddGradesColumn}>
         Add Grades
       </Button>
       <DataGrid
         columns={columns}
         rows={rows}
+        sx={{ mt: 2 }}
         autoHeight
         hideFooter
         onCellDoubleClick={handleCellDoubleClick}

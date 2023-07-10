@@ -15,7 +15,7 @@ import { ContentLoadingError } from '../../../components/Common/Error/ContentLoa
 import { EndGradeGrid } from '../../../components/My/GradeOverview/EndGradeGrid';
 
 enum GradeSummaryType {
-  EndGrade,
+  GradeSummary = 'GradeSummary',
 }
 
 export const GradeOverview = () => {
@@ -59,7 +59,7 @@ export const GradeOverview = () => {
           <Tab label="Oral" value={GradeType.Oral} />
           <Tab label="Written" value={GradeType.Written} />
           <Tab label="Delivery" value={GradeType.Delivery} />
-          <Tab label="Summary" />
+          <Tab label="Summary" value={GradeSummaryType.GradeSummary} />
         </Tabs>
         <DateRangePicker
           defaultValue={defaultValue}
@@ -71,14 +71,21 @@ export const GradeOverview = () => {
 
       {isLoadingStudents ? (
         <Skeleton />
-      ) : selectedGradeType == GradeSummaryType.EndGrade ? (
-        <EndGradeGrid />
       ) : (
-        <GradeGrid
-          existingStudents={retrievedStudents}
-          filterDateRange={filterDateRange}
-          selectedGradeType={selectedGradeType}
-        />
+        <Box sx={{ my: 2 }}>
+          {selectedGradeType === GradeSummaryType.GradeSummary ? (
+            <EndGradeGrid
+              existingStudents={retrievedStudents}
+              filterDateRange={filterDateRange}
+            />
+          ) : (
+            <GradeGrid
+              existingStudents={retrievedStudents}
+              filterDateRange={filterDateRange}
+              selectedGradeType={selectedGradeType}
+            />
+          )}
+        </Box>
       )}
     </PersonalContainer>
   );

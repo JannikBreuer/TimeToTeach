@@ -24,68 +24,59 @@ public class CourseGradeEntryService : ICourseGradeEntryService
             .Select(g => new CalculatedGradeModel(g.Key,  (int)Math.Round(g.Average(x => x.GradePoints)))).ToList());
     }
 
-    public async Task<Result<List<CalculatedGradeModel>>> GetGradeSummaries(Guid teacherId, Guid subjectId, Guid classId, DateOnly from, DateOnly to)
+    public async Task<Result<List<GradeSummary>>> GetGradeSummaries(Guid teacherId, Guid subjectId, Guid classId, DateOnly from, DateOnly to)
     {
         var currentClass = await this.unitOfWork.ClassRepository.FindIncludeGradeWeights(x => x.Id == classId && x.TeacherId == teacherId, true);
 
         if (currentClass == null)
         {
-            return new Result<List<CalculatedGradeModel>>(ResultStatus.Invalid, $"Couldn't find the class with the id '{classId}'.");
+            return new Result<List<GradeSummary>>(ResultStatus.Invalid, $"Couldn't find the class with the id '{classId}'.");
         }
         
-        var oralGradeWeight = currentClass.GradeWeights.Single(x => x.Type == GradeWeightType.Oral);
-        
+        GradeWeight oralGradeWeight = currentClass.GradeWeights.Single(x => x.Type == GradeWeightType.Oral);
+
+        GradeWeight writtenGradeWeight = currentClass.GradeWeights.Single(x => x.Type == GradeWeightType.Written);
+
         var oralAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, subjectId, classId, GradeType.Oral, from, to);
 
         var writtenAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, subjectId, classId, GradeType.Written, from, to);
 
         var deliveryAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, subjectId, classId, GradeType.Delivery, from, to);
         
-        if (!oralAverageGrades.IsSuccess)
+        if (oralAverageGrades.Value == null)
         {
-            return new Result<List<CalculatedGradeModel>>(oralAverageGrades.Status, oralAverageGrades.ErrorMessage!);
+            return new Result<List<GradeSummary>>(oralAverageGrades.Status, oralAverageGrades.ErrorMessage!);
         }
         
-        if (!writtenAverageGrades.IsSuccess)
+        if (writtenAverageGrades.Value == null)
         {
-            return new Result<List<CalculatedGradeModel>>(writtenAverageGrades.Status, writtenAverageGrades.ErrorMessage!);
+            return new Result<List<GradeSummary>>(writtenAverageGrades.Status, writtenAverageGrades.ErrorMessage!);
         }
 
-        IList<CalculatedGradeModel> calculatedOralAverageGrades = oralAverageGrades.Value == null ? Array.Empty<CalculatedGradeModel>() : oralAverageGrades.Value
-            .Select(x => x with { GradePoints =(int)Math.Round(x.GradePoints * oralGradeWeight.Percent) })
-            .ToList();
-        
-        
-        IList<CalculatedGradeModel> calculatedWrittenAverageGrades = writtenAverageGrades.Value == null ? Array.Empty<CalculatedGradeModel>() : writtenAverageGrades.Value
-            .Select(x => x with { GradePoints = (int)Math.Round(x.GradePoints * oralGradeWeight.Percent) })
-            .ToList();
+        if (deliveryAverageGrades.Value == null)
+        {
+            return new Result<List<GradeSummary>>(deliveryAverageGrades.Status, deliveryAverageGrades.ErrorMessage!);
+        }
 
-        var allStudentIds = calculatedOralAverageGrades
-            .Select(x => x.StudentId).Union(calculatedWrittenAverageGrades.Select(x => x.StudentId)).ToList();
+        var allStudentIds = oralAverageGrades.Value
+            .Select(x => x.StudentId)
+            .Union(writtenAverageGrades.Value.Select(x => x.StudentId))
+            .Union(deliveryAverageGrades.Value.Select(x => x.StudentId)).ToList();
 
-        var endGrades = new List<CalculatedGradeModel>();
+        var gradeSummaries = new List<GradeSummary>();
         
         foreach (var studentId in allStudentIds)
         {
-            var calculatedOralAverageGrade = calculatedOralAverageGrades.SingleOrDefault(x => x.StudentId == studentId);
-            var calculatedWrittenAverageGrade = calculatedWrittenAverageGrades.SingleOrDefault(x => x.StudentId == studentId);
-
-
-            if (calculatedOralAverageGrade == null && calculatedWrittenAverageGrade != null)
-            {
-                endGrades.Add(new CalculatedGradeModel(studentId, writtenAverageGrades.Value!.Single(x => x.StudentId == studentId).GradePoints));
-            }
-            else if (calculatedWrittenAverageGrade == null && calculatedOralAverageGrade != null)
-            {
-                endGrades.Add(new CalculatedGradeModel(studentId, oralAverageGrades.Value!.Single(x => x.StudentId == studentId).GradePoints));
-            }
-            else if(calculatedOralAverageGrade != null && calculatedWrittenAverageGrade != null)
-            {
-                endGrades.Add(new CalculatedGradeModel(studentId, calculatedWrittenAverageGrade.GradePoints + calculatedOralAverageGrade.GradePoints));
-            }
+            var averageOralGrade = oralAverageGrades.Value.SingleOrDefault(x => x.StudentId == studentId);
+            var averageWrittenGrade = writtenAverageGrades.Value.SingleOrDefault(x => x.StudentId == studentId);
+            var averageDeliveryGrade = deliveryAverageGrades.Value.SingleOrDefault(x => x.StudentId == studentId);
+            
+            int? endGrade = this.CalculateEndGrade(averageOralGrade?.GradePoints, averageWrittenGrade?.GradePoints, oralGradeWeight.Percent, writtenGradeWeight.Percent);
+            
+            gradeSummaries.Add(new GradeSummary(studentId, averageOralGrade?.GradePoints, averageWrittenGrade?.GradePoints, averageDeliveryGrade?.GradePoints, endGrade));
         }
 
-        return new Result<List<CalculatedGradeModel>>(endGrades);
+        return new Result<List<GradeSummary>>(gradeSummaries);
     }
 
     public async Task<Result<CourseGradeEntry>> CreateAsync(Guid classId, Guid subjectId, Guid teacherId, string displayName, GradeType type, DateOnly createdAt)
@@ -135,8 +126,27 @@ public class CourseGradeEntryService : ICourseGradeEntryService
     }
 
 
-    private int? CalculateEndGrade(CalculatedGradeModel? avgOralGrade, CalculatedGradeModel? avgWrittenGrade)
+    private int? CalculateEndGrade(int? avgOralGrade, int? avgWrittenGrade, double oralGradeWeightPercent, double writtenGradeWeightPercent)
     {
-        
+        if (avgOralGrade == null && avgWrittenGrade != null)
+        {
+            return avgWrittenGrade;
+        }
+        else if (avgWrittenGrade == null && avgOralGrade != null)
+        {
+            return avgOralGrade;
+        }
+        else if (avgOralGrade is not null && avgWrittenGrade is not null)
+        {
+            var oralGradeWithWeight = avgOralGrade.Value * oralGradeWeightPercent;
+            
+            var writtenGradeWithWeight = avgWrittenGrade.Value * writtenGradeWeightPercent;
+
+            return (int) Math.Round(oralGradeWithWeight + writtenGradeWithWeight);
+        }
+        else
+        {
+            return null;
+        }
     }
 }

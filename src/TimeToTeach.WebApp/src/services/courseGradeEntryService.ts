@@ -1,10 +1,11 @@
 import { CreateCourseGradeEntryProps } from '../hooks/mutation/CourseGradeEntry/useCreateCourseGradeEntry';
 import { UseCourseGradeEntriesProps } from '../hooks/queries/useCourseGradeEntries';
-import { UseEndGradesProps } from '../hooks/queries/useEndGrades';
 import { httpClient } from '../httpClient';
 import { CalculatedGrade } from '../types/my/averageGrade';
 import { CourseGradeEntry } from '../types/my/courseGradeEntry';
+import { GradeSummary } from '../types/my/gradeSummary';
 import { GradeType } from '../types/my/gradeType';
+import { UseGradeSummariesProps } from '../hooks/queries/useGradeSummaries';
 
 export function getCourseGradeEntries(request: UseCourseGradeEntriesProps) {
   return httpClient.get<CourseGradeEntry[]>(
@@ -41,9 +42,22 @@ export function getAverageGrades(request: getAverageGradesProps) {
   );
 }
 
-export function getEndGrades(request: UseEndGradesProps) {
-  return httpClient.get<CalculatedGrade[]>(
-    getCourseGradeEntryBaseUrl(request.subjectId, request.classId),
+type getGradeSummaries = {
+  from: string;
+  to: string;
+  subjectId: string;
+  classId: string;
+};
+
+export function getGradeSummaries(request: getGradeSummaries) {
+  return httpClient.get<GradeSummary[]>(
+    `${getCourseGradeEntryBaseUrl(request.subjectId, request.classId)}/summary`,
+    {
+      params: {
+        from: request.from,
+        to: request.to,
+      },
+    },
   );
 }
 

@@ -41,7 +41,7 @@ public class CourseGradeEntryController : ApiControllerBase
     }
 
     [HttpGet("end-grades")]
-    public async Task<ActionResult> GetEndGrades(Guid subjectId, Guid classId, GetEndGradeRequest request)
+    public async Task<ActionResult> GetEndGrades(Guid subjectId, Guid classId, [FromQuery]GetEndGradeRequest request)
     {
         var result = await this.courseGradeEntryService.GetGradeSummaries(this.TeacherUser.Id, subjectId, classId, request.From, request.To);
     
@@ -49,14 +49,13 @@ public class CourseGradeEntryController : ApiControllerBase
     }
 
     [HttpGet("summary")]
-    public async Task<ActionResult> GetCourseGradeSummary(Guid subjectId, Guid classId, GetGradeSummaryRequest request)
+    public async Task<ActionResult> GetCourseGradeSummary(Guid subjectId, Guid classId, [FromQuery]GetGradeSummaryRequest request)
     {
         var endGradesResult = await this.courseGradeEntryService.GetGradeSummaries(this.TeacherUser.Id, subjectId, classId, request.From, request.To);
-        
-        var 
+
+        return this.GetActionResultFromResult(endGradesResult);
     }
     
-
     [HttpPost]
     public async Task<ActionResult> Create(Guid subjectId, Guid classId, [FromBody]CreateCourseGradeEntryRequest request)
     {
