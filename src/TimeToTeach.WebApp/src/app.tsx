@@ -13,6 +13,7 @@ import { PersonalLayout } from './components/Common/Layouts/PersonalLayout';
 import { CourseLayout } from './components/Common/Layouts/CourseLayout';
 import { StudentOverview } from './pages/My/Personal/StudentOverview';
 import { GradeOverview } from './pages/My/CourseContext/GradeOverview';
+import { ClassBook } from './pages/My/CourseContext/ClassBook';
 
 export const App = () => {
   return (
@@ -54,21 +55,20 @@ export const App = () => {
                 path={routes.my.personal.students}
               />
             </Route>
-            <Route path={`${routes.my.subject.root}/:subjectName`}>
+            <Route element={<CourseLayout />} path={`${routes.my.course.root}`}>
               {/* --------------------- Course Section ----------------------------- */}
               <Route
-                element={<CourseLayout />}
-                path={`${routes.my.subject.class.root}/:className`}
-              >
-                <Route
-                  element={<Navigate to={routes.my.subject.class.grades} />}
-                  index
-                />
-                <Route
-                  element={<GradeOverview />}
-                  path={routes.my.subject.class.grades}
-                />
-              </Route>
+                element={<Navigate to={routes.my.course.grades} />}
+                index
+              />
+              <Route
+                element={<GradeOverview />}
+                path={routes.my.course.grades}
+              />
+              <Route
+                element={<ClassBook />}
+                path={routes.my.course.classBook}
+              />
             </Route>
           </Route>
         </Routes>

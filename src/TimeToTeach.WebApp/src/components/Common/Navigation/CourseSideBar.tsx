@@ -6,7 +6,6 @@ import ChairAltIcon from '@mui/icons-material/ChairAlt';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { FunctionComponent, useMemo } from 'react';
 import { Divider, Typography, Box, Card, CardContent } from '@mui/material';
-import { blue } from '@mui/material/colors';
 
 import { routes } from '../../../routes';
 import { useCourse } from '../../../providers/CourseContext';
@@ -30,7 +29,7 @@ const InfoBox: FunctionComponent<InfoBoxProps> = ({
           sx={{
             paddingY: 2,
             marginY: 2,
-            backgroundColor: blue[900],
+            backgroundColor: 'primary.dark',
             color: 'white',
           }}
         >
@@ -55,12 +54,12 @@ export const CourseSideBar = () => {
     return [
       {
         text: 'Grades',
-        href: `${routes.my.subject.class.grades}`,
+        href: `${routes.my.course.grades}`,
         icon: <BallotIcon />,
       },
       {
         text: 'Class book',
-        href: 'Class book',
+        href: `${routes.my.course.classBook}`,
         icon: <BookIcon />,
       },
       {

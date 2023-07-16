@@ -1,5 +1,4 @@
 import { Box, Grid, Paper, Skeleton, Typography } from '@mui/material';
-import { blue } from '@mui/material/colors';
 
 import { useClasses } from '../../../hooks/queries/useClasses';
 import { useSubjects } from '../../../hooks/queries/useSubjects';
@@ -22,7 +21,7 @@ export const SubjectOverview = () => {
 
   return (
     <Box>
-      <Typography sx={{ color: blue[800], mb: 2 }} variant="h4">
+      <Typography sx={{ color: 'primary.dark', mb: 2 }} variant="h4">
         Subjects:
       </Typography>
       {isLoadingClasses || isLoadingSubjects ? (

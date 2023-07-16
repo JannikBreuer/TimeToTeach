@@ -8,7 +8,6 @@ import {
 } from '@mui/material';
 import { FunctionComponent } from 'react';
 import { useLocation } from 'react-router-dom';
-import { blue } from '@mui/material/colors';
 
 import { LinkBehavior } from '../Links/LinkBehavior';
 
@@ -30,7 +29,7 @@ export const SideBar: FunctionComponent<SideBarProps> = ({
   const { pathname } = useLocation();
 
   const activeTabStyles = {
-    color: blue[500],
+    color: 'primary.main',
   };
 
   return (

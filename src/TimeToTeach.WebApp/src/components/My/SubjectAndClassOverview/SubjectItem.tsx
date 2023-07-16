@@ -10,7 +10,6 @@ import {
   Stack,
   Tooltip,
 } from '@mui/material';
-import { blue } from '@mui/material/colors';
 import { FunctionComponent, useEffect, useState } from 'react';
 import IconButton from '@mui/material/IconButton';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
@@ -74,7 +73,7 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
       <Paper elevation={3}>
         <Box sx={{ p: 3 }}>
           <Stack direction="row" justifyContent="space-between" mb={2}>
-            <Typography sx={{ color: blue[800] }} variant="h5">
+            <Typography sx={{ color: 'primary.dark' }} variant="h5">
               {subject.name}
             </Typography>
             <Stack direction="row" spacing={0} sx={{ alignItems: 'center' }}>

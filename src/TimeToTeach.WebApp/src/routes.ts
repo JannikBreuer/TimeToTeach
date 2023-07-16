@@ -18,13 +18,12 @@ export const routes = {
       students: 'students',
     },
 
-    subject: {
-      root: 'subject',
-
-      class: {
-        root: 'class',
-        grades: 'grades',
-      },
+    course: {
+      getRoot: (subjectName: string, className: string) =>
+        `subject/${subjectName}/class/${className}`,
+      root: 'subject/:subjectName/class/:className',
+      grades: 'grades',
+      classBook: 'classbook',
     },
   },
 };

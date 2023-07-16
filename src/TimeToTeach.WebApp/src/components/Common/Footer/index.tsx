@@ -1,5 +1,4 @@
 import { Box, Container, Link, Stack } from '@mui/material';
-import { blue } from '@mui/material/colors';
 
 import { routes } from '../../../routes';
 
@@ -16,7 +15,7 @@ export const Footer = () => {
 
   return (
     <footer style={{ marginTop: 'auto' }}>
-      <Box id="footer" sx={{ backgroundColor: blue[900] }}>
+      <Box id="footer" sx={{ backgroundColor: 'primary.dark' }}>
         <Container
           maxWidth="lg"
           sx={{

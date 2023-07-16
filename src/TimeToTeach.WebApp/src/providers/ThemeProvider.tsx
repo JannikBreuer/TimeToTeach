@@ -60,7 +60,7 @@ export const ThemeProvider: FunctionComponent<PropsWithChildren> = ({
             styleOverrides: {
               root: {
                 '&:hover': {
-                  color: blue[500],
+                  color: 'primary.main',
                 },
                 textDecoration: 'none',
                 color: '#FFFFFF',

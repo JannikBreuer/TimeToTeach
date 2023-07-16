@@ -9,7 +9,6 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { blue } from '@mui/material/colors';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
 import EditIcon from '@mui/icons-material/Edit';
@@ -49,12 +48,12 @@ export const ClassOverview = () => {
 
   return (
     <Box>
-      <Typography sx={{ color: blue[800], mb: 2 }} variant="h4">
+      <Typography sx={{ color: 'primary.dark', mb: 2 }} variant="h4">
         Classes:
       </Typography>
       <Paper elevation={3}>
         <Box sx={{ p: 3 }}>
-          <Typography sx={{ color: blue[800], mb: 2 }} variant="h5">
+          <Typography sx={{ color: 'primary.dark', mb: 2 }} variant="h5">
             Classes
           </Typography>
           <Divider />

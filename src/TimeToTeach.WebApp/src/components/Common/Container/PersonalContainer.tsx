@@ -1,5 +1,4 @@
 import { Box, SxProps, Typography } from '@mui/material';
-import { blue } from '@mui/material/colors';
 import { FunctionComponent, PropsWithChildren } from 'react';
 
 export type PersonalContainerProps = {
@@ -12,7 +11,11 @@ export const PersonalContainer: FunctionComponent<
 > = ({ title, sx, children }) => {
   return (
     <Box className="test" sx={{ height: '100%', ...sx }}>
-      <Typography align="center" sx={{ mb: 1, color: blue[800] }} variant="h3">
+      <Typography
+        align="center"
+        sx={{ mb: 1, color: 'primary.dark' }}
+        variant="h3"
+      >
         {title}
       </Typography>
       {children}

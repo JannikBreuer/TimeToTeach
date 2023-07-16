@@ -1,4 +1,3 @@
-import { blue } from '@mui/material/colors';
 import {
   Box,
   Link,
@@ -21,7 +20,7 @@ export const Header = () => {
     <>
       <AppBar
         sx={{
-          backgroundColor: blue[900],
+          backgroundColor: 'primary.dark',
           display: 'flex',
           position: 'relative',
         }}
