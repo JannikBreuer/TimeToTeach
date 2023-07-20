@@ -4,12 +4,12 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-
 import { extend } from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import isSameOrBeforeModule from 'dayjs/plugin/isSameOrBefore';
 import isSameOrAfterModule from 'dayjs/plugin/isSameOrAfter';
-import weekOfYear from 'dayjs/plugin/weekOfYear'
+import weekOfYear from 'dayjs/plugin/weekOfYear';
+import isToday from 'dayjs/plugin/isToday';
 
 import { ThemeProvider } from './providers/ThemeProvider';
 import { AuthenticationProvider } from './providers/AuthenticationContext';
@@ -24,6 +24,8 @@ extend(utc);
 extend(isSameOrBeforeModule);
 
 extend(isSameOrAfterModule);
+
+extend(isToday);
 
 extend(weekOfYear);
 
