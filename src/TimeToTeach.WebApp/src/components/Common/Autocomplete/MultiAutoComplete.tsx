@@ -1,4 +1,4 @@
-import { Autocomplete, SxProps, TextField } from '@mui/material';
+import { Autocomplete, Checkbox, SxProps, TextField } from '@mui/material';
 import { FunctionComponent, SyntheticEvent } from 'react';
 
 export type MultiAutoCompleteOption = {
@@ -9,6 +9,7 @@ export type MultiAutoCompleteOption = {
 type MultiAutoCompleteProps = {
   sx?: SxProps;
   fullWidth?: boolean;
+  renderCheckboxOptions?: boolean;
   labelText: string;
   placeholderText: string;
   selectedItems: MultiAutoCompleteOption[];
@@ -18,6 +19,7 @@ type MultiAutoCompleteProps = {
 
 // Todo: Check if this variant is perfoment
 export const MultiAutoComplete: FunctionComponent<MultiAutoCompleteProps> = ({
+  renderCheckboxOptions = false,
   labelText,
   placeholderText,
   items,
@@ -47,6 +49,16 @@ export const MultiAutoComplete: FunctionComponent<MultiAutoCompleteProps> = ({
           variant="outlined"
         />
       )}
+      renderOption={
+        renderCheckboxOptions
+          ? (props, option, { selected }) => (
+              <li {...props}>
+                <Checkbox checked={selected} style={{ marginRight: 8 }} />
+                {option.label}
+              </li>
+            )
+          : undefined
+      }
       sx={sx}
       value={selectedItems}
       filterSelectedOptions
