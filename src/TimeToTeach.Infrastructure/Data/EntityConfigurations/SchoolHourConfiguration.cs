@@ -17,5 +17,8 @@ public class SchoolHourConfiguration: IEntityTypeConfiguration<SchoolHour>
         builder.HasIndex(x => new { x.CourseId, x.Date, x.Hour }).IsUnique();
 
         builder.HasOne(x => x.Course);
+        
+        builder.HasOne(x => x.Homework).WithOne(x => x.SchoolHour);
+
     }
 }
