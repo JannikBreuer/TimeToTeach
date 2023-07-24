@@ -1,18 +1,11 @@
 import { Box, Grid, Paper, Skeleton, Typography } from '@mui/material';
 
-import { useClasses } from '../../../hooks/queries/useClasses';
 import { useSubjects } from '../../../hooks/queries/useSubjects';
 import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
 
 import { SubjectItem } from './SubjectItem';
 
 export const SubjectOverview = () => {
-  const {
-    data: classes,
-    isLoading: isLoadingClasses,
-    isError: isErrorLoadingClasses,
-  } = useClasses();
-
   const {
     data: subjects,
     isLoading: isLoadingSubjects,
@@ -24,16 +17,15 @@ export const SubjectOverview = () => {
       <Typography sx={{ color: 'primary.dark', mb: 2 }} variant="h4">
         Subjects:
       </Typography>
-      {isLoadingClasses || isLoadingSubjects ? (
+      {isLoadingSubjects ? (
         <Skeleton />
-      ) : isErrorLoadingClasses || isErrorLoadingSubjects ? (
+      ) : isErrorLoadingSubjects ? (
         <ContentLoadingError errorMessage="Something went wrong while loading the subjects" />
       ) : subjects.length > 0 ? (
         <Grid direction="column" spacing={3} container>
           {subjects.map((subject) => (
             <SubjectItem
               key={subject.name}
-              existingClassNames={classes.map((x) => x.name)}
               existingSubjectNames={subjects.map((x) => x.name)}
               subject={subject}
             />

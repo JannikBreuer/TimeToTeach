@@ -10,9 +10,9 @@ import {
 export const EntryDialog = () => {
   const { closeDialog } = useDialog();
 
-  const [studentsWithHomework, setStudentsWithHomework] = useState<
-    MultiAutoCompleteOption[]
-  >([]);
+  //   const [studentsWithHomework, setStudentsWithHomework] = useState<
+  //     MultiAutoCompleteOption[]
+  //   >([]);
 
   const handleSubmit = () => {
     // Todo
@@ -27,11 +27,11 @@ export const EntryDialog = () => {
     >
       <Stack direction="column">
         <TextField label="Description" placeholder="Description..." multiline />
-        <MultiAutoComplete
+        {/* <MultiAutoComplete
           items={}
           labelText="Students with homework"
           placeholderText="Unselect students"
-        />
+        /> */}
       </Stack>
     </SimpleFormDialog>
   );

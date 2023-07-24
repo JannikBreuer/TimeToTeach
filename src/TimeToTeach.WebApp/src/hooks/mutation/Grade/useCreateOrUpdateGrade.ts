@@ -6,8 +6,7 @@ import { Grade } from '../../../types/my/grade';
 import { CourseGradeEntry } from '../../../types/my/courseGradeEntry';
 
 export type CreateGradeProps = {
-  relatedClassId: string;
-  relatedSubjectId: string;
+  relatedCourseId: string;
   gradeType: GradeType;
   gradePoints: number;
   relatedStudentId: string;
@@ -31,8 +30,7 @@ export const useCreateOrUpdateGrade = () => {
         [
           'courseGradeEntries',
           {
-            subjectId: request.relatedSubjectId,
-            classId: request.relatedClassId,
+            courseId: request.relatedCourseId,
             type: request.gradeType,
           },
         ],

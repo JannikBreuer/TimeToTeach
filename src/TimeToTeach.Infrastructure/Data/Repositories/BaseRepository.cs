@@ -20,6 +20,11 @@ public class BaseRepository<TEntity> : IBaseRepository<TEntity>
         return await this.DbSet.Where(expression).ExecuteDeleteAsync();
     }
 
+    public void Delete(TEntity entity)
+    {
+        this.DbSet.Remove(entity);
+    }
+
     public void DeleteRange(IList<TEntity> entities)
     {
         this.DbSet.RemoveRange(entities);

@@ -1,0 +1,14 @@
+import { QueryFunction, useQuery } from '@tanstack/react-query';
+
+import * as courseApi from '../../services/courseService';
+import { Course } from '../../types/my/course';
+
+const fetchCourses: QueryFunction<Course[]> = async () => {
+  const { data } = await courseApi.getCourses();
+
+  return data;
+};
+
+export const useCourses = () => {
+  return useQuery(['courses'], fetchCourses);
+};

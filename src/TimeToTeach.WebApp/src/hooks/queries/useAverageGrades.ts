@@ -6,8 +6,7 @@ import { GradeType } from '../../types/my/gradeType';
 import { CalculatedGrade } from '../../types/my/averageGrade';
 
 export type UseAverageGradesProps = {
-  subjectId: string;
-  classId: string;
+  courseId: string;
   type: GradeType;
   from: Dayjs;
   to: Dayjs;
@@ -16,8 +15,7 @@ export type UseAverageGradesProps = {
 type AverageGradesKey = [
   key: string,
   deps: {
-    subjectId: string;
-    classId: string;
+    courseId: string;
     type: GradeType;
     from: string;
     to: string;
@@ -28,11 +26,10 @@ const fetchAverageGrades: QueryFunction<
   CalculatedGrade[],
   AverageGradesKey
 > = async ({ queryKey }) => {
-  const [, { subjectId, classId, type, from, to }] = queryKey;
+  const [, { courseId, type, from, to }] = queryKey;
 
   const { data } = await courseGradeEntryService.getAverageGrades({
-    subjectId,
-    classId,
+    courseId,
     type,
     from,
     to,
@@ -46,8 +43,7 @@ export const useAverageGrades = (props: UseAverageGradesProps) => {
     [
       'averageGrades',
       {
-        subjectId: props.subjectId,
-        classId: props.classId,
+        courseId: props.courseId,
         type: props.type,
         from: props.from.formatDateOnly(),
         to: props.to.formatDateOnly(),

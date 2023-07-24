@@ -19,9 +19,7 @@ export const routes = {
     },
 
     course: {
-      getRoot: (subjectName: string, className: string) =>
-        `subject/${subjectName}/class/${className}`,
-      root: 'subject/:subjectName/class/:className',
+      root: 'course/:courseId',
       grades: 'grades',
       classBook: 'classbook',
     },

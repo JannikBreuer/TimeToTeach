@@ -25,7 +25,7 @@ export const useCreateClass = (props?: useCreateClassProps) => {
 
   return useMutation<ClassWithStudents, string, CreateClassProps>({
     mutationFn: createClass,
-    onSuccess: (newClass, request) => {
+    onSuccess: (newClass) => {
       const newClassDetail: ClassDetail = {
         name: newClass.name,
         createdAt: newClass.createdAt,
@@ -36,19 +36,6 @@ export const useCreateClass = (props?: useCreateClassProps) => {
       if (props?.onSuccessCallback) {
         props.onSuccessCallback();
       }
-
-      request.subjectNames.forEach((subjectName) => {
-        queryClient.setQueryData<ClassDetail[]>(
-          ['classesBySubject', { subjectName }],
-          (oldData) => {
-            if (!oldData) {
-              return;
-            }
-
-            return [...oldData, newClassDetail];
-          },
-        );
-      });
 
       queryClient.setQueryData<ClassDetail[]>(['classes'], (oldData) => {
         if (!oldData) {

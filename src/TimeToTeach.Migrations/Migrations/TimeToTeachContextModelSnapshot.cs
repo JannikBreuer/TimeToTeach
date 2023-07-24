@@ -37,19 +37,19 @@ namespace TimeToTeach.Migrations.Migrations
                     b.ToTable("ClassStudent");
                 });
 
-            modelBuilder.Entity("ClassSubject", b =>
+            modelBuilder.Entity("HomeworkStudent", b =>
                 {
-                    b.Property<Guid>("ClassesId")
+                    b.Property<Guid>("HomeworksId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("SubjectsId")
+                    b.Property<Guid>("StudentsId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.HasKey("ClassesId", "SubjectsId");
+                    b.HasKey("HomeworksId", "StudentsId");
 
-                    b.HasIndex("SubjectsId");
+                    b.HasIndex("StudentsId");
 
-                    b.ToTable("ClassSubject");
+                    b.ToTable("HomeworkStudent");
                 });
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Class", b =>
@@ -75,13 +75,43 @@ namespace TimeToTeach.Migrations.Migrations
                     b.ToTable("Class");
                 });
 
-            modelBuilder.Entity("TimeToTeach.Core.Entities.CourseGradeEntry", b =>
+            modelBuilder.Entity("TimeToTeach.Core.Entities.Course", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("ClassId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("SubjectId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TeacherId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClassId");
+
+                    b.HasIndex("TeacherId");
+
+                    b.HasIndex("SubjectId", "ClassId")
+                        .IsUnique();
+
+                    b.ToTable("Course");
+                });
+
+            modelBuilder.Entity("TimeToTeach.Core.Entities.CourseGradeEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CourseId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreateAtFilterDate")
@@ -94,18 +124,13 @@ namespace TimeToTeach.Migrations.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid>("SubjectId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ClassId");
-
-                    b.HasIndex("SubjectId");
+                    b.HasIndex("CourseId");
 
                     b.ToTable("CourseGradeEntry");
                 });
@@ -167,6 +192,35 @@ namespace TimeToTeach.Migrations.Migrations
                     b.ToTable("GradeWeight");
                 });
 
+            modelBuilder.Entity("TimeToTeach.Core.Entities.Homework", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CourseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("SchoolHourId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("SchoolHourId")
+                        .IsUnique();
+
+                    b.ToTable("Homework");
+                });
+
             modelBuilder.Entity("TimeToTeach.Core.Entities.IdentityUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -201,6 +255,36 @@ namespace TimeToTeach.Migrations.Migrations
                         .IsUnique();
 
                     b.ToTable("IdentityUser");
+                });
+
+            modelBuilder.Entity("TimeToTeach.Core.Entities.SchoolHour", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CourseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Hour")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId", "Date", "Hour")
+                        .IsUnique();
+
+                    b.ToTable("SchoolHour");
                 });
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Student", b =>
@@ -238,6 +322,9 @@ namespace TimeToTeach.Migrations.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("ClassId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -250,6 +337,8 @@ namespace TimeToTeach.Migrations.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ClassId");
 
                     b.HasIndex("TeacherId");
 
@@ -296,17 +385,17 @@ namespace TimeToTeach.Migrations.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ClassSubject", b =>
+            modelBuilder.Entity("HomeworkStudent", b =>
                 {
-                    b.HasOne("TimeToTeach.Core.Entities.Class", null)
+                    b.HasOne("TimeToTeach.Core.Entities.Homework", null)
                         .WithMany()
-                        .HasForeignKey("ClassesId")
+                        .HasForeignKey("HomeworksId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("TimeToTeach.Core.Entities.Subject", null)
+                    b.HasOne("TimeToTeach.Core.Entities.Student", null)
                         .WithMany()
-                        .HasForeignKey("SubjectsId")
+                        .HasForeignKey("StudentsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -322,7 +411,7 @@ namespace TimeToTeach.Migrations.Migrations
                     b.Navigation("Teacher");
                 });
 
-            modelBuilder.Entity("TimeToTeach.Core.Entities.CourseGradeEntry", b =>
+            modelBuilder.Entity("TimeToTeach.Core.Entities.Course", b =>
                 {
                     b.HasOne("TimeToTeach.Core.Entities.Class", "Class")
                         .WithMany()
@@ -336,9 +425,28 @@ namespace TimeToTeach.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("TimeToTeach.Core.Entities.Teacher", "Teacher")
+                        .WithMany("Courses")
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Class");
 
                     b.Navigation("Subject");
+
+                    b.Navigation("Teacher");
+                });
+
+            modelBuilder.Entity("TimeToTeach.Core.Entities.CourseGradeEntry", b =>
+                {
+                    b.HasOne("TimeToTeach.Core.Entities.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
                 });
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Grade", b =>
@@ -371,6 +479,25 @@ namespace TimeToTeach.Migrations.Migrations
                     b.Navigation("Class");
                 });
 
+            modelBuilder.Entity("TimeToTeach.Core.Entities.Homework", b =>
+                {
+                    b.HasOne("TimeToTeach.Core.Entities.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TimeToTeach.Core.Entities.SchoolHour", "SchoolHour")
+                        .WithOne("Homework")
+                        .HasForeignKey("TimeToTeach.Core.Entities.Homework", "SchoolHourId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("SchoolHour");
+                });
+
             modelBuilder.Entity("TimeToTeach.Core.Entities.IdentityUser", b =>
                 {
                     b.HasOne("TimeToTeach.Core.Entities.Teacher", "Teacher")
@@ -380,6 +507,17 @@ namespace TimeToTeach.Migrations.Migrations
                         .IsRequired();
 
                     b.Navigation("Teacher");
+                });
+
+            modelBuilder.Entity("TimeToTeach.Core.Entities.SchoolHour", b =>
+                {
+                    b.HasOne("TimeToTeach.Core.Entities.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
                 });
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Student", b =>
@@ -395,6 +533,10 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Subject", b =>
                 {
+                    b.HasOne("TimeToTeach.Core.Entities.Class", null)
+                        .WithMany("Subjects")
+                        .HasForeignKey("ClassId");
+
                     b.HasOne("TimeToTeach.Core.Entities.Teacher", "Teacher")
                         .WithMany("Subjects")
                         .HasForeignKey("TeacherId")
@@ -407,11 +549,18 @@ namespace TimeToTeach.Migrations.Migrations
             modelBuilder.Entity("TimeToTeach.Core.Entities.Class", b =>
                 {
                     b.Navigation("GradeWeights");
+
+                    b.Navigation("Subjects");
                 });
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.CourseGradeEntry", b =>
                 {
                     b.Navigation("Grades");
+                });
+
+            modelBuilder.Entity("TimeToTeach.Core.Entities.SchoolHour", b =>
+                {
+                    b.Navigation("Homework");
                 });
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Student", b =>
@@ -421,6 +570,8 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Teacher", b =>
                 {
+                    b.Navigation("Courses");
+
                     b.Navigation("IdentityUser")
                         .IsRequired();
 

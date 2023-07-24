@@ -6,8 +6,7 @@ import { CourseGradeEntry } from '../../../types/my/courseGradeEntry';
 import { GradeType } from '../../../types/my/gradeType';
 
 export type CreateCourseGradeEntryProps = {
-  subjectId: string;
-  classId: string;
+  courseId: string;
   displayName: string;
   type: GradeType;
   createdAt: Dayjs;
@@ -35,8 +34,7 @@ export const useCreateGradeEntry = (props?: useCreateGradeEntryProps) => {
         [
           'courseGradeEntries',
           {
-            classId: request.classId,
-            subjectId: request.subjectId,
+            courseId: request.courseId,
             type: request.type,
           },
         ],

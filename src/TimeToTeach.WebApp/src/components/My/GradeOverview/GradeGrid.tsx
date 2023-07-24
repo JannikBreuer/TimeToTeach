@@ -39,7 +39,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
 }) => {
   const { setDialog } = useDialog();
 
-  const { currentClass, currentSubject } = useCourse();
+  const { currentCourse } = useCourse();
 
   const { mutate: deleteGrade } = useDeleteGrade();
 
@@ -50,8 +50,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
     isError: isErrorLoadingAverageGrades,
     data: averageGrades,
   } = useAverageGrades({
-    subjectId: currentSubject.id,
-    classId: currentClass.id,
+    courseId: currentCourse.id,
     type: selectedGradeType,
     from: filterDateRange.startDate,
     to: filterDateRange.endDate,
@@ -62,8 +61,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
     data: courseGradeEntries,
     isError: isErrorLoadingCourseGradeEntries,
   } = useCourseGradeEntries({
-    subjectId: currentSubject.id,
-    classId: currentClass.id,
+    courseId: currentCourse.id,
     type: selectedGradeType,
   });
 
@@ -197,8 +195,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
           relatedCourseGradeEntryId: params.field,
           relatedStudentId: params.id,
           currentGradeWithSign,
-          relatedSubjectId: currentSubject.id,
-          relatedClassId: currentClass.id,
+          relatedCourseId: currentCourse.id,
           gradeId: currentGrade?.id,
           gradeComment: currentGrade?.comment,
         },
@@ -226,8 +223,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
     setDialog({
       dialogComponent: CreateCourseGradeEntryDialog,
       params: {
-        subjectId: currentSubject.id,
-        classId: currentClass.id,
+        courseId: currentCourse.id,
         gradeType: selectedGradeType,
       },
     });
@@ -258,8 +254,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
             if (currentGrade !== null) {
               deleteGrade({
                 gradeId: currentGrade.id,
-                relatedClassId: currentClass.id,
-                relatedSubjectId: currentSubject.id,
+                relatedCourseId: currentCourse.id,
                 gradeType: selectedGradeType,
               });
             }

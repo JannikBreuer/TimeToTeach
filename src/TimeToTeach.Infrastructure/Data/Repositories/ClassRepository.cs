@@ -25,7 +25,14 @@ public class ClassRepository: BaseRepository<Class>, IClassRepository
             .Include(x => x.GradeWeights)
             .FirstOrDefaultAsync(expression);
     }
-
+    
+    public async Task<Class> GetIncludeGradeWeights(Expression<Func<Class, bool>> expression, bool asNoTracking)
+    {
+        return await this.GetQueryable(asNoTracking)
+            .Include(x => x.GradeWeights)
+            .FirstAsync(expression);
+    }
+    
     public async Task<Class?> FindIncludeStudentsAndGradeWeightsAsync(Expression<Func<Class, bool>> expression, bool asNoTracking)
     {
         return await this.GetQueryable(asNoTracking)

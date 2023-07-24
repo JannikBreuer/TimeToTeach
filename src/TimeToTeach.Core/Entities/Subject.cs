@@ -7,6 +7,4 @@ public class Subject : BaseEntity
     public Guid TeacherId { get; set; }
 
     public Teacher Teacher { get; set; } = null!;
-
-    public List<Class> Classes { get; set; } = null!;
 }

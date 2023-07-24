@@ -36,8 +36,6 @@ export const useDeleteClass = (props?: useDeleteClassProps) => {
         return oldData.filter((x) => x.name !== request.name);
       });
 
-      queryClient.invalidateQueries({ queryKey: ['classesBySubject'] });
-
       queryClient.invalidateQueries({
         queryKey: ['classByName', { className: request.name }],
       });

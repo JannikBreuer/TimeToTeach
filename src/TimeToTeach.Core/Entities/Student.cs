@@ -14,5 +14,5 @@ public class Student : BaseEntity
 
     public List<Grade> Grades { get; set; } = null!;
 
-    public List<Homework> Homeworks { get; set; } = null!;
+    public List<StudentHomework> StudentHomeworks { get; set; } = null!;
 }

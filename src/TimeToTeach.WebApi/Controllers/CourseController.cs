@@ -1,0 +1,54 @@
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
+using TimeToTeach.Core.Entities;
+using TimeToTeach.Core.Interfaces.Services;
+using TimeToTeach.WebApi.Models.Dtos.Course;
+using TimeToTeach.WebApi.Models.Requests;
+
+namespace TimeToTeach.WebApi.Controllers;
+
+[Microsoft.AspNetCore.Components.Route("api/courses")]
+public class CourseController : ApiControllerBase
+{
+    private readonly ICourseService courseService;
+    private readonly IMapper mapper;
+
+    public CourseController(ICourseService courseService, IMapper mapper)
+    {
+        this.courseService = courseService;
+        this.mapper = mapper;
+
+    }
+
+    [HttpGet("{courseId}")]
+    public async Task<ActionResult> Get(Guid courseId)
+    {
+        var result = await this.courseService.GetCourseAsync(courseId, this.TeacherUser.Id);
+        
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Course, CourseDto>));
+    }
+
+    [HttpGet]
+    public async Task<ActionResult> GetList()
+    {
+        var courses = await this.courseService.GetCoursesAsync(this.TeacherUser.Id);
+
+        return this.Ok(this.mapper.Map<List<CourseDto>>(courses));
+    }
+    
+    [HttpDelete("{courseId}")]
+    public async Task<ActionResult> Delete(Guid courseId)
+    {
+        await this.courseService.DeleteCourseAsync(this.TeacherUser.Id, courseId);
+
+        return this.NoContent();
+    }
+
+    [HttpPost]
+    public async Task<ActionResult> Create([FromBody] CreateCourseRequest request)
+    {
+        var result = await this.courseService.CreateCourseAsync(request.ClassId, request.SubjectId, this.TeacherUser.Id);
+
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<CourseDto>));
+    }
+}

@@ -14,9 +14,9 @@ public class CourseGradeEntryService : ICourseGradeEntryService
         this.unitOfWork = unitOfWork;
     }
     
-    public async Task<Result<List<CalculatedGradeModel>>> GetAverageGradesFromStudentsAsync(Guid teacherId, Guid subjectId, Guid classId, GradeType gradeType, DateOnly from, DateOnly to)
+    public async Task<Result<List<CalculatedGradeModel>>> GetAverageGradesFromStudentsAsync(Guid teacherId, Guid courseId, GradeType gradeType, DateOnly from, DateOnly to)
     {
-        var grades  = await this.unitOfWork.CourseGradeEntryRepository.GetGradesWithType(teacherId, gradeType, subjectId, classId,  from, to, true);
+        var grades  = await this.unitOfWork.CourseGradeEntryRepository.GetGradesWithType(teacherId, gradeType, courseId, from, to, true);
         
         var gradesTest = grades.GroupBy(x => x.StudentId).ToList();
 
@@ -24,24 +24,24 @@ public class CourseGradeEntryService : ICourseGradeEntryService
             .Select(g => new CalculatedGradeModel(g.Key,  (int)Math.Round(g.Average(x => x.GradePoints)))).ToList());
     }
 
-    public async Task<Result<List<GradeSummary>>> GetGradeSummaries(Guid teacherId, Guid subjectId, Guid classId, DateOnly from, DateOnly to)
+    public async Task<Result<List<GradeSummary>>> GetGradeSummaries(Guid teacherId, Guid courseId, DateOnly from, DateOnly to)
     {
-        var currentClass = await this.unitOfWork.ClassRepository.FindIncludeGradeWeights(x => x.Id == classId && x.TeacherId == teacherId, true);
+        var course = await this.unitOfWork.CourseRepository.FindIncludeClassAsync(x => x.Id == courseId, true);
 
-        if (currentClass == null)
+        if (course == null)
         {
-            return new Result<List<GradeSummary>>(ResultStatus.Invalid, $"Couldn't find the class with the id '{classId}'.");
+            return new Result<List<GradeSummary>>(ResultStatus.Invalid, $"Couldn't find the course with the id '{courseId}'.");
         }
         
-        GradeWeight oralGradeWeight = currentClass.GradeWeights.Single(x => x.Type == GradeWeightType.Oral);
+        var oralGradeWeight = course.Class.GradeWeights.Single(x => x.Type == GradeWeightType.Oral);
 
-        GradeWeight writtenGradeWeight = currentClass.GradeWeights.Single(x => x.Type == GradeWeightType.Written);
+        var writtenGradeWeight = course.Class.GradeWeights.Single(x => x.Type == GradeWeightType.Written);
 
-        var oralAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, subjectId, classId, GradeType.Oral, from, to);
+        var oralAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, courseId, GradeType.Oral, from, to);
 
-        var writtenAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, subjectId, classId, GradeType.Written, from, to);
+        var writtenAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, courseId, GradeType.Written, from, to);
 
-        var deliveryAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, subjectId, classId, GradeType.Delivery, from, to);
+        var deliveryAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, courseId, GradeType.Delivery, from, to);
         
         if (oralAverageGrades.Value == null)
         {
@@ -79,30 +79,21 @@ public class CourseGradeEntryService : ICourseGradeEntryService
         return new Result<List<GradeSummary>>(gradeSummaries);
     }
 
-    public async Task<Result<CourseGradeEntry>> CreateAsync(Guid classId, Guid subjectId, Guid teacherId, string displayName, GradeType type, DateOnly createdAt)
+    public async Task<Result<CourseGradeEntry>> CreateAsync(Guid courseId, Guid teacherId, string displayName, GradeType type, DateOnly createdAt)
     {
-        var existingSubject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.Id == subjectId && x.TeacherId == teacherId, true);
-
-        if (existingSubject == null)
-        {
-            return new Result<CourseGradeEntry>(ResultStatus.Invalid,
-                $"A subject with the id '{subjectId}' doesn't exist.");
-        }
-
-        var existingClass = await this.unitOfWork.ClassRepository.FindAsync(x => x.Id == classId && x.TeacherId == teacherId, true);
+        var existingCourse = await this.unitOfWork.CourseRepository.FindAsync(x => x.Id == courseId && x.TeacherId == teacherId, true);
         
-        if (existingClass == null)
+        if (existingCourse == null)
         {
             return new Result<CourseGradeEntry>(ResultStatus.Invalid,
-                $"A class with the id '{classId}' doesn't exist.");
+                $"A course with the id '{courseId}' doesn't exist.");
         }
         
         // Todo: Check if displayName should be unique per course
         
         var newCourseGradeEntry = await this.unitOfWork.CourseGradeEntryRepository.AddAsync(new CourseGradeEntry
         {
-            ClassId = classId,
-            SubjectId = subjectId,
+            CourseId = courseId,
             DisplayName = displayName,
             Type = type,
             CreateAtFilterDate = createdAt
@@ -113,7 +104,7 @@ public class CourseGradeEntryService : ICourseGradeEntryService
         return new Result<CourseGradeEntry>(newCourseGradeEntry);
     }
 
-    public async Task<IList<CourseGradeEntry>> GetListWithGradesByType(Guid classId, Guid subjectId, Guid teacherId, GradeType type)
+    public async Task<IList<CourseGradeEntry>> GetListWithGradesByType(Guid courseId, Guid teacherId, GradeType type)
     {
         var fromFilter = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(-12));
 
@@ -121,7 +112,7 @@ public class CourseGradeEntryService : ICourseGradeEntryService
         
         return await this.unitOfWork.CourseGradeEntryRepository
             .FindMultipleIncludeGradesAsync(x =>
-                x.Class.TeacherId == teacherId && x.Type == type && x.SubjectId == subjectId && x.ClassId == classId && x.CreateAtFilterDate >= fromFilter && x.CreateAtFilterDate <= currentDate, true);
+                x.Course.TeacherId == teacherId && x.Type == type && x.CourseId == courseId && x.CreateAtFilterDate >= fromFilter && x.CreateAtFilterDate <= currentDate, true);
 
     }
 

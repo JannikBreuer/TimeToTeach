@@ -87,21 +87,16 @@ public class ClassService : IClassService
 
     public async Task DeleteAsync(string name, Guid teacherId)
     {
-        // Delete all grades that are related with this class
-        await this.unitOfWork.CourseGradeEntryRepository.DeleteAsync(x => x.Class.Name == name);
+        var classToDelete = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == name, false);
 
-        await this.unitOfWork.ClassRepository.DeleteAsync(x => x.Name == name && x.TeacherId == teacherId);
+        if (classToDelete == null)
+        {
+            return;
+        }
 
-        await this.unitOfWork.SaveChangesAsync();
-    }
-
-    public async Task DeleteClassesAsync(IList<Class> classesToDelete)
-    {
-        var classNames = classesToDelete.Select(x => x.Name);
-
-        await this.unitOfWork.CourseGradeEntryRepository.DeleteAsync(x => classNames.Contains(x.Class.Name));
-
-        this.unitOfWork.ClassRepository.DeleteRange(classesToDelete);
+        await this.unitOfWork.CourseRepository.DeleteAsync(x => x.ClassId == classToDelete.Id);
+        
+        this.unitOfWork.ClassRepository.Delete(classToDelete);
 
         await this.unitOfWork.SaveChangesAsync();
     }

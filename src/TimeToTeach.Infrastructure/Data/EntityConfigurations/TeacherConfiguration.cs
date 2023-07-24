@@ -15,5 +15,7 @@ public class TeacherConfiguration : IEntityTypeConfiguration<Teacher>
         builder.HasMany(x => x.Students).WithOne(x => x.Teacher).OnDelete(DeleteBehavior.Restrict);
 
         builder.HasMany(x => x.Subjects).WithOne(x => x.Teacher).OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasMany(x => x.Courses).WithOne(x => x.Teacher).OnDelete(DeleteBehavior.Restrict);
     }
 }

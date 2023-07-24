@@ -6,7 +6,7 @@ namespace TimeToTeach.Core.Interfaces.Repositories;
 
 public interface ICourseGradeEntryRepository : IBaseRepository<CourseGradeEntry>
 {
-    Task<List<Grade>> GetGradesWithType(Guid teacherId, GradeType gradeType, Guid subjectId, Guid classId, DateOnly from, DateOnly to, bool asNoTracking);
+    Task<List<Grade>> GetGradesWithType(Guid teacherId, GradeType gradeType, Guid courseId, DateOnly from, DateOnly to, bool asNoTracking);
     
     Task<IList<CourseGradeEntry>> FindMultipleIncludeGradesAsync(Expression<Func<CourseGradeEntry, bool>> expression, bool asNoTracking);
 

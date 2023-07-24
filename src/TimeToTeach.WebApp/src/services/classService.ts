@@ -9,7 +9,7 @@ import { Student } from '../types/my/student';
 const classBaseUrl = '/classes';
 
 export function createClass(props: CreateClassProps) {
-  return httpClient.post<ClassWithStudents>(`${classBaseUrl}`, {
+  return httpClient.post<ClassWithStudents>(classBaseUrl, {
     ...props,
   });
 }

@@ -2,14 +2,12 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import * as gradeApi from '../../../services/gradeService';
 import { GradeType } from '../../../types/my/gradeType';
-import { Grade } from '../../../types/my/grade';
 import { CourseGradeEntry } from '../../../types/my/courseGradeEntry';
 
 export type DeleteGradeProps = {
   gradeId: string;
-  relatedClassId: string;
   gradeType: GradeType;
-  relatedSubjectId: string;
+  relatedCourseId: string;
 };
 
 const deleteGrade = async (props: DeleteGradeProps) => {
@@ -26,8 +24,7 @@ export const useDeleteGrade = () => {
         [
           'courseGradeEntries',
           {
-            subjectId: request.relatedSubjectId,
-            classId: request.relatedClassId,
+            courseId: request.relatedCourseId,
             type: request.gradeType,
           },
         ],

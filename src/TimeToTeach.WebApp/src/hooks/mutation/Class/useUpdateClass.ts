@@ -30,8 +30,6 @@ export const useUpdateClass = (props?: UseUpdateClassProps) => {
         props.onSuccessCallback();
       }
 
-      queryClient.invalidateQueries({ queryKey: ['classesBySubject'] });
-
       queryClient.invalidateQueries({
         queryKey: ['classByName', { className: request.currentClassName }],
       });

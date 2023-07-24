@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
-using TimeToTeach.WebApi.Models.Dtos.Class;
 using TimeToTeach.WebApi.Models.Dtos.Subject;
 using TimeToTeach.WebApi.Models.Requests;
 
@@ -61,29 +60,5 @@ public class SubjectController : ApiControllerBase
         var result = await this.subjectService.RenameSubjectAsync(name, request.NewName, this.TeacherUser.Id);
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Subject, SubjectDto>));
-    }
-
-    [HttpGet("{subjectName}/classes")]
-    public async Task<ActionResult> GetClassesFromSubject([FromRoute] string subjectName)
-    {
-        var result = await this.subjectService.GetClassesFromSubjectAsync(subjectName, this.TeacherUser.Id);
-
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<IList<Class>, IList<ClassDto>>));
-    }
-
-    [HttpPut("{name}/classes")]
-    public async Task<ActionResult> AddClass([FromRoute] string name, AddClassToSubjectRequest request)
-    {
-        var result = await this.subjectService.AddClassesToSubjectAsync(name, request.ClassNames, this.TeacherUser.Id);
-
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Subject, SubjectWithClassesDto>));
-    }
-
-    [HttpDelete("{name}/classes/{className}")]
-    public async Task<ActionResult> RemoveClass([FromRoute] string name, [FromRoute] string className)
-    {
-        var result = await this.subjectService.RemoveClassFromSubjectAsync(name, className, this.TeacherUser.Id);
-
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Subject, SubjectWithClassesDto>));
     }
 }

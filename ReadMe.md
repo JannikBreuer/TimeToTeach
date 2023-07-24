@@ -13,6 +13,7 @@
 
 # Todos:
 
+2. Todo: Dem User eine Möglichkeit zu geben, CourseGradeEntries zu löschen (aktuell nicht möglich)
 3. Hausaufgaben zählen nicht mit zur Noten, aber bei der Entnotenübersicht, will man wissen, wie oft ein Student eine Hausaufgabe vergessen hat.
 4. Was soll passieren, wenn ein Schüler nicht mehr zu einer Klasse gehört? Sollen dann alle Einträge für ihn gelöscht werden?
    5. Wenn ja --> Muss das noch implementiert werden

@@ -13,4 +13,6 @@ public interface IClassRepository : IBaseRepository<Class>
     Task<Class?> FindIncludeStudents(Expression<Func<Class, bool>> expression, bool asNoTracking);
     
     Task<Class?> FindIncludeStudentsAndGradeWeightsAsync(Expression<Func<Class, bool>> expression, bool asNoTracking);
+
+    Task<Class> GetIncludeGradeWeights(Expression<Func<Class, bool>> expression, bool asNoTracking);
 }

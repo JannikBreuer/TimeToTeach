@@ -11,7 +11,6 @@ public class HomeworkConfiguration: IEntityTypeConfiguration<Homework>
         builder.Property(x => x.Title).IsRequired();
 
         builder.HasOne(x => x.SchoolHour);
-        
         // Todo: Finish this one
     }
 }

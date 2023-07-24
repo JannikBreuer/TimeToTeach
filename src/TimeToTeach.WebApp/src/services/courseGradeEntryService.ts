@@ -5,11 +5,10 @@ import { CalculatedGrade } from '../types/my/averageGrade';
 import { CourseGradeEntry } from '../types/my/courseGradeEntry';
 import { GradeSummary } from '../types/my/gradeSummary';
 import { GradeType } from '../types/my/gradeType';
-import { UseGradeSummariesProps } from '../hooks/queries/useGradeSummaries';
 
 export function getCourseGradeEntries(request: UseCourseGradeEntriesProps) {
   return httpClient.get<CourseGradeEntry[]>(
-    getCourseGradeEntryBaseUrl(request.subjectId, request.classId),
+    getCourseGradeEntryBaseUrl(request.courseId),
     {
       params: {
         type: request.type,
@@ -22,16 +21,12 @@ type getAverageGradesProps = {
   type: GradeType;
   from: string;
   to: string;
-  subjectId: string;
-  classId: string;
+  courseId: string;
 };
 
 export function getAverageGrades(request: getAverageGradesProps) {
   return httpClient.get<CalculatedGrade[]>(
-    `${getCourseGradeEntryBaseUrl(
-      request.subjectId,
-      request.classId,
-    )}/average-grades`,
+    `${getCourseGradeEntryBaseUrl(request.courseId)}/average-grades`,
     {
       params: {
         type: request.type,
@@ -45,13 +40,12 @@ export function getAverageGrades(request: getAverageGradesProps) {
 type getGradeSummaries = {
   from: string;
   to: string;
-  subjectId: string;
-  classId: string;
+  courseId: string;
 };
 
 export function getGradeSummaries(request: getGradeSummaries) {
   return httpClient.get<GradeSummary[]>(
-    `${getCourseGradeEntryBaseUrl(request.subjectId, request.classId)}/summary`,
+    `${getCourseGradeEntryBaseUrl(request.courseId)}/summary`,
     {
       params: {
         from: request.from,
@@ -63,7 +57,7 @@ export function getGradeSummaries(request: getGradeSummaries) {
 
 export function createCourseGradeEntry(request: CreateCourseGradeEntryProps) {
   return httpClient.post<CourseGradeEntry>(
-    getCourseGradeEntryBaseUrl(request.subjectId, request.classId),
+    getCourseGradeEntryBaseUrl(request.courseId),
     {
       displayName: request.displayName,
       type: request.type,
@@ -72,6 +66,6 @@ export function createCourseGradeEntry(request: CreateCourseGradeEntryProps) {
   );
 }
 
-function getCourseGradeEntryBaseUrl(subjectId: string, classId: string) {
-  return `/subjects/${subjectId}/classes/${classId}/course-grade-entries`;
+function getCourseGradeEntryBaseUrl(courseId: string) {
+  return `/coruses/${courseId}/course-grade-entries`;
 }

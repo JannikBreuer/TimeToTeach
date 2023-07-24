@@ -11,10 +11,8 @@ public class CourseGradeEntryConfiguration : IEntityTypeConfiguration<CourseGrad
 {
     public void Configure(EntityTypeBuilder<CourseGradeEntry> builder)
     {
-        builder.HasOne(x => x.Class);
+        builder.HasOne(x => x.Course);
 
-        builder.HasOne(x => x.Subject);
-        
         builder.Property(g => g.Type).HasConversion(new EnumToStringConverter<GradeType>());
 
         builder.Property(g => g.CreateAtFilterDate).HasConversion<DateOnlyConverter>();

@@ -6,11 +6,7 @@ public class Homework : BaseEntity
 
     public SchoolHour SchoolHour { get; set; } = null!;
     
-    public Guid SubjectId { get; set; }
-    
-    public Guid ClassId { get; set; }
-    
     public string Title { get; set; } = null!;
     
-    public List<Student> Students { get; set; } = null!;
+    public List<StudentHomework> StudentHomeworks { get; set; } = null!;
 }

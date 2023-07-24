@@ -9,18 +9,20 @@ import { useParams } from 'react-router-dom';
 
 import { ClassDetail } from '../types/my/class';
 import { Subject } from '../types/my/subject';
-import { useClassByName } from '../hooks/queries/useClassByName';
-import { useSubjectByName } from '../hooks/queries/useSubjectByName';
-import { ClassGeneralInfo } from '../types/my/classGeneralInfo';
+import { Course } from '../types/my/course';
+import { UseCourseById } from '../hooks/queries/useCourseById';
 
 type CourseContextProps = {
-  currentClass: ClassGeneralInfo;
-  currentSubject: Subject;
+  currentCourse: Course;
 };
 
 export const CourseContext = createContext<CourseContextProps>({
-  currentClass: { id: '', name: '' },
-  currentSubject: { createdAt: '', id: '', name: '' },
+  currentCourse: {
+    id: '',
+    class: { name: '', id: '' },
+    subject: { name: '', id: '', createdAt: '' },
+    createdAt: '',
+  },
 });
 
 export function useCourse(): CourseContextProps {
@@ -36,36 +38,27 @@ export function useCourse(): CourseContextProps {
 export const CourseProvider: FunctionComponent<PropsWithChildren> = ({
   children,
 }) => {
-  const { className, subjectName } = useParams();
+  const { courseId } = useParams();
 
-  if (!className || !subjectName) {
+  if (!courseId) {
     throw new Error(
       'The course provider can not be used outside of the subject/class route!',
     );
   }
 
   const {
-    data: receivedClass,
-    isLoading: isLoadingClass,
-    isError: isErrorClass,
-  } = useClassByName(className);
-
-  const {
-    data: receivedSubject,
-    isLoading: isLoadingSubject,
-    isError: isErrorSubject,
-  } = useSubjectByName(subjectName);
-
-  const isLoading = isLoadingSubject || isLoadingClass;
+    data: receivedCourse,
+    isLoading: isLoadingCourse,
+    isError: isErrorLoadingCourse,
+  } = UseCourseById({ courseId });
 
   return (
     <CourseContext.Provider
       value={{
-        currentClass: receivedClass as ClassDetail,
-        currentSubject: receivedSubject as Subject,
+        currentCourse: receivedCourse as Course,
       }}
     >
-      {!isLoading ? (
+      {!isLoadingCourse ? (
         children
       ) : (
         // Todo: Redirect to error page if isError is true.

@@ -13,5 +13,7 @@ public class Teacher : BaseEntity
 
     public List<Subject> Subjects { get; set; } = null!;
 
+    public List<Course> Courses { get; set; } = null!;
+    
     public List<Student> Students { get; set; } = null!;
 }

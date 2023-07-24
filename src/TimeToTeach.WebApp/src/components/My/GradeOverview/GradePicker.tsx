@@ -24,8 +24,7 @@ type SelectedGrade = {
   gradeComment: string | null;
   gradeId: string | null;
   gradeType: GradeType;
-  relatedClassId: string;
-  relatedSubjectId: string;
+  relatedCourseId: string;
 };
 
 type GradePickerProps = {

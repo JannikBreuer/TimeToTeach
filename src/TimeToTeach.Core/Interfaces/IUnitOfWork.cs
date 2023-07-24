@@ -11,7 +11,8 @@ public interface IUnitOfWork
     IClassRepository ClassRepository { get; }
     ISubjectRepository SubjectRepository { get; }
     IStudentRepository StudentRepository { get; }
-    
+    ICourseRepository CourseRepository { get; }
+
 
     Task<int> SaveChangesAsync();
 }
