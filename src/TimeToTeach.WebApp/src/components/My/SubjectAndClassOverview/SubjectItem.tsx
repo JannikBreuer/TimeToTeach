@@ -19,23 +19,29 @@ import { useDialog } from '../../../providers/DialogContext';
 import { ClassItem } from './ClassItem';
 import { RenameSubjectDialog } from './Dialogs/RenameSubjectDialog';
 import { DeleteSubjectDialog } from './Dialogs/DeleteSubjectDialog';
+import { useCourses } from '../../../hooks/queries/useCourses';
+import { ClassDetail } from '../../../types/my/class';
 
 type SubjectItemProps = {
   subject: Subject;
-  existingSubjectNames: string[];
-  existingClassNames: string[];
+  existingSubjects: Subject[];
+  existingClasses: ClassDetail[];
 };
 
 export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
   subject,
-  existingSubjectNames,
-  existingClassNames,
+  existingSubjects,
+  existingClasses,
 }) => {
+
   const {
-    data: existingSubjectClasses,
-    isLoading: isLoadingExistingSubjectClasses,
-    isError: isErrorLoadingExistingSubjectClasses,
-  } = useClassesBySubject(subject.name);
+    data: courses,
+    isLoading: isLoadingCourses,
+    isError: isErrorLoadingCourses
+  } = useCourses();
+
+
+  // Todo get courses and via courses find out which class belongs to which subject
 
   const { setDialog } = useDialog();
 
@@ -43,8 +49,7 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
 
   useEffect(() => {
     if (
-      !isLoadingExistingSubjectClasses &&
-      !isErrorLoadingExistingSubjectClasses
+      !isLoadingCourses
     ) {
       const existingSubjectClassNames = existingSubjectClasses.map(
         (x) => x.name,

@@ -4,6 +4,7 @@ import { useSubjects } from '../../../hooks/queries/useSubjects';
 import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
 
 import { SubjectItem } from './SubjectItem';
+import { useClasses } from '../../../hooks/queries/useClasses';
 
 export const SubjectOverview = () => {
   const {
@@ -12,22 +13,29 @@ export const SubjectOverview = () => {
     isError: isErrorLoadingSubjects,
   } = useSubjects();
 
+  const {
+    data: classes,
+    isLoading: isLoadingClasses,
+    isError: isErrorLoadingClasses,
+  } = useClasses();
+
   return (
     <Box>
       <Typography sx={{ color: 'primary.dark', mb: 2 }} variant="h4">
         Subjects:
       </Typography>
-      {isLoadingSubjects ? (
+      {isLoadingSubjects || isLoadingClasses ? (
         <Skeleton />
-      ) : isErrorLoadingSubjects ? (
-        <ContentLoadingError errorMessage="Something went wrong while loading the subjects" />
+      ) : isErrorLoadingSubjects || isErrorLoadingClasses ? (
+        <ContentLoadingError errorMessage="Something went wrong while loading the classes & subjects" />
       ) : subjects.length > 0 ? (
         <Grid direction="column" spacing={3} container>
           {subjects.map((subject) => (
             <SubjectItem
               key={subject.name}
-              existingSubjectNames={subjects.map((x) => x.name)}
+              existingSubjects={subjects}
               subject={subject}
+              existingClasses={classes}
             />
           ))}
         </Grid>
