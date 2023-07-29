@@ -1,9 +1,9 @@
 import { FunctionComponent } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { useRemoveClassFromSubject } from '../../../../hooks/mutation/Subject/useRemoveClassFromSubject';
 import { useDialog } from '../../../../providers/DialogContext';
 import { SimpleFormDialog } from '../../../Common/Dialog/SimpleFormDialog';
+import { useDeleteCourse } from '../../../../hooks/mutation/Course/useDeleteCourse';
 
 type RemoeClassFromSubjectDialogProps = {
   className: string;
@@ -20,12 +20,12 @@ export const RemoveClassFromSubjectDialog: FunctionComponent<
     closeDialog();
   };
 
-  const { mutate: removeClass, isLoading } = useRemoveClassFromSubject({
+  const { mutate: deleteCourse, isLoading } = useDeleteCourse({
     onSuccessCallback: onSuccess,
   });
 
   const onSubmit = handleSubmit(() => {
-    removeClass({ className, subjectname: correspondingSubjectName });
+    deleteCourse({ className, subjectName: correspondingSubjectName });
   });
 
   return (

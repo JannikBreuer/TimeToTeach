@@ -21,6 +21,12 @@ public class CourseService : ICourseService
             .FindMultipleAsync(x => x.TeacherId == teacherId, true)).ToList();
     }
     
+    public async Task<List<Course>> GetCoursesBySubjectAsync(Guid teacherId, string subjectName)
+    {
+        return (await this.unitOfWork.CourseRepository
+            .FindMultipleAsync(x => x.TeacherId == teacherId && x.Subject.Name == subjectName, true)).ToList();
+    }
+    
     public async Task<Result<Course>> GetCourseAsync(Guid courseId, Guid teacherId)
     {
         var existingCourse = await this.unitOfWork.CourseRepository.FindAsync(x => x.Id == courseId && x.TeacherId == teacherId, true);
@@ -83,6 +89,18 @@ public class CourseService : ICourseService
     public async Task DeleteCourseAsync(Guid teacherId, Guid courseId)
     {
         var existingCourse = await this.unitOfWork.CourseRepository.FindAsync(x => x.TeacherId == teacherId && x.Id == courseId, false);
+
+        if (existingCourse == null)
+        {
+            return;
+        }
+
+        this.unitOfWork.CourseRepository.Delete(existingCourse);
+    }
+    
+    public async Task DeleteCourseAsync(Guid teacherId, string className, string subjectName)
+    {
+        var existingCourse = await this.unitOfWork.CourseRepository.FindAsync(x => x.TeacherId == teacherId && x.Subject.Name == subjectName && x.Class.Name == className, false);
 
         if (existingCourse == null)
         {

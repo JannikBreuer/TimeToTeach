@@ -17,15 +17,14 @@ export const EndGradeGrid: FunctionComponent<EndGradeGridProps> = ({
   filterDateRange,
   existingStudents,
 }) => {
-  const { currentClass, currentSubject } = useCourse();
+  const { currentCourse } = useCourse();
 
   const {
     isLoading: isLoadingGradeSummaries,
     isError: isErrorLoadingGradeSummaries,
     data: gradeSummaries,
   } = useGradeSummaries({
-    subjectId: currentSubject.id,
-    classId: currentClass.id,
+    courseId: currentCourse.id,
     from: filterDateRange.startDate,
     to: filterDateRange.endDate,
   });

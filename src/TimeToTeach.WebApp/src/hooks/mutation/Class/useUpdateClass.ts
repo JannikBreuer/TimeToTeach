@@ -58,12 +58,8 @@ export const useUpdateClass = (props?: UseUpdateClassProps) => {
 
       queryClient.invalidateQueries(['students']);
 
-      // Invalidate gradeSummaries if grade weight change.
-      // Todo: (Maybe only invalidate this query if )
-      queryClient.invalidateQueries([
-        'gradeSummaries',
-        { classId: updatedClass.id },
-      ]);
+      // Invalidate gradeSummaries if grade weight change. (Maybe also if the students have changed)
+      queryClient.invalidateQueries(['gradeSummaries']);
     },
   });
 };

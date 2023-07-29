@@ -10,8 +10,12 @@ public interface ICourseService
     Task<Result<Course>> GetCourseAsync(Guid courseId, Guid teacherId);
 
     Task<List<Course>> GetCoursesAsync(Guid teacherId);
+
+    Task<List<Course>> GetCoursesBySubjectAsync(Guid teacherId, string subjectName);
     
     Task<Result<Course>> CreateCourseAsync(Guid classId, Guid subjectId, Guid teacherId);
     
     Task DeleteCourseAsync(Guid teacherId, Guid courseId);
+
+    Task DeleteCourseAsync(Guid teacherId, string className, string subjectName);
 }

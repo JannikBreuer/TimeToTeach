@@ -48,7 +48,7 @@ const InfoBox: FunctionComponent<InfoBoxProps> = ({
 };
 
 export const CourseSideBar = () => {
-  const { currentClass, currentSubject } = useCourse();
+  const { currentCourse } = useCourse();
 
   const menuItems = useMemo(() => {
     return [
@@ -90,8 +90,8 @@ export const CourseSideBar = () => {
       menuItems={menuItems}
       topInfoBox={
         <InfoBox
-          className={currentClass.name}
-          subjectName={currentSubject.name}
+          className={currentCourse.class.name}
+          subjectName={currentCourse.subject.name}
         />
       }
     />

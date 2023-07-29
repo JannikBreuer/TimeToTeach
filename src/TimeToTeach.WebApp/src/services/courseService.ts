@@ -26,8 +26,13 @@ export function createCourse(classId: string, subjectId: string) {
   });
 }
 
-export function deleteCourse(courseId: string) {
-  return httpClient.delete(`${courseBaseUrl}/${courseId}`);
+export function deleteCourse(className: string, subjectName: string) {
+  return httpClient.delete(`${courseBaseUrl}/`, {
+    params: {
+      subjectName,
+      className,
+    },
+  });
 }
 
 export function getCourses() {

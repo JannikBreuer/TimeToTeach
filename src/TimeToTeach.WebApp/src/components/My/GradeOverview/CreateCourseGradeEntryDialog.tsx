@@ -13,14 +13,13 @@ import { GradeType } from '../../../types/my/gradeType';
 import { DatePicker } from '../../Common/Picker/DatePicker';
 
 type CreateCourseGradeEntryDialogProps = {
-  subjectId: string;
-  classId: string;
+  courseId: string;
   gradeType: GradeType;
 };
 
 export const CreateCourseGradeEntryDialog: FunctionComponent<
   CreateCourseGradeEntryDialogProps
-> = ({ subjectId, classId, gradeType }) => {
+> = ({ courseId, gradeType }) => {
   const { closeDialog } = useDialog();
 
   const onSuccess = () => {
@@ -38,8 +37,7 @@ export const CreateCourseGradeEntryDialog: FunctionComponent<
     control,
   } = useForm<CreateCourseGradeEntryProps>({
     defaultValues: {
-      subjectId,
-      classId,
+      courseId,
       type: gradeType,
       createdAt: dayjs(),
     },

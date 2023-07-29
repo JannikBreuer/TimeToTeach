@@ -5,8 +5,7 @@ import * as courseGradeEntryService from '../../services/courseGradeEntryService
 import { GradeSummary } from '../../types/my/gradeSummary';
 
 export type UseGradeSummariesProps = {
-  subjectId: string;
-  classId: string;
+  courseId: string;
   from: Dayjs;
   to: Dayjs;
 };
@@ -14,8 +13,7 @@ export type UseGradeSummariesProps = {
 type GradeSummariesKey = [
   key: string,
   deps: {
-    subjectId: string;
-    classId: string;
+    courseId: string;
     from: string;
     to: string;
   },
@@ -25,11 +23,10 @@ const fetchGradeSummaries: QueryFunction<
   GradeSummary[],
   GradeSummariesKey
 > = async ({ queryKey }) => {
-  const [, { subjectId, classId, from, to }] = queryKey;
+  const [, { courseId, from, to }] = queryKey;
 
   const { data } = await courseGradeEntryService.getGradeSummaries({
-    subjectId,
-    classId,
+    courseId,
     from,
     to,
   });
@@ -42,8 +39,7 @@ export const useGradeSummaries = (props: UseGradeSummariesProps) => {
     [
       'gradeSummaries',
       {
-        subjectId: props.subjectId,
-        classId: props.classId,
+        courseId: props.courseId,
         from: props.from.formatDateOnly(),
         to: props.to.formatDateOnly(),
       },

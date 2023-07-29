@@ -5,8 +5,6 @@ public class Class : BaseEntity
     public string Name { get; set; } = null!;
 
     public IList<Student> Students { get; set; } = null!;
-
-    public IList<Subject>Subjects { get; set; } = null!;
     
     public Guid TeacherId { get; set; }
 

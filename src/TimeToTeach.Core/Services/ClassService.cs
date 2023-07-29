@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using TimeToTeach.Core.Entities;
+﻿using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
@@ -10,11 +9,13 @@ public class ClassService : IClassService
 {
     private readonly IUnitOfWork unitOfWork;
     private readonly IGradeWeightService gradeWeightService;
+    private readonly ICourseService courseService;
 
-    public ClassService(IUnitOfWork unitOfWork, IGradeWeightService gradeWeightService)
+    public ClassService(IUnitOfWork unitOfWork, IGradeWeightService gradeWeightService, ICourseService courseService)
     {
         this.unitOfWork = unitOfWork;
         this.gradeWeightService = gradeWeightService;
+        this.courseService = courseService;
     }
 
     public async Task<Result<IList<Class>>> GetList(Guid teacherId)
@@ -54,8 +55,8 @@ public class ClassService : IClassService
         var newClass = new Class
         {
             Name = name,
-            Subjects = existingSubjects,
-            TeacherId = teacherId
+            TeacherId = teacherId,
+            Id = Guid.NewGuid()
         };
 
         var result = await this.UpdateStudentsFromClassAsync(teacherId, studentIds, newClass);
@@ -77,6 +78,15 @@ public class ClassService : IClassService
             Percent = x.Percent,
             Type = x.Type
         }).ToList();
+
+
+        if (subjectNames.Count > 0)
+        {
+            foreach (var subject in existingSubjects)
+            {
+                await this.courseService.CreateCourseAsync(newClass.Id, subject.Id, teacherId);
+            }
+        }
         
         await this.unitOfWork.ClassRepository.AddAsync(newClass);
 

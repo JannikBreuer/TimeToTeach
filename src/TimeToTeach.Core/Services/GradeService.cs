@@ -27,7 +27,7 @@ public class GradeService : IGradeService
         var student = await this.unitOfWork.StudentRepository
             .FindAsync(x => x.TeacherId == request.TeacherId &&
                             x.Id == request.RelatedStudentId &&
-                            x.Classes.Any(c => c.Id == courseGradeEntry.Course.ClassId && c.Subjects.Any(s => s.Id == courseGradeEntry.Course.SubjectId)), asNoTracking: true);
+                            x.Classes.Any(c => c.Id == courseGradeEntry.Course.ClassId), asNoTracking: true);
 
         if (student == null)
         {

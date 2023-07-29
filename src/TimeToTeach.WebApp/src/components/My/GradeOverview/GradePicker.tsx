@@ -57,8 +57,7 @@ export const GradePicker: FunctionComponent<GradePickerProps> = ({
       relatedCourseGradeEntryId: selectedGrade.relatedCourseGradeEntryId,
       gradeType: selectedGrade.gradeType,
       gradePoints: getGradePointsByGradeWithSign(selectedGradeWithSign),
-      relatedClassId: selectedGrade.relatedClassId,
-      relatedSubjectId: selectedGrade.relatedSubjectId,
+      relatedCourseId: selectedGrade.relatedCourseId,
       relatedStudentId: selectedGrade.relatedStudentId,
       comment: data.newComment,
     });

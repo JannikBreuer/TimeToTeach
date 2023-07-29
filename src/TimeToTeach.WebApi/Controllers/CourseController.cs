@@ -7,7 +7,7 @@ using TimeToTeach.WebApi.Models.Requests;
 
 namespace TimeToTeach.WebApi.Controllers;
 
-[Microsoft.AspNetCore.Components.Route("api/courses")]
+[Route("api/courses")]
 public class CourseController : ApiControllerBase
 {
     private readonly ICourseService courseService;
@@ -36,10 +36,26 @@ public class CourseController : ApiControllerBase
         return this.Ok(this.mapper.Map<List<CourseDto>>(courses));
     }
     
+    [HttpGet("list-by-subject")]
+    public async Task<ActionResult> GetList(string subjectName)
+    {
+        var courses = await this.courseService.GetCoursesBySubjectAsync(this.TeacherUser.Id, subjectName);
+
+        return this.Ok(this.mapper.Map<List<CourseDto>>(courses));
+    }
+
     [HttpDelete("{courseId}")]
     public async Task<ActionResult> Delete(Guid courseId)
     {
         await this.courseService.DeleteCourseAsync(this.TeacherUser.Id, courseId);
+
+        return this.NoContent();
+    }
+    
+    [HttpDelete]
+    public async Task<ActionResult> Delete(DeleteCourseRequest request)
+    {
+        await this.courseService.DeleteCourseAsync(this.TeacherUser.Id, request.ClassName, request.SubjectName);
 
         return this.NoContent();
     }

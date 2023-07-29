@@ -19,7 +19,7 @@ enum GradeSummaryType {
 }
 
 export const GradeOverview = () => {
-  const { currentClass } = useCourse();
+  const { currentCourse } = useCourse();
 
   const [selectedGradeType, setSelectedGradeType] = useState<
     GradeType | GradeSummaryType
@@ -40,7 +40,7 @@ export const GradeOverview = () => {
     isLoading: isLoadingStudents,
     data: retrievedStudents,
     isError: isErrorLoadingStudents,
-  } = useStudentsByClass(currentClass.name);
+  } = useStudentsByClass(currentCourse.class.name);
 
   if (isErrorLoadingStudents) {
     return <ContentLoadingError errorMessage="Failed loading students." />;
@@ -52,9 +52,7 @@ export const GradeOverview = () => {
 
   return (
     <PersonalContainer title="Grades">
-      <Box
-        sx={{ display: 'flex', justifyContent: 'space-between', marginTop: 5 }}
-      >
+      <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
         <Tabs value={selectedGradeType} onChange={handleTabChange}>
           <Tab label="Oral" value={GradeType.Oral} />
           <Tab label="Written" value={GradeType.Written} />

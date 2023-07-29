@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace TimeToTeach.Migrations.Migrations
 {
     /// <inheritdoc />
-    public partial class AddNewCourseTable : Migration
+    public partial class AddNewClassBookTables : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -107,19 +107,12 @@ namespace TimeToTeach.Migrations.Migrations
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     SchoolHourId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    CourseId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Homework", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Homework_Course_CourseId",
-                        column: x => x.CourseId,
-                        principalTable: "Course",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Homework_SchoolHour_SchoolHourId",
                         column: x => x.SchoolHourId,
@@ -129,24 +122,27 @@ namespace TimeToTeach.Migrations.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "HomeworkStudent",
+                name: "StudentHomework",
                 columns: table => new
                 {
-                    HomeworksId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    StudentsId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    StudentId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    HomeworkId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CompletionStatus = table.Column<int>(type: "int", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_HomeworkStudent", x => new { x.HomeworksId, x.StudentsId });
+                    table.PrimaryKey("PK_StudentHomework", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_HomeworkStudent_Homework_HomeworksId",
-                        column: x => x.HomeworksId,
+                        name: "FK_StudentHomework_Homework_HomeworkId",
+                        column: x => x.HomeworkId,
                         principalTable: "Homework",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_HomeworkStudent_Student_StudentsId",
-                        column: x => x.StudentsId,
+                        name: "FK_StudentHomework_Student_StudentId",
+                        column: x => x.StudentId,
                         principalTable: "Student",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -174,26 +170,26 @@ namespace TimeToTeach.Migrations.Migrations
                 column: "TeacherId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Homework_CourseId",
-                table: "Homework",
-                column: "CourseId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Homework_SchoolHourId",
                 table: "Homework",
                 column: "SchoolHourId",
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_HomeworkStudent_StudentsId",
-                table: "HomeworkStudent",
-                column: "StudentsId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_SchoolHour_CourseId_Date_Hour",
                 table: "SchoolHour",
                 columns: new[] { "CourseId", "Date", "Hour" },
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StudentHomework_HomeworkId",
+                table: "StudentHomework",
+                column: "HomeworkId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StudentHomework_StudentId",
+                table: "StudentHomework",
+                column: "StudentId");
 
             migrationBuilder.AddForeignKey(
                 name: "FK_CourseGradeEntry_Course_CourseId",
@@ -223,7 +219,7 @@ namespace TimeToTeach.Migrations.Migrations
                 table: "Subject");
 
             migrationBuilder.DropTable(
-                name: "HomeworkStudent");
+                name: "StudentHomework");
 
             migrationBuilder.DropTable(
                 name: "Homework");
