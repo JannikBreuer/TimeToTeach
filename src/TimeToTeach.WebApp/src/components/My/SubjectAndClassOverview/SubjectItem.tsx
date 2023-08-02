@@ -47,40 +47,34 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
 
   const [availableClassNames, setAvailableClassNames] = useState<string[]>([]);
 
+  const [relatedClassesNames, setRelatedClassesNames] = useState<string[]>([]);
+
   useEffect(() => {
     if (
-      !isLoadingCourses
+      !isLoadingCourses && !isErrorLoadingCourses
     ) {
-      const existingSubjectClassNames = existingSubjectClasses.map(
-        (x) => x.name,
-      );
+      setRelatedClassesNames(courses.filter(x => x.subject.id === subject.id).map(x => x.class.name));
 
       setAvailableClassNames(
-        existingClassNames.filter(
-          (x) => !existingSubjectClassNames.includes(x),
-        ),
+        existingClasses.filter(
+          (x) => !relatedClassesNames.includes(x.name)).map(x => x.name),
       );
     }
-  }, [
-    isLoadingExistingSubjectClasses,
-    isErrorLoadingExistingSubjectClasses,
-    existingSubjectClasses,
-    existingClassNames,
-  ]);
+  }, [isLoadingCourses, isErrorLoadingCourses, courses]);
 
   return (
     <Grid item>
       <Paper elevation={3}>
           <Divider />
-          {isLoadingExistingSubjectClasses ? (
+          {isLoadingCourses ? (
             <Skeleton />
-          ) : !isErrorLoadingExistingSubjectClasses ? (
-            existingSubjectClasses.length > 0 ? (
+          ) : !isErrorLoadingCourses ? (
+            relatedClassesNames.length > 0 ? (
               <List>
-                {existingSubjectClasses.map((classEntry) => (
+                {relatedClassesNames.map((relatedClassName) => (
                   <ClassItem
-                    key={classEntry.name}
-                    className={classEntry.name}
+                    key={relatedClassName}
+                    className={relatedClassName}
                     subjectName={subject.name}
                   />
                 ))}
@@ -117,7 +111,6 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
               Add Classes
             </Button>
           </Box>
-        </Box>
       </Paper>
     </Grid>
   )

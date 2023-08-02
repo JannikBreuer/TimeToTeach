@@ -18,11 +18,13 @@ const classGridColumns = {
 type CourseItemProps = {
   className: string;
   subjectName: string;
+  courseId: string;
 };
 
 export const CourseItem: FunctionComponent<CourseItemProps> = ({
   className,
   subjectName,
+  courseId,
 }) => {
   const { setDialog } = useDialog();
 
@@ -38,10 +40,7 @@ export const CourseItem: FunctionComponent<CourseItemProps> = ({
       <Box gridArea="className">
         <ListItemButton
           component={LinkBehavior}
-          href={`${routes.my.root}/${routes.my.course.getRoot(
-            subjectName,
-            className,
-          )}`}
+          href={`${routes.my.root}/${routes.my.course}`}
         >
           <ListItemText primary={className} />
         </ListItemButton>
