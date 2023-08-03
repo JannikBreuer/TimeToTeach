@@ -7,10 +7,8 @@ import {
 import { Backdrop, CircularProgress } from '@mui/material';
 import { useParams } from 'react-router-dom';
 
-import { ClassDetail } from '../types/my/class';
-import { Subject } from '../types/my/subject';
 import { Course } from '../types/my/course';
-import { UseCourseById } from '../hooks/queries/useCourseById';
+import { UseCourseById } from '../hooks/queries/Course/useCourseById';
 
 type CourseContextProps = {
   currentCourse: Course;
@@ -19,7 +17,7 @@ type CourseContextProps = {
 export const CourseContext = createContext<CourseContextProps>({
   currentCourse: {
     id: '',
-    class: { name: '', id: '' },
+    class: { name: '', id: '', createdAt: '' },
     subject: { name: '', id: '', createdAt: '' },
     createdAt: '',
   },

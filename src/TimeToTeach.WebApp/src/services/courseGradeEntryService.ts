@@ -1,5 +1,5 @@
 import { CreateCourseGradeEntryProps } from '../hooks/mutation/CourseGradeEntry/useCreateCourseGradeEntry';
-import { UseCourseGradeEntriesProps } from '../hooks/queries/useCourseGradeEntries';
+import { UseCourseGradeEntriesProps } from '../hooks/queries/CourseGradeEntry/useCourseGradeEntries';
 import { httpClient } from '../httpClient';
 import { CalculatedGrade } from '../types/my/averageGrade';
 import { CourseGradeEntry } from '../types/my/courseGradeEntry';
@@ -67,5 +67,5 @@ export function createCourseGradeEntry(request: CreateCourseGradeEntryProps) {
 }
 
 function getCourseGradeEntryBaseUrl(courseId: string) {
-  return `/coruses/${courseId}/course-grade-entries`;
+  return `/courses/${courseId}/course-grade-entries`;
 }

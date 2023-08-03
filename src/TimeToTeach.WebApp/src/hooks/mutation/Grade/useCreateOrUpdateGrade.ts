@@ -24,7 +24,23 @@ export const useCreateOrUpdateGrade = () => {
   return useMutation<Grade, string, CreateGradeProps>({
     mutationFn: createOrUpdateGrade,
     onSuccess: (newGrade, request) => {
-      queryClient.invalidateQueries({ queryKey: ['averageGrades'] });
+      queryClient.invalidateQueries({
+        queryKey: [
+          'averageGrades',
+          {
+            courseId: request.relatedCourseId,
+            type: request.gradeType,
+          },
+        ],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [
+          'gradeSummaries',
+          {
+            courseId: request.relatedCourseId,
+          },
+        ],
+      });
 
       queryClient.setQueryData<CourseGradeEntry[]>(
         [
@@ -54,24 +70,14 @@ export const useCreateOrUpdateGrade = () => {
             ],
           };
 
-          const index = oldData.findIndex(
-            (f) => newGrade.relatedCourseGradeEntryId === f.id,
-          );
-
           const newData = [
             ...oldData.filter(
               (x) => x.id != newGrade.relatedCourseGradeEntryId,
             ),
             updatedCourseGradeEntry,
-          ].sort((x, b) =>
-            x.createAtFilterDate.isAfter(b.createAtFilterDate) ? 1 : -1,
-          );
+          ].sort((a, b) => (a.createdAt.isAfter(b.createdAt) ? 1 : -1));
 
-          return [
-            ...newData.slice(0, index),
-            updatedCourseGradeEntry,
-            ...newData.slice(index + 1),
-          ];
+          return newData;
         },
       );
     },

@@ -1,7 +1,7 @@
 import { Box, Button, Skeleton, Stack } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 
-import { useSubjects } from '../../../hooks/queries/useSubjects';
+import { useSubjects } from '../../../hooks/queries/Subject/useSubjects';
 import { ContentLoadingError } from '../../../components/Common/Error/ContentLoadingError';
 import { AddSubjectDialog } from '../../../components/My/SubjectAndClassOverview/Dialogs/AddSubjectDialog';
 import { useDialog } from '../../../providers/DialogContext';
@@ -10,7 +10,7 @@ import { SubjectOverview } from '../../../components/My/SubjectAndClassOverview/
 import { ClassOverview } from '../../../components/My/SubjectAndClassOverview/ClassOverview';
 
 const overviewColumns = {
-  xs: `4fr 3fr`,
+  xs: `4fr 4fr`,
 };
 
 export const SubjectAndClassOverview = () => {

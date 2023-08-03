@@ -17,7 +17,7 @@ public class GradeService : IGradeService
     public async Task<Result<GradeModel>> CreateOrUpdateGradeAsync(CreateOrUpdateGrade request)
     {
         var courseGradeEntry =
-            await this.unitOfWork.CourseGradeEntryRepository.FindIncludeGradesAsync(x => x.Id == request.RelatedCourseGradeEntryId && x.Course.TeacherId == request.TeacherId, false);
+            await this.unitOfWork.CourseGradeEntryRepository.FindIncludeGradesAndCourseAsync(x => x.Id == request.RelatedCourseGradeEntryId && x.Course.TeacherId == request.TeacherId, false);
 
         if (courseGradeEntry == null)
         {
@@ -79,7 +79,7 @@ public class GradeService : IGradeService
 
     public async Task DeleteGradeAsync(Guid gradeId, Guid teacherId)
     {
-        await this.unitOfWork.GradeRepository.DeleteAsync(x => x.Id == gradeId && x.Student.TeacherId == teacherId);
+        await this.unitOfWork.GradeRepository.DeleteWhereAsync(x => x.Id == gradeId && x.Student.TeacherId == teacherId);
 
         await this.unitOfWork.SaveChangesAsync();
     }

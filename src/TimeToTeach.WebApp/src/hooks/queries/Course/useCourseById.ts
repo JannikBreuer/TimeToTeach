@@ -1,7 +1,7 @@
 import { QueryFunction, useQuery } from '@tanstack/react-query';
 
-import * as courseApi from '../../services/courseService';
-import { Course } from '../../types/my/course';
+import * as courseApi from '../../../services/courseService';
+import { Course } from '../../../types/my/course';
 
 type UseCourseById = {
   courseId: string;

@@ -18,8 +18,8 @@ import { Grade } from '../../../types/my/grade';
 import { useDeleteGrade } from '../../../hooks/mutation/Grade/useDeleteGrade';
 import { GridBoxWithCenteredContent } from '../../Common/Box/GridBoxWithCenteredContent';
 import { CalculatedGrade } from '../../../types/my/averageGrade';
-import { useAverageGrades } from '../../../hooks/queries/useAverageGrades';
-import { useCourseGradeEntries } from '../../../hooks/queries/useCourseGradeEntries';
+import { useAverageGrades } from '../../../hooks/queries/Grade/useAverageGrades';
+import { useCourseGradeEntries } from '../../../hooks/queries/CourseGradeEntry/useCourseGradeEntries';
 import { DateRange } from '../../Common/Date/DateRangePicker';
 import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
 

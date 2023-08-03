@@ -4,8 +4,7 @@ import * as courseApi from '../../../services/courseService';
 import { Course } from '../../../types/my/course';
 
 export type DeleteCourseProps = {
-  className: string;
-  subjectName: string;
+  courseId: string;
 };
 
 type UseDeleteCourseProps = {
@@ -13,8 +12,7 @@ type UseDeleteCourseProps = {
 };
 
 const deleteCourse = async (props: DeleteCourseProps) => {
-  return (await courseApi.deleteCourse(props.className, props.subjectName))
-    .data;
+  return (await courseApi.deleteCourse(props.courseId)).data;
 };
 
 export const useDeleteCourse = (props?: UseDeleteCourseProps) => {
@@ -22,7 +20,7 @@ export const useDeleteCourse = (props?: UseDeleteCourseProps) => {
 
   return useMutation<Course, string, DeleteCourseProps>({
     mutationFn: deleteCourse,
-    onSuccess: (deletedCourse, request) => {
+    onSuccess: (_, request) => {
       if (props?.onSuccessCallback) {
         props.onSuccessCallback();
       }
@@ -32,7 +30,7 @@ export const useDeleteCourse = (props?: UseDeleteCourseProps) => {
           return;
         }
 
-        return oldData.filter((x) => x.class.id != deletedCourse.id);
+        return oldData.filter((x) => x.class.id != request.courseId);
       });
 
       // Todo: Just invalidate the one query and not all queries with that key
@@ -41,7 +39,15 @@ export const useDeleteCourse = (props?: UseDeleteCourseProps) => {
       });
 
       queryClient.invalidateQueries({
-        queryKey: ['courseById', { courseId: deletedCourse.id }],
+        queryKey: ['courseById', { courseId: request.courseId }],
+      });
+
+      queryClient.setQueryData<Course[]>(['courses'], (oldData) => {
+        if (!oldData) {
+          return;
+        }
+
+        return oldData.filter((x) => x.id !== request.courseId);
       });
     },
   });

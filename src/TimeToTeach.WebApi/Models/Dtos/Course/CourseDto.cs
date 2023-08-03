@@ -3,4 +3,4 @@ using TimeToTeach.WebApi.Models.Dtos.Subject;
 
 namespace TimeToTeach.WebApi.Models.Dtos.Course;
 
-public record CourseDto(Guid Id, DateTime CreatedAt, ClassDto Class, SubjectDto Subject);
+public record CourseDto(Guid Id, DateTime CreatedAt, ClassGeneralInfoDto Class, SubjectDto Subject);

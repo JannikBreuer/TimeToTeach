@@ -1,7 +1,7 @@
 import { QueryFunction, useQuery } from '@tanstack/react-query';
 
-import * as classApi from '../../services/classService';
-import { ClassDetail } from '../../types/my/class';
+import * as classApi from '../../../services/classService';
+import { ClassDetail } from '../../../types/my/class';
 
 const fetchClasses: QueryFunction<ClassDetail[]> = async () => {
   const { data } = await classApi.getClasses();

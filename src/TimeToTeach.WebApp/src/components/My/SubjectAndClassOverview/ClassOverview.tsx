@@ -15,8 +15,9 @@ import EditIcon from '@mui/icons-material/Edit';
 
 import { CreateClassDialog } from '../../../components/My/SubjectAndClassOverview/Dialogs/CreateClassDialog';
 import { useDialog } from '../../../providers/DialogContext';
-import { useClasses } from '../../../hooks/queries/useClasses';
-import { useSubjects } from '../../../hooks/queries/useSubjects';
+import { useClasses } from '../../../hooks/queries/Class/useClasses';
+import { useSubjects } from '../../../hooks/queries/Subject/useSubjects';
+import { useStudents } from '../../../hooks/queries/Student/useStudents';
 
 import { EditClassDialog } from './Dialogs/EditClassDialog';
 import { DeleteClassDialog } from './Dialogs/DeleteClassDialog';
@@ -42,6 +43,12 @@ export const ClassOverview = () => {
     isError: isErrorLoadingSubjects,
   } = useSubjects();
 
+  const {
+    data: students,
+    isLoading: isLoadingStudents,
+    isError: isErrorLoadingStudents,
+  } = useStudents();
+
   const { setDialog } = useDialog();
 
   const existingClassNames = classes?.map((x) => x.name);
@@ -57,9 +64,11 @@ export const ClassOverview = () => {
             Classes
           </Typography>
           <Divider />
-          {isLoadingClasses || isLoadingSubjects ? (
+          {isLoadingClasses || isLoadingSubjects || isLoadingStudents ? (
             <Skeleton />
-          ) : isErrorLoadingClasses || isErrorLoadingSubjects ? (
+          ) : isErrorLoadingClasses ||
+            isErrorLoadingSubjects ||
+            isErrorLoadingStudents ? (
             <Typography>Something went bad while loading classes.</Typography>
           ) : classes.length === 0 ? (
             <Box
@@ -112,7 +121,8 @@ export const ClassOverview = () => {
                             dialogComponent: EditClassDialog,
                             params: {
                               editClass: classEntry,
-                              existingClassNames,
+                              existingClasses: classes,
+                              existingStudents: students,
                             },
                           });
                         }}
@@ -137,6 +147,7 @@ export const ClassOverview = () => {
                   params: {
                     existingSubjectNames: subjects?.map((x) => x.name),
                     existingClassNames,
+                    existingStudents: students,
                   },
                 });
               }}

@@ -13,10 +13,8 @@ export const httpClient = axios.create({
   timeout: 10000,
 });
 
-const isoDateFormat = /^\d{4}-\d{2}-\d{2}$/;
-
 function isIsoDateString(value: any): boolean {
-  return value && typeof value === 'string' && isoDateFormat.test(value);
+  return value && typeof value === 'string' && dayjs(value).isValid();
 }
 
 export function handleDates(body: any) {

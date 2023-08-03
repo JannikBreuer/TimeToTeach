@@ -67,8 +67,18 @@ public class StudentService : IStudentService
 
     public async Task DeleteAsync(Guid studentId, Guid teacherId)
     {
-        await this.unitOfWork.StudentRepository.DeleteAsync(x => x.Id == studentId && teacherId == x.TeacherId);
+        var existingStudent =
+            await this.unitOfWork.StudentRepository.FindAsync(x => x.Id == studentId && x.TeacherId == teacherId, false);
 
+        if (existingStudent == null)
+        {
+            return;
+        }
+        
+        await this.unitOfWork.GradeRepository.DeleteWhereAsync(x => x.StudentId == studentId);
+
+        this.unitOfWork.StudentRepository.Delete(existingStudent);
+        
         await this.unitOfWork.SaveChangesAsync();
     }
 
@@ -84,6 +94,8 @@ public class StudentService : IStudentService
 
         this.unitOfWork.StudentRepository.DeleteRange(studentsToDelete);
 
+        await this.unitOfWork.GradeRepository.DeleteWhereAsync(x => studentIds.Contains(x.StudentId));
+        
         await this.unitOfWork.SaveChangesAsync();
 
         return Result.Success();

@@ -7,26 +7,24 @@ import {
   Stack,
   TextField,
 } from '@mui/material';
-import { FunctionComponent, useMemo, useState } from 'react';
+import { FunctionComponent, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { CreateOrUpdateStudent } from '../../../types/my/createOrUpdateStudent';
 import { StudentWithClassNames } from '../../../types/my/studentWithClassNames';
-import {
-  MultiAutoComplete,
-  MultiAutoCompleteOption,
-} from '../../Common/Autocomplete/MultiAutoComplete';
+import { MultiAutoComplete } from '../../Common/Autocomplete/MultiAutoComplete';
 import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
+import { ClassGeneralInfo } from '../../../types/my/classGeneralInfo';
 
 type CreateEditStudentDialogProps = {
   displayedValidationErrorMessage: string | undefined;
-  existingClassNames: string[];
+  existingClasses: ClassGeneralInfo[];
   onSubmitStudent: (data: CreateOrUpdateStudent) => void;
   isLoading: boolean;
   dialogTitle: string;
   onClose: () => void;
   currentEditstudent?: StudentWithClassNames;
-  selectedClassOptions?: MultiAutoCompleteOption[];
+  preSelectedClasses?: ClassGeneralInfo[];
 };
 
 export const CreateEditStudentDialog: FunctionComponent<
@@ -37,9 +35,9 @@ export const CreateEditStudentDialog: FunctionComponent<
   onClose,
   onSubmitStudent,
   displayedValidationErrorMessage,
-  existingClassNames,
+  existingClasses,
   currentEditstudent,
-  selectedClassOptions,
+  preSelectedClasses,
 }) => {
   const {
     register,
@@ -47,20 +45,12 @@ export const CreateEditStudentDialog: FunctionComponent<
     handleSubmit,
   } = useForm<CreateOrUpdateStudent>();
 
-  const multiSelectOptions = useMemo<MultiAutoCompleteOption[]>(
-    () =>
-      existingClassNames.map((s) => {
-        return { label: s, value: s };
-      }),
-    [existingClassNames],
+  const [selectedClasses, setSelectedClasses] = useState<ClassGeneralInfo[]>(
+    preSelectedClasses ?? [],
   );
 
-  const [selectedClasses, setSelectedClasses] = useState<
-    MultiAutoCompleteOption[]
-  >(selectedClassOptions ?? []);
-
   const handleStudentSubmit = handleSubmit((data: CreateOrUpdateStudent) => {
-    data.relatedClassNames = selectedClasses.map((x) => x.value);
+    data.relatedClassNames = selectedClasses.map((x) => x.name);
 
     onSubmitStudent(data);
   });
@@ -138,7 +128,8 @@ export const CreateEditStudentDialog: FunctionComponent<
             item
           >
             <MultiAutoComplete
-              items={multiSelectOptions}
+              getLabel={(item) => item.name}
+              items={existingClasses}
               labelText="Classes"
               placeholderText="Select classes"
               selectedItems={selectedClasses}

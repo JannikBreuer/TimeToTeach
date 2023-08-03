@@ -12,4 +12,8 @@ public interface ICourseGradeEntryService
     Task<Result<List<CalculatedGradeModel>>> GetAverageGradesFromStudentsAsync(Guid teacherId, Guid courseId, GradeType gradeType, DateOnly from, DateOnly to);
 
     Task<Result<List<GradeSummary>>> GetGradeSummaries(Guid teacherId, Guid courseId, DateOnly from, DateOnly to);
+
+    Task DeleteAsync(Guid teacherId, Guid courseGradeEntryId);
+
+    Task<Result<CourseGradeEntry>> UpdateAsync(Guid teacherId, UpdateCourseGradeEntryModel request);
 }

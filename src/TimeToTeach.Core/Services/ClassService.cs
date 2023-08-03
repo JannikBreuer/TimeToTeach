@@ -104,7 +104,7 @@ public class ClassService : IClassService
             return;
         }
 
-        await this.unitOfWork.CourseRepository.DeleteAsync(x => x.ClassId == classToDelete.Id);
+        await this.unitOfWork.CourseRepository.DeleteWhereAsync(x => x.ClassId == classToDelete.Id);
         
         this.unitOfWork.ClassRepository.Delete(classToDelete);
 

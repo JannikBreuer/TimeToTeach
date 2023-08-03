@@ -12,8 +12,8 @@ import { PersonalContainer } from '../../../components/Common/Container/Personal
 import { TeachDataGrid } from '../../../components/Common/Grid/TeachDataGrid';
 import { useDialog } from '../../../providers/DialogContext';
 import { CreateStudentDialog } from '../../../components/My/StudentOverview/CreateStudentDialog';
-import { useClasses } from '../../../hooks/queries/useClasses';
-import { useStudents } from '../../../hooks/queries/useStudents';
+import { useClasses } from '../../../hooks/queries/Class/useClasses';
+import { useStudents } from '../../../hooks/queries/Student/useStudents';
 import { EditStudentDialog } from '../../../components/My/StudentOverview/EditStudentDialog';
 import { useDeleteStudents } from '../../../hooks/mutation/Student/useDeleteStudents';
 import { SimpleFormDialog } from '../../../components/Common/Dialog/SimpleFormDialog';
@@ -41,8 +41,6 @@ export const StudentOverview = () => {
         closeDialog();
       },
     });
-
-  let existingClassNames: string[];
 
   const columns: GridColDef[] = [
     {
@@ -79,16 +77,12 @@ export const StudentOverview = () => {
     },
   ];
 
-  if (!isLoadingClasses && !isErrorLoadingClasses) {
-    existingClassNames = classes.map((x) => x.name);
-  }
-
   const handleRowClicked = (params: GridRowParams) => {
     // open modal
     setDialog({
       dialogComponent: EditStudentDialog,
       params: {
-        existingClassNames,
+        existingClasses: classes,
         existingStudents: students,
         currentEditStudent: students?.filter((s) => s.id == params.row.id)[0],
       },
@@ -128,7 +122,7 @@ export const StudentOverview = () => {
                 setDialog({
                   dialogComponent: CreateStudentDialog,
                   params: {
-                    existingClassNames,
+                    existingClasses: classes,
                     existingStudents: students,
                   },
                 });

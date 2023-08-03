@@ -67,4 +67,14 @@ public class CourseController : ApiControllerBase
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<CourseDto>));
     }
+
+    [HttpPost("create-multiple-for-one-subject")]
+    public async Task<ActionResult> CreateMultipleForOneSubject([FromBody] CreateMultipleCoursesForOneSubjectRequest request)
+    {
+        var result =
+            await this.courseService.CreateCoursesForOneSubjectAsync(request.SubjectId, request.ClassIds,
+                this.TeacherUser.Id);
+
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<List<CourseDto>>));
+    }
 }

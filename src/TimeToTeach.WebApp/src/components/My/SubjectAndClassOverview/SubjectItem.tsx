@@ -9,23 +9,28 @@ import {
   Button,
   Stack,
   Tooltip,
+  IconButton,
 } from '@mui/material';
 import { FunctionComponent, useEffect, useState } from 'react';
 import AddIcon from '@mui/icons-material/Add';
+import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
+import EditIcon from '@mui/icons-material/Edit';
 
 import { Subject } from '../../../types/my/subject';
 import { useDialog } from '../../../providers/DialogContext';
+import { useCourses } from '../../../hooks/queries/Course/useCourses';
+import { Course } from '../../../types/my/course';
+import { ClassGeneralInfo } from '../../../types/my/classGeneralInfo';
 
-import { ClassItem } from './ClassItem';
+import { CourseItem } from './CourseItem';
 import { RenameSubjectDialog } from './Dialogs/RenameSubjectDialog';
 import { DeleteSubjectDialog } from './Dialogs/DeleteSubjectDialog';
-import { useCourses } from '../../../hooks/queries/useCourses';
-import { ClassDetail } from '../../../types/my/class';
+import { CreateCoursesDialog } from './Dialogs/CreateCoursesDialog';
 
 type SubjectItemProps = {
   subject: Subject;
   existingSubjects: Subject[];
-  existingClasses: ClassDetail[];
+  existingClasses: ClassGeneralInfo[];
 };
 
 export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
@@ -33,50 +38,99 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
   existingSubjects,
   existingClasses,
 }) => {
-
+  // Not sure if we should get every course in the subject or in the overview? The query is cached so it shouldn't matter.
   const {
     data: courses,
     isLoading: isLoadingCourses,
-    isError: isErrorLoadingCourses
+    isError: isErrorLoadingCourses,
   } = useCourses();
-
-
-  // Todo get courses and via courses find out which class belongs to which subject
 
   const { setDialog } = useDialog();
 
-  const [availableClassNames, setAvailableClassNames] = useState<string[]>([]);
+  const [availableClasses, setAvailableClasses] = useState<ClassGeneralInfo[]>(
+    [],
+  );
 
-  const [relatedClassesNames, setRelatedClassesNames] = useState<string[]>([]);
+  const [relatedCourses, setRelatedCourses] = useState<Course[]>([]);
 
   useEffect(() => {
-    if (
-      !isLoadingCourses && !isErrorLoadingCourses
-    ) {
-      setRelatedClassesNames(courses.filter(x => x.subject.id === subject.id).map(x => x.class.name));
-
-      setAvailableClassNames(
-        existingClasses.filter(
-          (x) => !relatedClassesNames.includes(x.name)).map(x => x.name),
+    if (!isLoadingCourses && !isErrorLoadingCourses) {
+      const alreadyExistingCourses = courses.filter(
+        (x) => x.subject.id === subject.id,
       );
+
+      setAvailableClasses(
+        existingClasses.filter(
+          (x) =>
+            !alreadyExistingCourses.some(
+              (course) => course.class.name == x.name,
+            ),
+        ),
+      );
+
+      setRelatedCourses(alreadyExistingCourses);
     }
-  }, [isLoadingCourses, isErrorLoadingCourses, courses]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    isLoadingCourses,
+    isErrorLoadingCourses,
+    courses,
+    existingClasses,
+    subject.id,
+  ]);
 
   return (
     <Grid item>
       <Paper elevation={3}>
+        <Box sx={{ p: 3 }}>
+          <Stack direction="row" justifyContent="space-between" mb={2}>
+            <Typography sx={{ color: 'primary.dark' }} variant="h5">
+              {subject.name}
+            </Typography>
+            <Stack direction="row" spacing={0} sx={{ alignItems: 'center' }}>
+              <Tooltip title="Rename subject">
+                <IconButton
+                  size="small"
+                  onClick={() => {
+                    setDialog({
+                      dialogComponent: RenameSubjectDialog,
+                      params: {
+                        currentSubjectName: subject.name,
+                        existingSubjectNames: existingSubjects.map(
+                          (x) => x.name,
+                        ),
+                      },
+                    });
+                  }}
+                >
+                  <EditIcon fontSize="inherit" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Delete subject">
+                <IconButton
+                  size="small"
+                  onClick={() => {
+                    setDialog({
+                      dialogComponent: DeleteSubjectDialog,
+                      params: {
+                        subjectName: subject.name,
+                      },
+                    });
+                  }}
+                >
+                  <DeleteForeverIcon fontSize="inherit" />
+                </IconButton>
+              </Tooltip>
+            </Stack>
+          </Stack>
           <Divider />
           {isLoadingCourses ? (
             <Skeleton />
           ) : !isErrorLoadingCourses ? (
-            relatedClassesNames.length > 0 ? (
+            relatedCourses.length > 0 ? (
               <List>
-                {relatedClassesNames.map((relatedClassName) => (
-                  <ClassItem
-                    key={relatedClassName}
-                    className={relatedClassName}
-                    subjectName={subject.name}
-                  />
+                {relatedCourses.map((course) => (
+                  <CourseItem key={course.class.name} course={course} />
                 ))}
               </List>
             ) : (
@@ -94,16 +148,16 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
           <Divider />
           <Box textAlign="center">
             <Button
-              disabled={availableClassNames.length === 0}
+              disabled={availableClasses.length === 0}
               endIcon={<AddIcon />}
               sx={{ mt: 2 }}
               variant="contained"
               onClick={() => {
                 setDialog({
-                  dialogComponent: AddClassesToSubjectDialog,
+                  dialogComponent: CreateCoursesDialog,
                   params: {
-                    correspondingSubjectName: subject.name,
-                    availableClassNames,
+                    subject,
+                    availableClasses,
                   },
                 });
               }}
@@ -111,6 +165,8 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
               Add Classes
             </Button>
           </Box>
+        </Box>
       </Paper>
     </Grid>
-  )
+  );
+};

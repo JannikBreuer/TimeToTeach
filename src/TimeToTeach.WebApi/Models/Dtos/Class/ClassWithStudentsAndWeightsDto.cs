@@ -2,7 +2,7 @@
 
 namespace TimeToTeach.WebApi.Models.Dtos.Class;
 
-public class ClassWithStudentsDto: ClassDto
+public class ClassWithStudentsAndWeightsDto: ClassDto
 {
     public List<StudentWithClassNamesDto> StudentIds { get; set; } = null!;
 }

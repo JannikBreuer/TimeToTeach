@@ -35,7 +35,7 @@ export const Header = () => {
               }
               sx={{ fontWeight: 'bold' }}
             >
-              Time2Teach
+              TimeToTeach
             </Link>
           </Box>
           <Box sx={{ display: 'grid', gridAutoFlow: 'column', gap: 3 }}>

@@ -5,5 +5,9 @@ namespace TimeToTeach.Core.Interfaces.Repositories;
 
 public interface ICourseRepository : IBaseRepository<Course>
 {
-    Task<Course?> FindIncludeClassAsync(Expression<Func<Course, bool>> expression, bool asNoTracking);
+    Task<Course?> FindIncludeClassAndGradeWeightsAsync(Expression<Func<Course, bool>> expression, bool asNoTracking);
+
+    Task<List<Course>> FindMultipleIncludeClassAndSubjectAsync(Expression<Func<Course, bool>> expression, bool asNoTracking);
+
+    Task<Course?> FindIncludeClassAndSubjectAsync(Expression<Func<Course, bool>> expression, bool asNoTracking);
 }

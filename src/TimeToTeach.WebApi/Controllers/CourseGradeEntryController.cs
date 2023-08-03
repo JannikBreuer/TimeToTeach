@@ -63,4 +63,16 @@ public class CourseGradeEntryController : ApiControllerBase
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<CourseGradeEntry, CourseGradeEntryDto>));
     }
+
+    [HttpDelete("{courseGradeId}")]
+    public async Task<ActionResult> Delete(string courseGradeId)
+    {
+        return Ok();
+    }
+
+    [HttpPatch]
+    public async Task<ActionResult> Update()
+    {
+        return Ok();
+    }
 }

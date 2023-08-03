@@ -1,9 +1,9 @@
 import { QueryFunction, useQuery } from '@tanstack/react-query';
 import { Dayjs } from 'dayjs';
 
-import * as courseGradeEntryService from '../../services/courseGradeEntryService';
-import { GradeType } from '../../types/my/gradeType';
-import { CalculatedGrade } from '../../types/my/averageGrade';
+import * as courseGradeEntryService from '../../../services/courseGradeEntryService';
+import { GradeType } from '../../../types/my/gradeType';
+import { CalculatedGrade } from '../../../types/my/averageGrade';
 
 export type UseAverageGradesProps = {
   courseId: string;

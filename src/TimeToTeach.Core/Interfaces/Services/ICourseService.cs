@@ -7,6 +7,8 @@ public interface ICourseService
 {
     Task<Result<Course>> GetCourseByClassAndSubjectAsync(Guid classId, Guid subjectId);
 
+    Task<Result<List<Course>>> CreateCoursesForOneSubjectAsync(Guid subjectId, List<Guid> classIds, Guid teacherId);
+
     Task<Result<Course>> GetCourseAsync(Guid courseId, Guid teacherId);
 
     Task<List<Course>> GetCoursesAsync(Guid teacherId);

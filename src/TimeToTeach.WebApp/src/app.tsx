@@ -48,7 +48,6 @@ export const App = () => {
               <Route
                 element={<SubjectAndClassOverview />}
                 path={routes.my.personal.subjects}
-                index
               />
               <Route
                 element={<StudentOverview />}
@@ -61,6 +60,7 @@ export const App = () => {
                 element={<Navigate to={routes.my.course.grades} />}
                 index
               />
+              <Route element={<Navigate to={routes.my.course.grades} />} />
               <Route
                 element={<GradeOverview />}
                 path={routes.my.course.grades}

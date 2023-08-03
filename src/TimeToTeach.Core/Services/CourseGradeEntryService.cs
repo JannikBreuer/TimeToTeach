@@ -26,7 +26,7 @@ public class CourseGradeEntryService : ICourseGradeEntryService
 
     public async Task<Result<List<GradeSummary>>> GetGradeSummaries(Guid teacherId, Guid courseId, DateOnly from, DateOnly to)
     {
-        var course = await this.unitOfWork.CourseRepository.FindIncludeClassAsync(x => x.Id == courseId, true);
+        var course = await this.unitOfWork.CourseRepository.FindIncludeClassAndGradeWeightsAsync(x => x.Id == courseId, true);
 
         if (course == null)
         {
@@ -89,8 +89,6 @@ public class CourseGradeEntryService : ICourseGradeEntryService
                 $"A course with the id '{courseId}' doesn't exist.");
         }
         
-        // Todo: Check if displayName should be unique per course
-        
         var newCourseGradeEntry = await this.unitOfWork.CourseGradeEntryRepository.AddAsync(new CourseGradeEntry
         {
             CourseId = courseId,
@@ -102,6 +100,28 @@ public class CourseGradeEntryService : ICourseGradeEntryService
         await this.unitOfWork.SaveChangesAsync();
 
         return new Result<CourseGradeEntry>(newCourseGradeEntry);
+    }
+
+    public async Task DeleteAsync(Guid teacherId, Guid courseGradeEntryId)
+    {
+        await this.unitOfWork.CourseGradeEntryRepository.DeleteWhereAsync(x => x.Id == courseGradeEntryId && x.Course.TeacherId == teacherId);
+    }
+
+    public async Task<Result<CourseGradeEntry>> UpdateAsync(Guid teacherId, UpdateCourseGradeEntryModel request)
+    {
+        var existingCourseGradeEntry = await this.unitOfWork.CourseGradeEntryRepository.FindIncludeGradesAndCourseAsync(x => x.Id == request.CourseGradeEntryId && x.Course.TeacherId == teacherId, false);
+
+        if (existingCourseGradeEntry == null)
+        {
+            return new Result<CourseGradeEntry>(ResultStatus.NotFound, $"Couldn't find a course grade entry with the id '{request.CourseGradeEntryId}'.");
+        }
+
+        existingCourseGradeEntry.CreateAtFilterDate = request.CreateAtFilterDate;
+        existingCourseGradeEntry.DisplayName = request.DisplayName;
+
+        await this.unitOfWork.SaveChangesAsync();
+
+        return new Result<CourseGradeEntry>(existingCourseGradeEntry);
     }
 
     public async Task<IList<CourseGradeEntry>> GetListWithGradesByType(Guid courseId, Guid teacherId, GradeType type)

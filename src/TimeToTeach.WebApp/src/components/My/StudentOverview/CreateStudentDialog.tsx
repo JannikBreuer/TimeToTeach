@@ -8,17 +8,18 @@ import {
 import { StudentWithClassNames } from '../../../types/my/studentWithClassNames';
 import { CreateOrUpdateStudent } from '../../../types/my/createOrUpdateStudent';
 import { useCreateStudent } from '../../../hooks/mutation/Student/useCreateStudent';
+import { ClassGeneralInfo } from '../../../types/my/classGeneralInfo';
 
 import { CreateEditStudentDialog } from './CreateEditStudentDialog';
 
 type CreateStudentDialogProps = {
-  existingClassNames: string[];
+  existingClasses: ClassGeneralInfo[];
   existingStudents: StudentWithClassNames[];
 };
 
 export const CreateStudentDialog: FunctionComponent<
   CreateStudentDialogProps
-> = ({ existingClassNames, existingStudents }) => {
+> = ({ existingClasses, existingStudents }) => {
   const { closeDialog } = useDialog();
   const { createNotification } = useNotification();
 
@@ -57,7 +58,7 @@ export const CreateStudentDialog: FunctionComponent<
     <CreateEditStudentDialog
       dialogTitle="Create Student"
       displayedValidationErrorMessage={displayedValidationErrorMessage}
-      existingClassNames={existingClassNames}
+      existingClasses={existingClasses}
       isLoading={isLoading}
       onClose={closeDialog}
       onSubmitStudent={onSubmit}

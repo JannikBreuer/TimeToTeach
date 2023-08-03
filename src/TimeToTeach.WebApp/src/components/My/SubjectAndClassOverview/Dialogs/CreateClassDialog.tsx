@@ -1,37 +1,30 @@
-import { FunctionComponent, useEffect, useState } from 'react';
+import { FunctionComponent, useState } from 'react';
 import { Stack, Divider, TextField, Alert, Box } from '@mui/material';
 import { DefaultValues, useForm } from 'react-hook-form';
 
 import { GradeWeightType } from '../../../../types/my/gradeWeightType';
-import {
-  MultiAutoComplete,
-  MultiAutoCompleteOption,
-} from '../../../Common/Autocomplete/MultiAutoComplete';
+import { MultiAutoComplete } from '../../../Common/Autocomplete/MultiAutoComplete';
 import { SimpleFormDialog } from '../../../Common/Dialog/SimpleFormDialog';
-import { useStudents } from '../../../../hooks/queries/useStudents';
 import { useCreateClass } from '../../../../hooks/mutation/Class/useCreateClass';
 import { useDialog } from '../../../../providers/DialogContext';
-import { ContentLoadingError } from '../../../Common/Error/ContentLoadingError';
 import { GradeWeight } from '../../../../types/my/gradeWeight';
 import { validateGradeWeights } from '../../../../helpers/gradeWeightValidator';
 import { CreateOrEditClassFormProps } from '../CreateOrEditClassFormProps';
 import { GradeWeightSliders } from '../GradeWeightSliders';
+import { Student } from '../../../../types/my/student';
+import { StudentWithClassNames } from '../../../../types/my/studentWithClassNames';
 
 type CreateClassDialogProps = {
   existingClassNames: string[];
   existingSubjectNames: string[];
+  existingStudents: StudentWithClassNames[];
 };
 
 export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
   existingClassNames,
   existingSubjectNames,
+  existingStudents,
 }) => {
-  const {
-    data: students,
-    isLoading: isLoadingStudents,
-    isError: isErrorLoadingStudents,
-  } = useStudents();
-
   // Todo: The weights array should be dynamic.
   const defaultValues: DefaultValues<CreateOrEditClassFormProps> = {
     className: '',
@@ -50,17 +43,11 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
     defaultValues,
   });
 
-  const [selectedStudents, setSelectedStudents] = useState<
-    MultiAutoCompleteOption[]
-  >([]);
+  const [selectedStudents, setSelectedStudents] = useState<Student[]>([]);
 
-  const [selectedSubjects, setSelectedSubjects] = useState<
-    MultiAutoCompleteOption[]
-  >([]);
-
-  const [existingStudentOptions, setExistingStudentOptions] = useState<
-    MultiAutoCompleteOption[]
-  >([]);
+  const [selectedSubjectNames, setSelectedSubjectNames] = useState<string[]>(
+    [],
+  );
 
   const { closeDialog } = useDialog();
 
@@ -70,26 +57,6 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
 
   const { isLoading, mutate: createClass } = useCreateClass({
     onSuccessCallback: onSuccess,
-  });
-
-  useEffect(() => {
-    if (!isLoadingStudents && students) {
-      setExistingStudentOptions(
-        students.map((s) => {
-          return { label: `${s.lastName}, ${s.firstName}`, value: s.id };
-        }),
-      );
-    }
-  }, [isLoadingStudents, students]);
-
-  if (isErrorLoadingStudents) {
-    return (
-      <ContentLoadingError errorMessage="Something went wrong while loading the subjects" />
-    );
-  }
-
-  const existingSubjectOptions = existingSubjectNames.map((s) => {
-    return { label: s, value: s };
   });
 
   const onSubmit = handleSubmit((data) => {
@@ -104,7 +71,7 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
       return;
     }
 
-    data.studentIds = selectedStudents.map((x) => x.value);
+    data.studentIds = selectedStudents.map((x) => x.id);
 
     const gradeWeights: GradeWeight[] = data.weights.map((weight, index) => {
       return {
@@ -116,7 +83,7 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
     });
 
     createClass({
-      subjectNames: selectedSubjects.map((x) => x.value),
+      subjectNames: selectedSubjectNames,
       name: data.className,
       gradeWeights,
       studentIds: data.studentIds,
@@ -126,7 +93,7 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
   return (
     <SimpleFormDialog
       dialogTitle="Create class"
-      isLoading={isLoading || isLoadingStudents}
+      isLoading={isLoading}
       onClose={closeDialog}
       onSubmit={onSubmit}
     >
@@ -167,7 +134,8 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
           )}
         </Box>
         <MultiAutoComplete
-          items={existingStudentOptions}
+          getLabel={(student) => `${student.lastName}, ${student.firstName}`}
+          items={existingStudents}
           labelText="Students"
           placeholderText="Select students"
           selectedItems={selectedStudents}
@@ -175,11 +143,12 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
           sx={{ mt: 2 }}
         />
         <MultiAutoComplete
-          items={existingSubjectOptions}
+          getLabel={(subjectName) => subjectName}
+          items={existingSubjectNames}
           labelText="Subjects"
           placeholderText="Select subjects"
-          selectedItems={selectedSubjects}
-          setSelectedItems={setSelectedSubjects}
+          selectedItems={selectedSubjectNames}
+          setSelectedItems={setSelectedSubjectNames}
         />
       </Stack>
     </SimpleFormDialog>

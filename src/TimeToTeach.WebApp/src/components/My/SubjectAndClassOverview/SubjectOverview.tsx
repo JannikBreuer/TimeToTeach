@@ -1,10 +1,10 @@
 import { Box, Grid, Paper, Skeleton, Typography } from '@mui/material';
 
-import { useSubjects } from '../../../hooks/queries/useSubjects';
+import { useSubjects } from '../../../hooks/queries/Subject/useSubjects';
 import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
+import { useClasses } from '../../../hooks/queries/Class/useClasses';
 
 import { SubjectItem } from './SubjectItem';
-import { useClasses } from '../../../hooks/queries/useClasses';
 
 export const SubjectOverview = () => {
   const {
@@ -33,9 +33,9 @@ export const SubjectOverview = () => {
           {subjects.map((subject) => (
             <SubjectItem
               key={subject.name}
+              existingClasses={classes}
               existingSubjects={subjects}
               subject={subject}
-              existingClasses={classes}
             />
           ))}
         </Grid>

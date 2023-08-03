@@ -10,5 +10,5 @@ public interface ICourseGradeEntryRepository : IBaseRepository<CourseGradeEntry>
     
     Task<IList<CourseGradeEntry>> FindMultipleIncludeGradesAsync(Expression<Func<CourseGradeEntry, bool>> expression, bool asNoTracking);
 
-    Task<CourseGradeEntry?> FindIncludeGradesAsync(Expression<Func<CourseGradeEntry, bool>> expression, bool asNoTracking);
+    Task<CourseGradeEntry?> FindIncludeGradesAndCourseAsync(Expression<Func<CourseGradeEntry, bool>> expression, bool asNoTracking);
 }

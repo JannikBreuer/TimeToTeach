@@ -26,13 +26,18 @@ export function createCourse(classId: string, subjectId: string) {
   });
 }
 
-export function deleteCourse(className: string, subjectName: string) {
-  return httpClient.delete(`${courseBaseUrl}/`, {
-    params: {
-      subjectName,
-      className,
-    },
+export function createCoursesForOneSubject(
+  subjectId: string,
+  classIds: string[],
+) {
+  return httpClient.post(`${courseBaseUrl}/create-multiple-for-one-subject`, {
+    subjectId,
+    classIds,
   });
+}
+
+export function deleteCourse(courseId: string) {
+  return httpClient.delete(`${courseBaseUrl}/${courseId}`);
 }
 
 export function getCourses() {

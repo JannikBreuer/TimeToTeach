@@ -55,8 +55,10 @@ public class SubjectService : ISubjectService
     
     public async Task DeleteAsync(string name, Guid teacherId)
     {
-        await this.unitOfWork.SubjectRepository.DeleteAsync(x => x.Name == name && x.TeacherId == teacherId);
+        await this.unitOfWork.SubjectRepository.DeleteWhereAsync(x => x.Name == name && x.TeacherId == teacherId);
 
+        // Todo: Check if all courses gets deleted and all the related data (grades etc)
+        
         await this.unitOfWork.SaveChangesAsync();
     }
     

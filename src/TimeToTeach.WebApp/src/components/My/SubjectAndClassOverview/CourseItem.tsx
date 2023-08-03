@@ -1,11 +1,14 @@
 import { Box, ListItemButton, ListItemText, IconButton } from '@mui/material';
-import { FunctionComponent } from 'react';
+import React, { FunctionComponent } from 'react';
 import RemoveIcon from '@mui/icons-material/Remove';
 import Tooltip from '@mui/material/Tooltip/Tooltip';
 
 import { useDialog } from '../../../providers/DialogContext';
 import { routes } from '../../../routes';
 import { LinkBehavior } from '../../Common/Links/LinkBehavior';
+import { Course } from '../../../types/my/course';
+
+import { DeleteCourseDialog } from './Dialogs/DeleteCourseDialog';
 
 const classGridAreas = {
   xs: `'className actions'`,
@@ -16,16 +19,10 @@ const classGridColumns = {
 };
 
 type CourseItemProps = {
-  className: string;
-  subjectName: string;
-  courseId: string;
+  course: Course;
 };
 
-export const CourseItem: FunctionComponent<CourseItemProps> = ({
-  className,
-  subjectName,
-  courseId,
-}) => {
+export const CourseItem: FunctionComponent<CourseItemProps> = ({ course }) => {
   const { setDialog } = useDialog();
 
   return (
@@ -40,9 +37,9 @@ export const CourseItem: FunctionComponent<CourseItemProps> = ({
       <Box gridArea="className">
         <ListItemButton
           component={LinkBehavior}
-          href={`${routes.my.root}/${routes.my.course}`}
+          href={`${routes.my.root}/${routes.my.course.getRootUrl(course.id)}`}
         >
-          <ListItemText primary={className} />
+          <ListItemText primary={course.class.name} />
         </ListItemButton>
       </Box>
       <Box gridArea="actions">
@@ -52,10 +49,9 @@ export const CourseItem: FunctionComponent<CourseItemProps> = ({
             size="small"
             onClick={() => {
               setDialog({
-                dialogComponent: RemoveClassFromSubjectDialog,
+                dialogComponent: DeleteCourseDialog,
                 params: {
-                  className,
-                  correspondingSubjectName: subjectName,
+                  course,
                 },
               });
             }}

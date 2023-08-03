@@ -22,6 +22,8 @@ export const routes = {
       root: 'course/:courseId',
       grades: 'grades',
       classBook: 'classbook',
+
+      getRootUrl: (courseId: string) => `course/${courseId}`,
     },
   },
 };

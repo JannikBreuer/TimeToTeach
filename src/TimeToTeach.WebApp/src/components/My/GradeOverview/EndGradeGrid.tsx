@@ -2,11 +2,12 @@ import { Skeleton } from '@mui/material';
 import { FunctionComponent } from 'react';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
 
-import { useGradeSummaries } from '../../../hooks/queries/useGradeSummaries';
+import { useGradeSummaries } from '../../../hooks/queries/Grade/useGradeSummaries';
 import { DateRange } from '../../Common/Date/DateRangePicker';
 import { useCourse } from '../../../providers/CourseContext';
 import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
 import { Student } from '../../../types/my/student';
+import { getGradeWithSignByGradePoints } from '../../../helpers/gradeFormatter';
 
 type EndGradeGridProps = {
   filterDateRange: DateRange;
@@ -78,10 +79,18 @@ export const EndGradeGrid: FunctionComponent<EndGradeGridProps> = ({
     return {
       id: x.id,
       name: `${x.lastName}, ${x.firstName}`,
-      endGradePoints: gradeSummary?.endGradePoints,
-      averageOralGradePoints: gradeSummary?.averageOralGradePoints,
-      averageWrittenGradePoints: gradeSummary?.averageWrittenGradePoints,
-      averageDeliveryGradePoints: gradeSummary?.averageDeliveryGradePoints,
+      endGradePoints:
+        gradeSummary?.endGradePoints &&
+        getGradeWithSignByGradePoints(gradeSummary.endGradePoints),
+      averageOralGradePoints:
+        gradeSummary?.averageOralGradePoints &&
+        getGradeWithSignByGradePoints(gradeSummary.averageOralGradePoints),
+      averageWrittenGradePoints:
+        gradeSummary?.averageWrittenGradePoints &&
+        getGradeWithSignByGradePoints(gradeSummary.averageWrittenGradePoints),
+      averageDeliveryGradePoints:
+        gradeSummary?.averageDeliveryGradePoints &&
+        getGradeWithSignByGradePoints(gradeSummary.averageDeliveryGradePoints),
     };
   });
 

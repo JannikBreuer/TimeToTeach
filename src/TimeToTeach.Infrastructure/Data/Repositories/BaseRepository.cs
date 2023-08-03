@@ -15,7 +15,7 @@ public class BaseRepository<TEntity> : IBaseRepository<TEntity>
         this.DbSet = dbContext.Set<TEntity>();
     }
 
-    public async Task<int> DeleteAsync(Expression<Func<TEntity, bool>> expression)
+    public async Task<int> DeleteWhereAsync(Expression<Func<TEntity, bool>> expression)
     {
         return await this.DbSet.Where(expression).ExecuteDeleteAsync();
     }
@@ -30,9 +30,11 @@ public class BaseRepository<TEntity> : IBaseRepository<TEntity>
         this.DbSet.RemoveRange(entities);
     }
 
-    public async Task AddRangeAsync(IEnumerable<TEntity> entities)
+    public async Task<List<TEntity>> AddRangeAsync(List<TEntity> entities)
     {
         await this.DbSet.AddRangeAsync(entities);
+
+        return entities.ToList();
     }
 
     public async Task<TEntity> AddAsync(TEntity entity)

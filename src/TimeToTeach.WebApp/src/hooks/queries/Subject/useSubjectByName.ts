@@ -1,7 +1,7 @@
 import { QueryFunction, useQuery } from '@tanstack/react-query';
 
-import * as subjectApi from '../../services/subjectService';
-import { Subject } from '../../types/my/subject';
+import * as subjectApi from '../../../services/subjectService';
+import { Subject } from '../../../types/my/subject';
 
 type SubjectKey = [key: string, deps: { subjectName: string }];
 

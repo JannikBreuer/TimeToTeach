@@ -4,15 +4,15 @@ import { useForm } from 'react-hook-form';
 import { useDialog } from '../../../../providers/DialogContext';
 import { SimpleFormDialog } from '../../../Common/Dialog/SimpleFormDialog';
 import { useDeleteCourse } from '../../../../hooks/mutation/Course/useDeleteCourse';
+import { Course } from '../../../../types/my/course';
 
-type RemoeClassFromSubjectDialogProps = {
-  className: string;
-  correspondingSubjectName: string;
+type DeleteCourseProps = {
+  course: Course;
 };
 
-export const RemoveClassFromSubjectDialog: FunctionComponent<
-  RemoeClassFromSubjectDialogProps
-> = ({ className, correspondingSubjectName }) => {
+export const DeleteCourseDialog: FunctionComponent<DeleteCourseProps> = ({
+  course,
+}) => {
   const { closeDialog } = useDialog();
   const { handleSubmit } = useForm();
 
@@ -25,13 +25,13 @@ export const RemoveClassFromSubjectDialog: FunctionComponent<
   });
 
   const onSubmit = handleSubmit(() => {
-    deleteCourse({ className, subjectName: correspondingSubjectName });
+    deleteCourse({ courseId: course.id });
   });
 
   return (
     <SimpleFormDialog
-      dialogContentText={`Are you sure you want to remove the class '${className}' from the subject '${correspondingSubjectName}'?`}
-      dialogTitle="Remove class from subjet"
+      dialogContentText={`Are you sure you want to remove the class '${course.class.name}' from the subject '${course.subject.name}'?`}
+      dialogTitle="Remove class from subject"
       isLoading={isLoading}
       onClose={closeDialog}
       onSubmit={onSubmit}

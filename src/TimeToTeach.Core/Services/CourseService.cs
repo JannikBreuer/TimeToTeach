@@ -17,8 +17,8 @@ public class CourseService : ICourseService
 
     public async Task<List<Course>> GetCoursesAsync(Guid teacherId)
     {
-        return (await this.unitOfWork.CourseRepository
-            .FindMultipleAsync(x => x.TeacherId == teacherId, true)).ToList();
+        return await this.unitOfWork.CourseRepository
+            .FindMultipleIncludeClassAndSubjectAsync(x => x.TeacherId == teacherId, true);
     }
     
     public async Task<List<Course>> GetCoursesBySubjectAsync(Guid teacherId, string subjectName)
@@ -29,7 +29,7 @@ public class CourseService : ICourseService
     
     public async Task<Result<Course>> GetCourseAsync(Guid courseId, Guid teacherId)
     {
-        var existingCourse = await this.unitOfWork.CourseRepository.FindAsync(x => x.Id == courseId && x.TeacherId == teacherId, true);
+        var existingCourse = await this.unitOfWork.CourseRepository.FindIncludeClassAndSubjectAsync(x => x.Id == courseId && x.TeacherId == teacherId, true);
 
         if (existingCourse == null)
         {
@@ -83,7 +83,47 @@ public class CourseService : ICourseService
         
         var newCourse = await this.unitOfWork.CourseRepository.AddAsync(course);
 
+        await this.unitOfWork.SaveChangesAsync();
+
         return new Result<Course>(newCourse);
+    }
+
+    public async Task<Result<List<Course>>> CreateCoursesForOneSubjectAsync(Guid subjectId, List<Guid> classIds, Guid teacherId)
+    {
+        var subject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.TeacherId == teacherId && x.Id == subjectId, false);
+
+        if (subject == null)
+        {
+            return new Result<List<Course>>(ResultStatus.NotFound, $"A subject with the id '{subjectId}' doesn't exist.");
+        }
+        
+        var existingClasses =
+            await this.unitOfWork.ClassRepository.FindMultipleAsync(x => x.TeacherId == teacherId && classIds.Contains(x.Id), false);
+
+        if (existingClasses.Count != classIds.Count)
+        {
+            return new Result<List<Course>>(ResultStatus.Invalid, $"Some of the provided classes doesn't exist.");
+        }
+        
+        var existingCourses = await this.unitOfWork.CourseRepository.FindMultipleAsync(x => x.TeacherId == teacherId && x.SubjectId == subjectId, true);
+
+        if (existingCourses.Select(x => x.ClassId).Intersect(classIds).Any())
+        {
+            return new Result<List<Course>>(ResultStatus.Invalid, $"Couldn't create courses, because some courses with the same class & subject combination exist.");
+        }
+        
+        var newCourses = existingClasses.Select(existingClass => new Course
+        {
+            Class = existingClass,
+            Subject = subject,
+            TeacherId = teacherId
+        }).ToList();
+
+        var addedCourses = await this.unitOfWork.CourseRepository.AddRangeAsync(newCourses);
+
+        await this.unitOfWork.SaveChangesAsync();
+
+        return new Result<List<Course>>(addedCourses);
     }
 
     public async Task DeleteCourseAsync(Guid teacherId, Guid courseId)
@@ -96,6 +136,8 @@ public class CourseService : ICourseService
         }
 
         this.unitOfWork.CourseRepository.Delete(existingCourse);
+        
+        await this.unitOfWork.SaveChangesAsync();
     }
     
     public async Task DeleteCourseAsync(Guid teacherId, string className, string subjectName)
@@ -108,5 +150,7 @@ public class CourseService : ICourseService
         }
 
         this.unitOfWork.CourseRepository.Delete(existingCourse);
+        
+        await this.unitOfWork.SaveChangesAsync();
     }
 }

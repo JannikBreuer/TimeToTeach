@@ -9,6 +9,7 @@ public class ClassProfile : Profile
     public ClassProfile()
     {
         this.CreateMap<Class, ClassDto>();
-        this.CreateMap<Class, ClassWithStudentsDto>();
+        this.CreateMap<Class, ClassWithStudentsAndWeightsDto>();
+        this.CreateMap<Class, ClassGeneralInfoDto>();
     }
 }

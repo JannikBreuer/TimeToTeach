@@ -1,38 +1,31 @@
 import { Alert, Box, Divider, Stack, TextField } from '@mui/material';
-import { FunctionComponent, useEffect, useState } from 'react';
+import { FunctionComponent, useState } from 'react';
 import { useForm, DefaultValues } from 'react-hook-form';
 
 import { useUpdateClass } from '../../../../hooks/mutation/Class/useUpdateClass';
 import { useDialog } from '../../../../providers/DialogContext';
 import { SimpleFormDialog } from '../../../Common/Dialog/SimpleFormDialog';
-import {
-  MultiAutoComplete,
-  MultiAutoCompleteOption,
-} from '../../../Common/Autocomplete/MultiAutoComplete';
+import { MultiAutoComplete } from '../../../Common/Autocomplete/MultiAutoComplete';
 import { GradeWeightType } from '../../../../types/my/gradeWeightType';
 import { GradeWeight } from '../../../../types/my/gradeWeight';
-import { useStudents } from '../../../../hooks/queries/useStudents';
-import { ContentLoadingError } from '../../../Common/Error/ContentLoadingError';
 import { ClassDetail } from '../../../../types/my/class';
 import { validateGradeWeights } from '../../../../helpers/gradeWeightValidator';
 import { CreateOrEditClassFormProps } from '../CreateOrEditClassFormProps';
 import { GradeWeightSliders } from '../GradeWeightSliders';
+import { StudentWithClassNames } from '../../../../types/my/studentWithClassNames';
+import { ClassGeneralInfo } from '../../../../types/my/classGeneralInfo';
 
 type EditClassDialogProps = {
   editClass: ClassDetail;
-  existingClassNames: string[];
+  existingClasses: ClassGeneralInfo[];
+  existingStudents: StudentWithClassNames[];
 };
 
 export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
   editClass,
-  existingClassNames,
+  existingClasses,
+  existingStudents,
 }) => {
-  const {
-    data: students,
-    isLoading: isLoadingStudents,
-    isError: isErrorLoadingStudents,
-  } = useStudents();
-
   const defaultValues: DefaultValues<CreateOrEditClassFormProps> = {
     className: editClass.name,
     weights: editClass.gradeWeights.map((x) => x.percent),
@@ -51,12 +44,8 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
   });
 
   const [selectedStudents, setSelectedStudents] = useState<
-    MultiAutoCompleteOption[]
-  >([]);
-
-  const [existingStudentOptions, setExistingStudentOptions] = useState<
-    MultiAutoCompleteOption[]
-  >([]);
+    StudentWithClassNames[]
+  >(existingStudents?.filter((s) => s.classes.includes(editClass.name)));
 
   const { closeDialog } = useDialog();
 
@@ -68,32 +57,8 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
     onSuccessCallback: onSuccess,
   });
 
-  useEffect(() => {
-    if (!isLoadingStudents && students) {
-      setExistingStudentOptions(
-        students.map((s) => {
-          return { label: `${s.lastName}, ${s.firstName}`, value: s.id };
-        }),
-      );
-
-      const selectedStudentOptions = students
-        .filter((s) => s.classes.includes(editClass.name))
-        .map((s) => {
-          return { label: `${s.lastName}, ${s.firstName}`, value: s.id };
-        });
-
-      setSelectedStudents(selectedStudentOptions);
-    }
-  }, [editClass.name, isLoadingStudents, students]);
-
-  if (isErrorLoadingStudents) {
-    return (
-      <ContentLoadingError errorMessage="Something went wrong while loading the subjects" />
-    );
-  }
-
-  const alreadyTakenClassNames = existingClassNames.filter(
-    (c) => c != editClass.name,
+  const alreadyTakenClassNames = existingClasses.filter(
+    (c) => c.name != editClass.name,
   );
 
   const onSubmit = handleSubmit((data) => {
@@ -108,7 +73,7 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
       return;
     }
 
-    data.studentIds = selectedStudents.map((x) => x.value);
+    data.studentIds = selectedStudents.map((x) => x.id);
 
     const gradeWeights: GradeWeight[] = data.weights.map((weight, index) => {
       return {
@@ -130,7 +95,7 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
   return (
     <SimpleFormDialog
       dialogTitle="Edit class"
-      isLoading={isLoading || isLoadingStudents}
+      isLoading={isLoading}
       onClose={closeDialog}
       onSubmit={onSubmit}
     >
@@ -149,7 +114,7 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
             validate: {
               unique: (name) =>
                 !alreadyTakenClassNames.some(
-                  (x) => x.toLowerCase() === name?.toLowerCase(),
+                  (x) => x.name.toLowerCase() === name?.toLowerCase(),
                 ) || 'A class with the same name already exists.',
             },
           })}
@@ -171,7 +136,8 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
         )}
 
         <MultiAutoComplete
-          items={existingStudentOptions}
+          getLabel={(s) => `${s.lastName}, ${s.firstName}`}
+          items={existingStudents}
           labelText="Students"
           placeholderText="Select students"
           selectedItems={selectedStudents}

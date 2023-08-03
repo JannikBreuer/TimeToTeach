@@ -1,24 +1,20 @@
 import { Autocomplete, Checkbox, SxProps, TextField } from '@mui/material';
-import { FunctionComponent, SyntheticEvent } from 'react';
+import { SyntheticEvent } from 'react';
 
-export type MultiAutoCompleteOption = {
-  label: string;
-  value: string;
-};
-
-type MultiAutoCompleteProps = {
+type MultiAutoCompleteProps<T> = {
   sx?: SxProps;
   fullWidth?: boolean;
   renderCheckboxOptions?: boolean;
   labelText: string;
   placeholderText: string;
-  selectedItems: MultiAutoCompleteOption[];
-  items: MultiAutoCompleteOption[];
-  setSelectedItems: (selectedItems: MultiAutoCompleteOption[]) => void;
+  selectedItems: T[];
+  items: T[];
+  setSelectedItems: (selectedItems: T[]) => void;
+  getLabel: (item: T) => string;
 };
 
 // Todo: Check if this variant is perfoment
-export const MultiAutoComplete: FunctionComponent<MultiAutoCompleteProps> = ({
+export function MultiAutoComplete<T>({
   renderCheckboxOptions = false,
   labelText,
   placeholderText,
@@ -27,19 +23,16 @@ export const MultiAutoComplete: FunctionComponent<MultiAutoCompleteProps> = ({
   setSelectedItems,
   fullWidth = true,
   sx,
-}) => {
-  const onChange = (
-    event: SyntheticEvent<Element, Event>,
-    newValues: MultiAutoCompleteOption[],
-  ) => {
+  getLabel,
+}: MultiAutoCompleteProps<T>) {
+  const onChange = (event: SyntheticEvent<Element, Event>, newValues: T[]) => {
     setSelectedItems(newValues);
   };
 
   return (
     <Autocomplete
       fullWidth={fullWidth}
-      getOptionLabel={(option) => option.label}
-      isOptionEqualToValue={(option, value) => option.value == value.value}
+      getOptionLabel={getLabel}
       options={items}
       renderInput={(params) => (
         <TextField
@@ -54,7 +47,7 @@ export const MultiAutoComplete: FunctionComponent<MultiAutoCompleteProps> = ({
           ? (props, option, { selected }) => (
               <li {...props}>
                 <Checkbox checked={selected} style={{ marginRight: 8 }} />
-                {option.label}
+                {getLabel(option)}
               </li>
             )
           : undefined
@@ -66,4 +59,4 @@ export const MultiAutoComplete: FunctionComponent<MultiAutoCompleteProps> = ({
       onChange={onChange}
     />
   );
-};
+}

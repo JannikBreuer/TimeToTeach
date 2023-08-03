@@ -30,7 +30,7 @@ public class ClassController : ApiControllerBase
     {
         var result = await this.classService.CreateAsync(request.Name, this.TeacherUser.Id, request.SubjectNames, this.mapper.Map<IList<GradeWeightModel>>(request.GradeWeights), request.StudentIds);
 
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Class, ClassWithStudentsDto>));
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Class, ClassWithStudentsAndWeightsDto>));
     }
 
     [HttpGet]
@@ -64,7 +64,7 @@ public class ClassController : ApiControllerBase
         
         var result = await this.classService.UpdateClassAsync(new UpdateClass(request.NewName, name, request.StudentIds, this.TeacherUser.Id, gradeWeights));
 
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Class, ClassWithStudentsDto>));
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Class, ClassWithStudentsAndWeightsDto>));
     }
 
     [HttpGet("{name}/students")]

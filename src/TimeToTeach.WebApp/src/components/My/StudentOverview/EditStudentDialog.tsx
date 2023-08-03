@@ -8,17 +8,18 @@ import {
 import { StudentWithClassNames } from '../../../types/my/studentWithClassNames';
 import { CreateOrUpdateStudent } from '../../../types/my/createOrUpdateStudent';
 import { useUpdateStudent } from '../../../hooks/mutation/Student/useUpdateStudent';
+import { ClassGeneralInfo } from '../../../types/my/classGeneralInfo';
 
 import { CreateEditStudentDialog } from './CreateEditStudentDialog';
 
 type CreateStudentDialogProps = {
-  existingClassNames: string[];
+  existingClasses: ClassGeneralInfo[];
   existingStudents: StudentWithClassNames[];
   currentEditStudent: StudentWithClassNames;
 };
 
 export const EditStudentDialog: FunctionComponent<CreateStudentDialogProps> = ({
-  existingClassNames,
+  existingClasses,
   existingStudents,
   currentEditStudent,
 }) => {
@@ -66,11 +67,7 @@ export const EditStudentDialog: FunctionComponent<CreateStudentDialogProps> = ({
   };
 
   const selectedClassOptions = currentEditStudent.classes
-    ? existingClassNames
-        .filter((c) => currentEditStudent.classes.includes(c))
-        .map((c) => {
-          return { label: c, value: c };
-        })
+    ? existingClasses.filter((c) => currentEditStudent.classes.includes(c.name))
     : [];
 
   return (
@@ -78,9 +75,9 @@ export const EditStudentDialog: FunctionComponent<CreateStudentDialogProps> = ({
       currentEditstudent={currentEditStudent}
       dialogTitle="Edit Student"
       displayedValidationErrorMessage={displayedValidationErrorMessage}
-      existingClassNames={existingClassNames}
+      existingClasses={selectedClassOptions}
       isLoading={isLoading}
-      selectedClassOptions={selectedClassOptions}
+      preSelectedClasses={selectedClassOptions}
       onClose={closeDialog}
       onSubmitStudent={onSubmit}
     />

@@ -2,7 +2,7 @@ import { Box, Skeleton, Tab, Tabs } from '@mui/material';
 import { useState } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
 
-import { useStudentsByClass } from '../../../hooks/queries/useStudentsByClass';
+import { useStudentsByClass } from '../../../hooks/queries/Student/useStudentsByClass';
 import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
 import { GradeType } from '../../../types/my/gradeType';
 import { useCourse } from '../../../providers/CourseContext';

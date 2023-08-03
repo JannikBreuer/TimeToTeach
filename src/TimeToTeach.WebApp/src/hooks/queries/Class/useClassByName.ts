@@ -1,7 +1,7 @@
 import { QueryFunction, useQuery } from '@tanstack/react-query';
 
-import * as classApi from '../../services/classService';
-import { ClassDetail } from '../../types/my/class';
+import * as classApi from '../../../services/classService';
+import { ClassDetail } from '../../../types/my/class';
 
 type ClassKey = [key: string, deps: { className: string }];
 

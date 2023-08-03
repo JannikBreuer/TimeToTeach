@@ -2,10 +2,7 @@ import { Stack, TextField } from '@mui/material';
 
 import { useDialog } from '../../../providers/DialogContext';
 import { SimpleFormDialog } from '../Dialog/SimpleFormDialog';
-import {
-  MultiAutoComplete,
-  MultiAutoCompleteOption,
-} from '../Autocomplete/MultiAutoComplete';
+import { MultiAutoComplete } from '../Autocomplete/MultiAutoComplete';
 
 export const EntryDialog = () => {
   const { closeDialog } = useDialog();

@@ -4,13 +4,13 @@ namespace TimeToTeach.Core.Interfaces.Repositories;
 
 public interface IBaseRepository<TEntity> where TEntity : IBaseEntity
 {
-    Task<int> DeleteAsync(Expression<Func<TEntity, bool>> expression);
+    Task<int> DeleteWhereAsync(Expression<Func<TEntity, bool>> expression);
 
     void DeleteRange(IList<TEntity> entities);
     
     void Delete(TEntity entity);
 
-    Task AddRangeAsync(IEnumerable<TEntity> entities);
+    Task<List<TEntity>> AddRangeAsync(List<TEntity> entities);
 
     Task<TEntity> AddAsync(TEntity entity);
 

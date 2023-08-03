@@ -25,8 +25,8 @@ public class CourseGradeEntryRepository : BaseRepository<CourseGradeEntry>, ICou
         return await this.GetQueryable(asNoTracking).Include(x => x.Grades).Where(expression).ToListAsync();
     }
 
-    public async Task<CourseGradeEntry?> FindIncludeGradesAsync(Expression<Func<CourseGradeEntry, bool>> expression, bool asNoTracking)
+    public async Task<CourseGradeEntry?> FindIncludeGradesAndCourseAsync(Expression<Func<CourseGradeEntry, bool>> expression, bool asNoTracking)
     {
-        return await this.GetQueryable(asNoTracking).Include(x => x.Grades).FirstOrDefaultAsync(expression);
+        return await this.GetQueryable(asNoTracking).Include(x => x.Grades).Include(x => x.Course).FirstOrDefaultAsync(expression);
     }
 }
