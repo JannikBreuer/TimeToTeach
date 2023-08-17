@@ -33,6 +33,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             options.Events.OnRedirectToLogin = c =>
             {
                 c.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                // Todo: Fix this one.
                 return Task.FromResult<object>(null);
             };
     });
