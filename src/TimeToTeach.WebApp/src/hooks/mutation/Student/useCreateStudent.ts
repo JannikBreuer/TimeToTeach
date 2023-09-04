@@ -37,6 +37,9 @@ export const useCreateStudent = (props?: useCreateStudentProps) => {
           return [...oldData, newStudent];
         },
       );
+
+      // Todo: Update all queries where querykey (classnames) is contained in relatedClassNames
+      queryClient.invalidateQueries({ queryKey: ['studentsByClass'] });
     },
   });
 };

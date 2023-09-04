@@ -5,3 +5,5 @@
 
 2. CUrrently I just duplicated the code for the sliders.The best way would be to summarize the sliders in a seperate component.
    1. We can just write a component for editandcreateClassDialog, because they have the same inputs --> I already created one but stopped for now.
+
+3. Currently we are alwayse adding new entries in react query to the end of the list. We should reorder the list afterwards so the correct order is displayed to the user.

@@ -2,7 +2,7 @@ import { Box, Button, Stack } from '@mui/material';
 import {
   DataGrid,
   DataGridProps,
-  GridSelectionModel,
+  GridRowSelectionModel,
   GridToolbarColumnsButton,
   GridToolbarContainer,
   GridToolbarQuickFilter,
@@ -13,13 +13,13 @@ import { Delete, RestartAlt } from '@mui/icons-material';
 
 type TeachDataGridProps<T extends GridValidRowModel> = DataGridProps<T> & {
   name?: string;
-  onDelete?: (selectedRows: GridSelectionModel) => void;
+  onDelete?: (selectedRows: GridRowSelectionModel) => void;
 };
 
 type CustomToolbarProps = {
   reset: VoidFunction;
-  onDelete?: (selectedRows: GridSelectionModel) => void;
-  selectedRows?: GridSelectionModel;
+  onDelete?: (selectedRows: GridRowSelectionModel) => void;
+  selectedRows?: GridRowSelectionModel;
 };
 
 const CustomToolbar: FunctionComponent<CustomToolbarProps> = ({
@@ -66,27 +66,30 @@ export const TeachDataGrid = <T extends GridValidRowModel>({
   onDelete,
   ...gridProps
 }: TeachDataGridProps<T>) => {
-  const [selectedRows, setSelectedRows] = useState<GridSelectionModel>([]);
+  const [selectedRows, setSelectedRows] = useState<GridRowSelectionModel>([]);
 
-  function handleSelectionChange(newSelection: GridSelectionModel) {
+  function handleSelectionChange(newSelection: GridRowSelectionModel) {
     setSelectedRows(newSelection);
   }
 
   return (
-    <Box sx={{ display: 'flex', height: '100%' }}>
+    <Box
+      className="data-grid-container"
+      sx={{ display: 'flex', height: '100%' }}
+    >
       <Box sx={{ flexGrow: 1 }}>
         <DataGrid
-          components={{ Toolbar: CustomToolbar }}
-          componentsProps={{ toolbar: { onDelete, selectedRows } }}
           getRowId={(row) => row.id}
-          rowsPerPageOptions={[10, 25, 100]}
+          pageSizeOptions={[10, 25, 100]}
+          slotProps={{ toolbar: { onDelete, selectedRows } }}
+          slots={{ toolbar: CustomToolbar }}
           sx={{ height: '600px', border: 0 }}
           autoHeight
           checkboxSelection
-          disableSelectionOnClick
+          disableRowSelectionOnClick
+          showColumnVerticalBorder
+          onRowSelectionModelChange={handleSelectionChange}
           {...gridProps}
-          showColumnRightBorder
-          onSelectionModelChange={handleSelectionChange}
         />
       </Box>
     </Box>

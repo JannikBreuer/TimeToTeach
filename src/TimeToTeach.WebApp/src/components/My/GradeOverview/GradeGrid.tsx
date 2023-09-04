@@ -25,6 +25,7 @@ import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
 
 import { GradePicker } from './GradePicker';
 import { CreateCourseGradeEntryDialog } from './CreateCourseGradeEntryDialog';
+import { GradeGridColumnHeader } from './GradeGridColumnHeader';
 
 type GradeGridProps = {
   selectedGradeType: GradeType;
@@ -173,7 +174,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
   };
 
   const handleCellDoubleClick = (params: GridCellParams) => {
-    if (params.field == 'name' || params.field == 'avgGrade') {
+    if (params.field === 'name' || params.field === 'avgGrade') {
       return;
     }
 
@@ -237,6 +238,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
       <DataGrid
         columns={columns}
         rows={rows}
+        slots={{ columnMenu: GradeGridColumnHeader }}
         sx={{ mt: 2 }}
         autoHeight
         hideFooter

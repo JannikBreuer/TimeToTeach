@@ -2,14 +2,15 @@ import { Box, Button, Skeleton, Typography } from '@mui/material';
 import {
   GridColDef,
   GridRowParams,
-  GridSelectionModel,
+  GridRowSelectionModel,
   GridValueGetterParams,
 } from '@mui/x-data-grid';
 import AddIcon from '@mui/icons-material/Add';
 import { useForm } from 'react-hook-form';
+import { Dayjs } from 'dayjs';
 
 import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
-import { TeachDataGrid } from '../../../components/Common/Grid/TeachDataGrid';
+import { TeachDataGrid } from '../../../components/Common/DataGrid/TeachDataGrid';
 import { useDialog } from '../../../providers/DialogContext';
 import { CreateStudentDialog } from '../../../components/My/StudentOverview/CreateStudentDialog';
 import { useClasses } from '../../../hooks/queries/Class/useClasses';
@@ -51,20 +52,25 @@ export const StudentOverview = () => {
       field: 'firstName',
       headerName: 'First Name',
       sortable: true,
-      minWidth: 400,
+      minWidth: 200,
     },
     {
       field: 'lastName',
       headerName: 'Last Name',
       sortable: true,
-      minWidth: 400,
+      minWidth: 200,
     },
     {
       field: 'createdAt',
       headerName: 'Date Created',
       sortable: true,
       type: 'dateTime',
-      minWidth: 400,
+      minWidth: 200,
+      valueGetter: ({ row }) => {
+        const date = row.createdAt as Dayjs;
+
+        return date.toDate();
+      },
     },
     {
       field: 'classes',
@@ -73,7 +79,7 @@ export const StudentOverview = () => {
       type: 'string',
       valueGetter: (params: GridValueGetterParams) =>
         params.row.classes.join(', '),
-      minWidth: 400,
+      minWidth: 200,
     },
   ];
 
@@ -89,7 +95,7 @@ export const StudentOverview = () => {
     });
   };
 
-  const handleDeleteClicked = (selectedRows: GridSelectionModel) => {
+  const handleDeleteClicked = (selectedRows: GridRowSelectionModel) => {
     setDialog({
       dialogComponent: SimpleFormDialog,
       params: {

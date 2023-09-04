@@ -10,7 +10,7 @@ export const PersonalContainer: FunctionComponent<
   PropsWithChildren<PersonalContainerProps>
 > = ({ title, sx, children }) => {
   return (
-    <Box sx={{ height: '100%', ...sx }}>
+    <Box className="personal-container" sx={{ height: '100%', ...sx }}>
       <Box sx={{ mb: 3 }}>
         <Typography
           align="center"
