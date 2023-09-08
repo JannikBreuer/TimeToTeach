@@ -17,7 +17,7 @@ namespace TimeToTeach.Migrations.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "7.0.2")
+                .HasAnnotation("ProductVersion", "7.0.10")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -99,10 +99,10 @@ namespace TimeToTeach.Migrations.Migrations
                     b.Property<Guid>("CourseId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("CreateAtFilterDate")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateTime>("CreatedAtFilterDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("DisplayName")
@@ -329,9 +329,6 @@ namespace TimeToTeach.Migrations.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid?>("ClassId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -344,8 +341,6 @@ namespace TimeToTeach.Migrations.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("ClassId");
 
                     b.HasIndex("TeacherId");
 
@@ -536,10 +531,6 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Subject", b =>
                 {
-                    b.HasOne("TimeToTeach.Core.Entities.Class", null)
-                        .WithMany("Subjects")
-                        .HasForeignKey("ClassId");
-
                     b.HasOne("TimeToTeach.Core.Entities.Teacher", "Teacher")
                         .WithMany("Subjects")
                         .HasForeignKey("TeacherId")
@@ -552,8 +543,6 @@ namespace TimeToTeach.Migrations.Migrations
             modelBuilder.Entity("TimeToTeach.Core.Entities.Class", b =>
                 {
                     b.Navigation("GradeWeights");
-
-                    b.Navigation("Subjects");
                 });
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.CourseGradeEntry", b =>

@@ -1,19 +1,21 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Dayjs } from 'dayjs';
 
 import * as courseGradeEntryService from '../../../services/courseGradeEntryService';
 import { CourseGradeEntry } from '../../../types/my/courseGradeEntry';
-import { GradeType } from '../../../types/my/gradeType';
 
-export type CreateCourseGradeEntryProps = {
-  courseId: string;
-  displayName: string;
-  type: GradeType;
-  createdAt: Dayjs;
-};
+import { CreateOrUpdateCourseGradeEntryProps } from './createOrUpdateCourseGradeEntryDto';
 
-const createCourseGradeEntry = async (props: CreateCourseGradeEntryProps) => {
-  return (await courseGradeEntryService.createCourseGradeEntry(props)).data;
+const createCourseGradeEntry = async (
+  props: CreateOrUpdateCourseGradeEntryProps,
+) => {
+  return (
+    await courseGradeEntryService.createCourseGradeEntry(
+      props.courseId,
+      props.displayName,
+      props.type,
+      props.createdAtFilterDate,
+    )
+  ).data;
 };
 
 type useCreateGradeEntryProps = {
@@ -23,7 +25,11 @@ type useCreateGradeEntryProps = {
 export const useCreateGradeEntry = (props?: useCreateGradeEntryProps) => {
   const queryClient = useQueryClient();
 
-  return useMutation<CourseGradeEntry, string, CreateCourseGradeEntryProps>({
+  return useMutation<
+    CourseGradeEntry,
+    string,
+    CreateOrUpdateCourseGradeEntryProps
+  >({
     mutationFn: createCourseGradeEntry,
     onSuccess: (newCourseGradeEntry, request) => {
       if (props?.onSuccessCallback) {

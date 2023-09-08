@@ -6,6 +6,6 @@ export type CourseGradeEntry = {
   id: string;
   displayName: string;
   grades: Grade[];
-  createAtFilterDate: Dayjs;
+  createdAtFilterDate: Dayjs;
   createdAt: Dayjs;
 };

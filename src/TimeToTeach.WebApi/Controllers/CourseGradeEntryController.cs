@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
+using TimeToTeach.Core.Models;
 using TimeToTeach.WebApi.Models.Dtos.CourseGradeEntry;
 using TimeToTeach.WebApi.Models.Requests;
 
@@ -26,7 +27,7 @@ public class CourseGradeEntryController : ApiControllerBase
     public async Task<ActionResult> GetList(Guid courseId, [FromQuery]GetCourseGradesRequest request)
     {
         var courseGrades =
-            await this.courseGradeEntryService.GetListWithGradesByType(courseId, this.TeacherUser.Id, request.Type);
+            await this.courseGradeEntryService.GetListWithGradesByTypeAsync(courseId, this.TeacherUser.Id, request.Type);
 
         return this.Ok(this.mapper.Map<IList<CourseGradeEntryDto>>(courseGrades));
     }
@@ -64,15 +65,20 @@ public class CourseGradeEntryController : ApiControllerBase
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<CourseGradeEntry, CourseGradeEntryDto>));
     }
 
-    [HttpDelete("{courseGradeId}")]
-    public async Task<ActionResult> Delete(string courseGradeId)
+    [HttpDelete("{courseGradeEntryId}")]
+    public async Task<ActionResult> Delete(Guid courseGradeEntryId)
     {
-        return Ok();
+        await this.courseGradeEntryService.DeleteAsync(courseGradeEntryId, this.TeacherUser.Id);
+        
+        return this.NoContent();
     }
 
-    [HttpPatch]
-    public async Task<ActionResult> Update()
+    [HttpPatch("{courseGradeEntryId}")]
+    public async Task<ActionResult> Update(Guid courseGradeEntryId, UpdateCourseGradeEntryRequest request)
     {
-        return Ok();
+        var result = await this.courseGradeEntryService.UpdateAsync(this.TeacherUser.Id,
+            new UpdateCourseGradeEntryModel(request.CreatedAtFilterDate, courseGradeEntryId, request.DisplayName));
+        
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<CourseGradeEntry, CourseGradeEntryDto>));
     }
 }

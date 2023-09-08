@@ -7,7 +7,7 @@ public interface ICourseGradeEntryService
 {
     Task<Result<CourseGradeEntry>> CreateAsync(Guid courseId, Guid teacherId, string displayName, GradeType type, DateOnly createdAt);
 
-    Task<IList<CourseGradeEntry>> GetListWithGradesByType(Guid courseId, Guid teacherId, GradeType type);
+    Task<IList<CourseGradeEntry>> GetListWithGradesByTypeAsync(Guid courseId, Guid teacherId, GradeType type);
     
     Task<Result<List<CalculatedGradeModel>>> GetAverageGradesFromStudentsAsync(Guid teacherId, Guid courseId, GradeType gradeType, DateOnly from, DateOnly to);
 

@@ -94,7 +94,7 @@ public class CourseGradeEntryService : ICourseGradeEntryService
             CourseId = courseId,
             DisplayName = displayName,
             Type = type,
-            CreateAtFilterDate = createdAt
+            CreatedAtFilterDate = createdAt
         });
 
         await this.unitOfWork.SaveChangesAsync();
@@ -116,7 +116,7 @@ public class CourseGradeEntryService : ICourseGradeEntryService
             return new Result<CourseGradeEntry>(ResultStatus.NotFound, $"Couldn't find a course grade entry with the id '{request.CourseGradeEntryId}'.");
         }
 
-        existingCourseGradeEntry.CreateAtFilterDate = request.CreateAtFilterDate;
+        existingCourseGradeEntry.CreatedAtFilterDate = request.CreatedAtFilterDate;
         existingCourseGradeEntry.DisplayName = request.DisplayName;
 
         await this.unitOfWork.SaveChangesAsync();
@@ -124,7 +124,7 @@ public class CourseGradeEntryService : ICourseGradeEntryService
         return new Result<CourseGradeEntry>(existingCourseGradeEntry);
     }
 
-    public async Task<IList<CourseGradeEntry>> GetListWithGradesByType(Guid courseId, Guid teacherId, GradeType type)
+    public async Task<IList<CourseGradeEntry>> GetListWithGradesByTypeAsync(Guid courseId, Guid teacherId, GradeType type)
     {
         var fromFilter = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(-12));
 
@@ -132,11 +132,10 @@ public class CourseGradeEntryService : ICourseGradeEntryService
         
         return await this.unitOfWork.CourseGradeEntryRepository
             .FindMultipleIncludeGradesAsync(x =>
-                x.Course.TeacherId == teacherId && x.Type == type && x.CourseId == courseId && x.CreateAtFilterDate >= fromFilter && x.CreateAtFilterDate <= currentDate, true);
+                x.Course.TeacherId == teacherId && x.Type == type && x.CourseId == courseId && x.CreatedAtFilterDate >= fromFilter && x.CreatedAtFilterDate <= currentDate, true);
 
     }
-
-
+    
     private int? CalculateEndGrade(int? avgOralGrade, int? avgWrittenGrade, double oralGradeWeightPercent, double writtenGradeWeightPercent)
     {
         if (avgOralGrade == null && avgWrittenGrade != null)

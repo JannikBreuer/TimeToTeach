@@ -1,4 +1,6 @@
-import { CreateCourseGradeEntryProps } from '../hooks/mutation/CourseGradeEntry/useCreateCourseGradeEntry';
+import dayjs, { Dayjs } from 'dayjs';
+
+import { CreateOrUpdateCourseGradeEntryProps } from '../hooks/mutation/CourseGradeEntry/createOrUpdateCourseGradeEntryDto';
 import { UseCourseGradeEntriesProps } from '../hooks/queries/CourseGradeEntry/useCourseGradeEntries';
 import { httpClient } from '../httpClient';
 import { CalculatedGrade } from '../types/my/averageGrade';
@@ -55,14 +57,43 @@ export function getGradeSummaries(request: getGradeSummaries) {
   );
 }
 
-export function createCourseGradeEntry(request: CreateCourseGradeEntryProps) {
+export function createCourseGradeEntry(
+  courseId: string,
+  displayName: string,
+  type: GradeType,
+  createdAt: Dayjs,
+) {
   return httpClient.post<CourseGradeEntry>(
-    getCourseGradeEntryBaseUrl(request.courseId),
+    getCourseGradeEntryBaseUrl(courseId),
     {
-      displayName: request.displayName,
-      type: request.type,
-      createdAt: request.createdAt.formatDateOnly(),
+      displayName,
+      type,
+      createdAt: createdAt.formatDateOnly(),
     },
+  );
+}
+
+export function updateCourseGradeEntry(
+  courseId: string,
+  displayName: string,
+  createdAtFilterDate: Dayjs,
+  courseGradeEntryId: string,
+) {
+  return httpClient.patch<CourseGradeEntry>(
+    `${getCourseGradeEntryBaseUrl(courseId)}/${courseGradeEntryId}`,
+    {
+      displayName,
+      createdAtFilterDate: createdAtFilterDate.formatDateOnly(),
+    },
+  );
+}
+
+export function deleteCourseGradeEntry(
+  courseGradeEntryId: string,
+  courseId: string,
+) {
+  return httpClient.delete(
+    `${getCourseGradeEntryBaseUrl(courseId)}/${courseGradeEntryId}`,
   );
 }
 

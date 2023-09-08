@@ -70,11 +70,11 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
     if (courseGradeEntries) {
       return courseGradeEntries.filter(
         (x) =>
-          dayjs(x.createAtFilterDate).isSameOrBefore(
+          dayjs(x.createdAtFilterDate).isSameOrBefore(
             filterDateRange.endDate,
             'day',
           ) &&
-          dayjs(x.createAtFilterDate).isSameOrAfter(
+          dayjs(x.createdAtFilterDate).isSameOrAfter(
             filterDateRange.startDate,
             'day',
           ),
@@ -238,6 +238,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
       <DataGrid
         columns={columns}
         rows={rows}
+        slotProps={{ columnMenu: { gradeType: selectedGradeType } }}
         slots={{ columnMenu: GradeGridColumnHeader }}
         sx={{ mt: 2 }}
         autoHeight

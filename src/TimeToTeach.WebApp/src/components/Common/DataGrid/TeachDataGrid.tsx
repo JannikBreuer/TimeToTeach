@@ -81,7 +81,9 @@ export const TeachDataGrid = <T extends GridValidRowModel>({
         <DataGrid
           getRowId={(row) => row.id}
           pageSizeOptions={[10, 25, 100]}
-          slotProps={{ toolbar: { onDelete, selectedRows } }}
+          slotProps={{
+            toolbar: { onDelete, selectedRows },
+          }}
           slots={{ toolbar: CustomToolbar }}
           sx={{ height: '600px', border: 0 }}
           autoHeight

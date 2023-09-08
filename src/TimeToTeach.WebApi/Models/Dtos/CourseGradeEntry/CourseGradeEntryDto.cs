@@ -3,4 +3,4 @@ using TimeToTeach.WebApi.Models.Dtos.Grade;
 
 namespace TimeToTeach.WebApi.Models.Dtos.CourseGradeEntry;
 
-public record CourseGradeEntryDto(string DisplayName, DateOnly CreateAtFilterDate, DateTime CreatedAt, GradeType Type, Guid Id, IList<GradeDto> Grades);
+public record CourseGradeEntryDto(string DisplayName, DateOnly CreatedAtFilterDate, DateTime CreatedAt, GradeType Type, Guid Id, IList<GradeDto> Grades);

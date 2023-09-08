@@ -15,6 +15,6 @@ public class CourseGradeEntryConfiguration : IEntityTypeConfiguration<CourseGrad
 
         builder.Property(g => g.Type).HasConversion(new EnumToStringConverter<GradeType>());
 
-        builder.Property(g => g.CreateAtFilterDate).HasConversion<DateOnlyConverter>();
+        builder.Property(g => g.CreatedAtFilterDate).HasConversion<DateOnlyConverter>();
     }
 }
