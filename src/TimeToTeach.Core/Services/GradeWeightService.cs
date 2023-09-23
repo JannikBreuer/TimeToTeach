@@ -8,7 +8,7 @@ public class GradeWeightService : IGradeWeightService
 {
     public ValidationResult? ValidateGradeWeights(IList<GradeWeightModel> gradeWeights)
     {
-        var gradeWeightTypes = Enum.GetValues(typeof(GradeWeightType)).Cast<GradeWeightType>().ToList();
+        var gradeWeightTypes = Enum.GetValues(typeof(GradeType)).Cast<GradeType>().ToList();
 
         var missingGradeTypes = gradeWeightTypes.Where(x => gradeWeights.All(c => x != c.Type)).ToList();
         

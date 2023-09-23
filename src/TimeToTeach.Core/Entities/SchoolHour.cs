@@ -14,4 +14,6 @@ public class SchoolHour : BaseEntity
     public string Title { get; set; } = null!;
     
     public Homework? Homework { get; set; }
+
+    public List<StudentAttendance> StudentAttendances { get; set; } = null!;
 }

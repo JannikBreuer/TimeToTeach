@@ -2,17 +2,16 @@ import { FunctionComponent, useState } from 'react';
 import { Stack, Divider, TextField, Alert, Box } from '@mui/material';
 import { DefaultValues, useForm } from 'react-hook-form';
 
-import { GradeWeightType } from '../../../../types/my/gradeWeightType';
 import { MultiAutoComplete } from '../../../Common/Autocomplete/MultiAutoComplete';
 import { SimpleFormDialog } from '../../../Common/Dialog/SimpleFormDialog';
 import { useCreateClass } from '../../../../hooks/mutation/Class/useCreateClass';
 import { useDialog } from '../../../../providers/DialogContext';
 import { GradeWeight } from '../../../../types/my/gradeWeight';
-import { validateGradeWeights } from '../../../../helpers/gradeWeightValidator';
 import { CreateOrEditClassFormProps } from '../CreateOrEditClassFormProps';
 import { GradeWeightSliders } from '../GradeWeightSliders';
 import { Student } from '../../../../types/my/student';
 import { StudentWithClassNames } from '../../../../types/my/studentWithClassNames';
+import { GradeType } from '../../../../types/my/gradeType';
 
 type CreateClassDialogProps = {
   existingClassNames: string[];
@@ -28,7 +27,7 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
   // Todo: The weights array should be dynamic.
   const defaultValues: DefaultValues<CreateOrEditClassFormProps> = {
     className: '',
-    weights: [0.5, 0.5],
+    weights: [0.5, 0.5, 0.0],
     studentIds: [],
   };
 
@@ -36,10 +35,9 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
     register,
     formState: { errors },
     handleSubmit,
-    setError,
+    watch,
     control,
   } = useForm<CreateOrEditClassFormProps>({
-    mode: 'onChange',
     defaultValues,
   });
 
@@ -60,24 +58,11 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
   });
 
   const onSubmit = handleSubmit((data) => {
-    const result = validateGradeWeights(data.weights);
-
-    if (!result.isValid) {
-      setError('weights', {
-        type: 'manual',
-        message: result.errorMessage!,
-      });
-
-      return;
-    }
-
     data.studentIds = selectedStudents.map((x) => x.id);
 
     const gradeWeights: GradeWeight[] = data.weights.map((weight, index) => {
       return {
-        type: GradeWeightType[
-          GradeWeightType[index] as keyof typeof GradeWeightType
-        ],
+        type: GradeType[GradeType[index] as keyof typeof GradeType],
         percent: weight,
       };
     });
@@ -128,7 +113,7 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
           )}
         </Box>
         <Box>
-          <GradeWeightSliders control={control} />
+          <GradeWeightSliders control={control} watch={watch} />
           {errors.weights && (
             <Alert severity="error">{errors.weights.message}</Alert>
           )}

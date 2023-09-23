@@ -3,4 +3,4 @@ using TimeToTeach.Core.Models;
 
 namespace TimeToTeach.WebApi.Models.Dtos.GradeWeight;
 
-public record GradeWeightDto([Required] GradeWeightType Type, [Required] double Percent);
+public record GradeWeightDto([Required] GradeType Type, [Required] double Percent);

@@ -1,10 +1,16 @@
 ﻿namespace TimeToTeach.Core.Entities;
 
-public class StudentAttendance : BaseEntity
+
+// We don't have to inherit from the BaseEntity class
+public class StudentAttendance
 {
     public Guid SchoolHourId { get; set; }
 
     public SchoolHour SchoolHour { get; set; } = null!;
     
-    public bool IsPresent { get; set; } 
+    public Guid StudentId { get; set; }
+
+    public Student Student { get; set; } = null!;
+    
+    public bool IsPresent { get; set; }
 }

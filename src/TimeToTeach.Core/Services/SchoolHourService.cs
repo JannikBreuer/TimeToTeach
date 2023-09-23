@@ -22,9 +22,9 @@ public class SchoolHourService : ISchoolHourService
 
         return schoolHours;
     }
-
-    public async Task<Result<SchoolHour>> CreateAsync()
-    {
-        
-    }
+    
+    // public async Task<Result<SchoolHour>> CreateAsync()
+    // {
+    //     
+    // }
 }

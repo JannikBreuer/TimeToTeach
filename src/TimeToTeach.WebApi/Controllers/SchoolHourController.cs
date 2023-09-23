@@ -12,10 +12,10 @@ public class SchoolHourController : ApiControllerBase
     {
             
     }
-
-    [HttpGet]
-    public async Task<ActionResult> GetSchoolHours(Guid courseId, GetSchoolHoursRequest filter)
-    {
-        
-    }
+    
+    // [HttpGet]
+    // public async Task<ActionResult> GetSchoolHours(Guid courseId, GetSchoolHoursRequest filter)
+    // {
+    //     
+    // }
 }

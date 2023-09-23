@@ -6,14 +6,13 @@ import { useUpdateClass } from '../../../../hooks/mutation/Class/useUpdateClass'
 import { useDialog } from '../../../../providers/DialogContext';
 import { SimpleFormDialog } from '../../../Common/Dialog/SimpleFormDialog';
 import { MultiAutoComplete } from '../../../Common/Autocomplete/MultiAutoComplete';
-import { GradeWeightType } from '../../../../types/my/gradeWeightType';
 import { GradeWeight } from '../../../../types/my/gradeWeight';
 import { ClassDetail } from '../../../../types/my/class';
-import { validateGradeWeights } from '../../../../helpers/gradeWeightValidator';
 import { CreateOrEditClassFormProps } from '../CreateOrEditClassFormProps';
 import { GradeWeightSliders } from '../GradeWeightSliders';
 import { StudentWithClassNames } from '../../../../types/my/studentWithClassNames';
 import { ClassGeneralInfo } from '../../../../types/my/classGeneralInfo';
+import { GradeType } from '../../../../types/my/gradeType';
 
 type EditClassDialogProps = {
   editClass: ClassDetail;
@@ -36,8 +35,8 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
     register,
     formState: { errors },
     handleSubmit,
-    setError,
     control,
+    watch,
   } = useForm<CreateOrEditClassFormProps>({
     mode: 'onChange',
     defaultValues,
@@ -62,24 +61,11 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
   );
 
   const onSubmit = handleSubmit((data) => {
-    const result = validateGradeWeights(data.weights);
-
-    if (!result.isValid) {
-      setError('weights', {
-        type: 'manual',
-        message: result.errorMessage!,
-      });
-
-      return;
-    }
-
     data.studentIds = selectedStudents.map((x) => x.id);
 
     const gradeWeights: GradeWeight[] = data.weights.map((weight, index) => {
       return {
-        type: GradeWeightType[
-          GradeWeightType[index] as keyof typeof GradeWeightType
-        ],
+        type: GradeType[GradeType[index] as keyof typeof GradeType],
         percent: weight,
       };
     });
@@ -129,7 +115,7 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
         )}
 
         <Box>
-          <GradeWeightSliders control={control} />
+          <GradeWeightSliders control={control} watch={watch} />
         </Box>
         {errors.weights && (
           <Alert severity="error">{errors.weights.message}</Alert>

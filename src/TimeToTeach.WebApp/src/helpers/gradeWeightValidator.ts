@@ -1,21 +1,19 @@
-type GradeWeightValidationResult = {
-  errorMessage?: string | null;
-  isValid: boolean;
-};
+import { UseFormWatch } from 'react-hook-form';
+
+import { CreateOrEditClassFormProps } from '../components/My/SubjectAndClassOverview/CreateOrEditClassFormProps';
 
 export function validateGradeWeights(
-  gradeWeights: number[],
-): GradeWeightValidationResult {
+  watch: UseFormWatch<CreateOrEditClassFormProps>,
+): boolean {
+  const gradeWeights = watch('weights');
+
   if (
     gradeWeights.reduce((accumulation, current) => {
       return accumulation + current;
     }, 0) !== 1.0
   ) {
-    return {
-      errorMessage: 'The total percentage must be 100%',
-      isValid: false,
-    };
+    return false;
   }
 
-  return { isValid: true };
+  return true;
 }

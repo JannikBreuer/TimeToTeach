@@ -1,3 +1,3 @@
 ﻿namespace TimeToTeach.Core.Models;
 
-public record GradeWeightModel(GradeWeightType Type, double Percent);
+public record GradeWeightModel(GradeType Type, double Percent);

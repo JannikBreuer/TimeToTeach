@@ -33,9 +33,11 @@ public class CourseGradeEntryService : ICourseGradeEntryService
             return new Result<List<GradeSummary>>(ResultStatus.Invalid, $"Couldn't find the course with the id '{courseId}'.");
         }
         
-        var oralGradeWeight = course.Class.GradeWeights.Single(x => x.Type == GradeWeightType.Oral);
+        var oralGradeWeight = course.Class.GradeWeights.Single(x => x.Type == GradeType.Oral);
 
-        var writtenGradeWeight = course.Class.GradeWeights.Single(x => x.Type == GradeWeightType.Written);
+        var writtenGradeWeight = course.Class.GradeWeights.Single(x => x.Type == GradeType.Written);
+        
+        var averageDeliveryWeight = course.Class.GradeWeights.Single(x => x.Type == GradeType.Delivery);
 
         var oralAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, courseId, GradeType.Oral, from, to);
 
@@ -71,7 +73,7 @@ public class CourseGradeEntryService : ICourseGradeEntryService
             var averageWrittenGrade = writtenAverageGrades.Value.SingleOrDefault(x => x.StudentId == studentId);
             var averageDeliveryGrade = deliveryAverageGrades.Value.SingleOrDefault(x => x.StudentId == studentId);
             
-            int? endGrade = this.CalculateEndGrade(averageOralGrade?.GradePoints, averageWrittenGrade?.GradePoints, oralGradeWeight.Percent, writtenGradeWeight.Percent);
+            var endGrade = this.CalculateEndGrade(averageOralGrade?.GradePoints, averageWrittenGrade?.GradePoints, averageDeliveryGrade?.GradePoints, averageDeliveryWeight.Percent, oralGradeWeight.Percent, writtenGradeWeight.Percent);
             
             gradeSummaries.Add(new GradeSummary(studentId, averageOralGrade?.GradePoints, averageWrittenGrade?.GradePoints, averageDeliveryGrade?.GradePoints, endGrade));
         }
@@ -136,27 +138,21 @@ public class CourseGradeEntryService : ICourseGradeEntryService
 
     }
     
-    private int? CalculateEndGrade(int? avgOralGrade, int? avgWrittenGrade, double oralGradeWeightPercent, double writtenGradeWeightPercent)
+    private int? CalculateEndGrade(int? avgOralGrade, int? avgWrittenGrade, int? avgDeliveryGrade, double deliveryGradeWeightPercent, double oralGradeWeightPercent, double writtenGradeWeightPercent)
     {
-        if (avgOralGrade == null && avgWrittenGrade != null)
-        {
-            return avgWrittenGrade;
-        }
-        else if (avgWrittenGrade == null && avgOralGrade != null)
-        {
-            return avgOralGrade;
-        }
-        else if (avgOralGrade is not null && avgWrittenGrade is not null)
-        {
-            var oralGradeWithWeight = avgOralGrade.Value * oralGradeWeightPercent;
-            
-            var writtenGradeWithWeight = avgWrittenGrade.Value * writtenGradeWeightPercent;
+        double totalWeight = 0;
 
-            return (int) Math.Round(oralGradeWithWeight + writtenGradeWithWeight);
-        }
-        else
-        {
-            return null;
-        }
+        if (avgOralGrade > 0) totalWeight += oralGradeWeightPercent;
+        if (avgWrittenGrade > 0) totalWeight += writtenGradeWeightPercent;
+        if (avgDeliveryGrade > 0) totalWeight += deliveryGradeWeightPercent;
+
+        var oralGradeWithWeight = avgOralGrade == null ? 0 : (avgOralGrade.Value * oralGradeWeightPercent) / totalWeight;
+        
+        var writtenGradeWithWeight = avgWrittenGrade == null ? 0 : (avgWrittenGrade.Value * writtenGradeWeightPercent) / totalWeight;
+
+        var deliveryGradeWithWeight = avgDeliveryGrade == null ? 0 : (avgDeliveryGrade.Value * deliveryGradeWeightPercent) / totalWeight;
+        
+        return (int) Math.Round(oralGradeWithWeight + writtenGradeWithWeight + deliveryGradeWeightPercent);
+    
     }
 }
