@@ -14,7 +14,7 @@ public class SchoolHourService : ISchoolHourService
         this.unitOfWork = unitOfWork;
     }
     
-    public async Task<IList<SchoolHour>> GetListAsync(DateOnly from, DateOnly to, Guid courseId, Guid teacherId)
+    public async Task<List<SchoolHour>> GetListAsync(DateOnly from, DateOnly to, Guid courseId, Guid teacherId)
     {
         var schoolHours = await this.unitOfWork.SchoolHourRepository.FindMultipleAsync(x =>
                 x.Course.TeacherId == teacherId && x.CourseId == courseId && DateOnly.FromDateTime(x.CreatedAt) >= from && DateOnly.FromDateTime(x.CreatedAt) <= to,

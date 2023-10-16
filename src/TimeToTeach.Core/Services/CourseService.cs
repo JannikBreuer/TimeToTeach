@@ -24,7 +24,7 @@ public class CourseService : ICourseService
     public async Task<List<Course>> GetCoursesBySubjectAsync(Guid teacherId, string subjectName)
     {
         return (await this.unitOfWork.CourseRepository
-            .FindMultipleAsync(x => x.TeacherId == teacherId && x.Subject.Name == subjectName, true)).ToList();
+            .FindMultipleAsync(x => x.TeacherId == teacherId && x.Subject.Name == subjectName, true));
     }
     
     public async Task<Result<Course>> GetCourseAsync(Guid courseId, Guid teacherId)

@@ -2,7 +2,6 @@
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces;
 using TimeToTeach.Core.Models;
-using TimeToTeach.Core.Services;
 using TimeToTeach.Infrastructure.Interfaces.Services;
 using TimeToTeach.Infrastructure.Models;
 

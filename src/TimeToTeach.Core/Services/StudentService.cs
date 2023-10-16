@@ -27,7 +27,7 @@ public class StudentService : IStudentService
         if(request.ClassNames.Any())
         {
             newStudent.Classes = (await this.unitOfWork.ClassRepository
-                .FindMultipleAsync(x => x.TeacherId == request.TeacherId && request.ClassNames.Contains(x.Name), true)).ToList();
+                .FindMultipleAsync(x => x.TeacherId == request.TeacherId && request.ClassNames.Contains(x.Name), true));
         }
 
         await this.unitOfWork.StudentRepository.AddAsync(newStudent);

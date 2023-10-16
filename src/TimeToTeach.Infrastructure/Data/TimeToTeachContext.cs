@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TimeToTeach.Core.Entities;
+using TimeToTeach.Infrastructure.Services;
 
 namespace TimeToTeach.Infrastructure.Data;
 
@@ -9,6 +10,13 @@ public sealed class TimeToTeachContext : DbContext
         : base(options)
     {
         this.ChangeTracker.LazyLoadingEnabled = false;
+    }
+    
+    protected override void ConfigureConventions(ModelConfigurationBuilder builder)
+    {
+        builder.Properties<DateOnly>()
+            .HaveConversion<DateOnlyConverter>()
+            .HaveColumnType("date");
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -20,10 +28,16 @@ public sealed class TimeToTeachContext : DbContext
     
     public override int SaveChanges()
     {
-        AddTimestamps();
+        this.AddTimestamps();
         return base.SaveChanges();
     }
 
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        this.AddTimestamps();
+        return await base.SaveChangesAsync(cancellationToken);
+    }
+ 
     private void AddTimestamps()
     {
         var entities = ChangeTracker.Entries()

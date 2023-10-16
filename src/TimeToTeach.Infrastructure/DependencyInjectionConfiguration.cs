@@ -53,6 +53,10 @@ public static class DependencyInjectionConfiguration
         services.AddScoped<ICourseGradeEntryRepository, CourseGradeEntryRepository>();
 
         services.AddScoped<ICourseRepository, CourseRepository>();
+
+        services.AddScoped<ICourseScheduleRepository, CourseScheduleRepository>();
+
+        services.AddScoped<ICourseScheduleEntryRepository, CourseScheduleEntryRepository>();
         
         return services;
     }
@@ -78,6 +82,8 @@ public static class DependencyInjectionConfiguration
         services.AddScoped<ICourseGradeEntryService, CourseGradeEntryService>();
 
         services.AddScoped<ICourseService, CourseService>();
+
+        services.AddScoped<ICourseScheduleService, CourseScheduleService>();
         
         return services;
     }

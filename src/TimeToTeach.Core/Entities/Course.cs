@@ -13,4 +13,6 @@ public class Course : BaseEntity
     public Guid ClassId { get; set; }
 
     public Class Class { get; set; } = null!;
+
+    public CourseSchedule? CourseSchedule { get; set; }
 }

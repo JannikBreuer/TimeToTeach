@@ -6,6 +6,8 @@ namespace TimeToTeach.Infrastructure.Data;
 public sealed class UnitOfWork : IUnitOfWork, IDisposable
 {
     private readonly TimeToTeachContext timeToTeachContext;
+    
+    public ICourseScheduleRepository CourseScheduleRepository { get; }
 
     public ITeacherRepository TeacherRepository { get; }
 
@@ -29,6 +31,8 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
     
     public ISchoolHourRepository SchoolHourRepository { get; }
     
+    public ICourseScheduleEntryRepository CourseScheduleEntryRepository { get; }
+    
     public UnitOfWork(TimeToTeachContext timeToTeachContext,
         IIdentityUserRepository identityUserRepository,
         ITeacherRepository teacherRepository,
@@ -40,9 +44,12 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
         ICourseGradeEntryRepository courseGradeEntryRepository,
         ICourseRepository courseRepository,
         IHomeworkRepository homeworkRepository,
-        ISchoolHourRepository schoolHourRepository)
+        ISchoolHourRepository schoolHourRepository,
+        ICourseScheduleEntryRepository courseScheduleEntryRepository,
+        ICourseScheduleRepository courseScheduleRepository)
     {
         this.timeToTeachContext = timeToTeachContext;
+        this.CourseScheduleRepository = courseScheduleRepository;
         this.HomeworkRepository = homeworkRepository;
         this.TeacherRepository = teacherRepository;
         this.IdentityUserRepository = identityUserRepository;
@@ -54,6 +61,7 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
         this.CourseGradeEntryRepository = courseGradeEntryRepository;
         this.CourseRepository = courseRepository;
         this.SchoolHourRepository = schoolHourRepository;
+        this.CourseScheduleEntryRepository = courseScheduleEntryRepository;
     }
 
     public async Task<int> SaveChangesAsync()

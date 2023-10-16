@@ -52,7 +52,7 @@ public class BaseRepository<TEntity> : IBaseRepository<TEntity>
         return await this.DbSet.AnyAsync(expression);
     }
 
-    public async Task<IList<TEntity>> FindMultipleAsync(Expression<Func<TEntity, bool>> expression, bool asNoTracking)
+    public async Task<List<TEntity>> FindMultipleAsync(Expression<Func<TEntity, bool>> expression, bool asNoTracking)
     {
         return await this.DbSet.Where(expression).ToListAsync();
     }

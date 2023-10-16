@@ -14,6 +14,8 @@ public interface IUnitOfWork
     ICourseRepository CourseRepository { get; }
     ISchoolHourRepository SchoolHourRepository { get; }
     IHomeworkRepository HomeworkRepository { get; }
+    ICourseScheduleEntryRepository CourseScheduleEntryRepository { get; }
+    ICourseScheduleRepository CourseScheduleRepository { get; }
     
     Task<int> SaveChangesAsync();
 }

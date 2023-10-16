@@ -25,4 +25,9 @@ public class CourseRepository : BaseRepository<Course>, ICourseRepository
     {
         return await this.GetQueryable(asNoTracking).Include(x => x.Class).Include(x => x.Subject).Where(expression).ToListAsync();
     }
+    
+    public async Task<Course?> FindIncludeScheduleAsync(Expression<Func<Course, bool>> expression, bool asNoTracking)
+    {
+        return await this.GetQueryable(asNoTracking).Include(x => x.Class).FirstOrDefaultAsync(expression);
+    }
 }
