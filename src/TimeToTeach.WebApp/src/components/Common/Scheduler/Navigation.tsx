@@ -1,18 +1,25 @@
 import { Stack, IconButton, Button, Popover, Box } from '@mui/material';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
+import SettingsIcon from '@mui/icons-material/Settings';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import dayjs, { Dayjs } from 'dayjs';
 import { useState } from 'react';
 import { DateCalendar } from '@mui/x-date-pickers';
+import { useNavigate } from 'react-router-dom';
 
 import { DateProvider } from '../Date/DateProvider';
+import { routes } from '../../../routes';
+import { useCourse } from '../../../providers/CourseContext';
 
 import { useScheduler } from './SchedulerContext';
 
-// Todo: Find a better way to save scheduler props. Maybe use a context for this.
 export const Navigation = () => {
   const { weekDays, onSelectDate, onSelectNextWeek, onSelectPreviousWeek } =
     useScheduler();
+
+  const nav = useNavigate();
+
+  const { currentCourse } = useCourse();
 
   const [anchorButtonEl, setAnchorButtonEl] =
     useState<HTMLButtonElement | null>(null);
@@ -68,15 +75,29 @@ export const Navigation = () => {
           <ArrowForwardIosIcon />
         </IconButton>
       </Stack>
-      <Box>
+      <Stack direction="row" spacing={1}>
         <Button
+          startIcon={<SettingsIcon />}
+          variant="contained"
+          onClick={() =>
+            nav(
+              `${routes.my.root}/${routes.my.course.getRootUrl(
+                currentCourse.id,
+              )}/${routes.my.course.scheduleConfiguration}`,
+            )
+          }
+        >
+          Schedule
+        </Button>
+        <Button
+          variant="contained"
           onClick={() => {
             onSelectDate(dayjs());
           }}
         >
           Today
         </Button>
-      </Box>
+      </Stack>
     </Box>
   );
 };

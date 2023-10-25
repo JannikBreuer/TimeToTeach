@@ -14,6 +14,7 @@ import { CourseLayout } from './components/Common/Layouts/CourseLayout';
 import { StudentOverview } from './pages/My/Personal/StudentOverview';
 import { GradeOverview } from './pages/My/CourseContext/GradeOverview';
 import { ClassBook } from './pages/My/CourseContext/ClassBook';
+import { ScheduleConfiguration } from './pages/My/CourseContext/ScheduleConfiguration';
 
 export const App = () => {
   return (
@@ -68,6 +69,10 @@ export const App = () => {
               <Route
                 element={<ClassBook />}
                 path={routes.my.course.classBook}
+              />
+              <Route
+                element={<ScheduleConfiguration />}
+                path={routes.my.course.scheduleConfiguration}
               />
             </Route>
           </Route>

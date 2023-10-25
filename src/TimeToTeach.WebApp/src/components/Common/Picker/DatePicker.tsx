@@ -1,4 +1,4 @@
-import { Typography } from '@mui/material';
+import { Stack, Typography } from '@mui/material';
 import {
   DatePickerProps,
   DatePicker as MuiDatePicker,
@@ -18,8 +18,14 @@ export const DatePicker: FunctionComponent<TimeToTeachDatePickerProps> = ({
 }) => {
   return (
     <DateProvider>
-      <Typography variant="inputLabel">{label}</Typography>
-      <MuiDatePicker {...props} />
+      {label ? (
+        <Stack direction="column" spacing={2}>
+          <Typography variant="inputLabel">{label}</Typography>
+          <MuiDatePicker {...props} />
+        </Stack>
+      ) : (
+        <MuiDatePicker {...props} />
+      )}
     </DateProvider>
   );
 };

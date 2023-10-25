@@ -10,10 +10,8 @@ import {
   useTheme,
 } from '@mui/material';
 import { grey } from '@mui/material/colors';
-import dayjs, { Dayjs } from 'dayjs';
-import { useEffect } from 'react';
+import { Dayjs } from 'dayjs';
 
-import { getWeekDays } from './DateHelper';
 import { Navigation } from './Navigation';
 import { useScheduler } from './SchedulerContext';
 

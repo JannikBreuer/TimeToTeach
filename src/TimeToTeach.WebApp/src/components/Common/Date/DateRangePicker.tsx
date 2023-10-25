@@ -1,4 +1,4 @@
-import { Box, SxProps } from '@mui/material';
+import { Box, Stack, SxProps } from '@mui/material';
 import { FunctionComponent, useState } from 'react';
 import { Dayjs } from 'dayjs';
 
@@ -55,21 +55,23 @@ export const DateRangePicker: FunctionComponent<DateRangePickerProps> = ({
 
   return (
     <Box sx={outerBoxSx}>
-      <DatePicker
-        defaultValue={startDate}
-        label={startDateLabelText}
-        maxDate={endDate}
-        minDate={minStartDate}
-        sx={{ mr: 2 }}
-        onChange={handleStartDateChange}
-      />
-      <DatePicker
-        defaultValue={endDate}
-        label={endDateLabelText}
-        maxDate={maxEndDate}
-        minDate={startDate}
-        onChange={handleEndDateChange}
-      />
+      <Stack direction="row" spacing={1}>
+        <DatePicker
+          defaultValue={startDate}
+          label={startDateLabelText}
+          maxDate={endDate}
+          minDate={minStartDate}
+          sx={{ mr: 2 }}
+          onChange={handleStartDateChange}
+        />
+        <DatePicker
+          defaultValue={endDate}
+          label={endDateLabelText}
+          maxDate={maxEndDate}
+          minDate={startDate}
+          onChange={handleEndDateChange}
+        />
+      </Stack>
     </Box>
   );
 };

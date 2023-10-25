@@ -4,7 +4,7 @@ public class CourseSchedule : BaseEntity
 {
     public DateOnly StartDate { get; set; }
 
-    public List<CourseScheduleEntry> CourseScheduleEntries { get; set; } = null!;
+    public List<CourseScheduleEntry> ScheduleEntries { get; set; } = null!;
     
     public Guid CourseId { get; set; }
 

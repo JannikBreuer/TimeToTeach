@@ -44,7 +44,7 @@ public class BaseRepository<TEntity> : IBaseRepository<TEntity>
 
     public async Task<TEntity?> FindAsync(Expression<Func<TEntity, bool>> expression, bool asNoTracking)
     {
-        return await this.GetQueryable(asNoTracking).FirstOrDefaultAsync(expression);
+        return await this.GetQueryable(asNoTracking).SingleOrDefaultAsync(expression);
     }
 
     public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>> expression)

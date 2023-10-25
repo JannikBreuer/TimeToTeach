@@ -15,7 +15,7 @@ public class CourseScheduleRepository : BaseRepository<CourseSchedule>, ICourseS
     {
         return await this
             .GetQueryable(asNoTracking)
-            .Include(x => x.CourseScheduleEntries)
+            .Include(x => x.ScheduleEntries)
             .FirstOrDefaultAsync(expression);
     }
 }

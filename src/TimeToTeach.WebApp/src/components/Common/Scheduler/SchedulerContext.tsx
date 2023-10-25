@@ -7,7 +7,8 @@ import {
   useState,
 } from 'react';
 
-import { getWeekDays } from './DateHelper';
+import { getWeekDays } from '../Date/DateHelper';
+import { MaxSchoolHours } from '../../../constants/SchoolHours';
 
 type SchedulerContextContextProps = {
   schoolHourRowCount: number;
@@ -62,7 +63,7 @@ export const SchedulerProvider: FunctionComponent<PropsWithChildren> = ({
   return (
     <SchedulerContext.Provider
       value={{
-        schoolHourRowCount: 7,
+        schoolHourRowCount: MaxSchoolHours,
         weekDays,
         onSelectDate: handleSelectDate,
         onSelectNextWeek: handleSelectNextWeek,

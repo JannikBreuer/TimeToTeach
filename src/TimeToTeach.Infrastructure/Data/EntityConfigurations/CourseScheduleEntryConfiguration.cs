@@ -9,7 +9,7 @@ public class CourseScheduleEntryConfiguration : IEntityTypeConfiguration<CourseS
 {
     public void Configure(EntityTypeBuilder<CourseScheduleEntry> builder)
     {
-        builder.HasOne(x => x.CourseSchedule).WithMany(x => x.CourseScheduleEntries);
+        builder.HasOne(x => x.CourseSchedule).WithMany(x => x.ScheduleEntries);
         
         builder.Property(c => c.DayOfWeek).HasConversion(new EnumToStringConverter<DayOfWeek>());
     }

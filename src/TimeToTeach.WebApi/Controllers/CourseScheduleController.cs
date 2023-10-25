@@ -29,7 +29,7 @@ public class CourseScheduleController : ApiControllerBase
             return this.NotFound();
         }
 
-        return this.Ok(this.mapper.Map<CourseSchedule>(courseSchedule));
+        return this.Ok(this.mapper.Map<CourseScheduleDto>(courseSchedule));
     }
 
     [HttpPost]

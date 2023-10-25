@@ -1,6 +1,5 @@
-import dayjs, { Dayjs } from 'dayjs';
+import { Dayjs } from 'dayjs';
 
-import { CreateOrUpdateCourseGradeEntryProps } from '../hooks/mutation/CourseGradeEntry/createOrUpdateCourseGradeEntryDto';
 import { UseCourseGradeEntriesProps } from '../hooks/queries/CourseGradeEntry/useCourseGradeEntries';
 import { httpClient } from '../httpClient';
 import { CalculatedGrade } from '../types/my/averageGrade';
