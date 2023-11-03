@@ -3,12 +3,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as scheduleApi from '../../../services/scheduleService';
 import { CourseSchedule } from '../../../types/my/courseSchedule';
 import { CourseScheduleDayEntry } from '../../../types/my/courseScheduleDayEntry';
-import { DayOfWeek } from '../../../types/global/DayOfWeek';
 
 export type CreateScheduleDayEntryProps = {
   courseId: string;
   hours: number[];
-  dayOfWeek: DayOfWeek;
+  dayOfWeek: string;
   cycle: number | null;
 };
 

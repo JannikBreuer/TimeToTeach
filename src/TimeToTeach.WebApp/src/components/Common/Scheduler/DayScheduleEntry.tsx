@@ -7,7 +7,6 @@ import {
   MenuItem,
   Select,
   Stack,
-  Typography,
   FormControl,
   InputLabel,
   Alert,
@@ -50,15 +49,17 @@ export const DayScheduleEntry: FunctionComponent<DayScheduleEntryProps> = ({
 
   const isCreationMode = courseScheduleEntry === null;
 
-  const allDayNames =  getEnumKeys(DayOfWeek);
+  const allDayNames = getEnumKeys(DayOfWeek);
 
-  const availableDayNames = alreadyTakenDayNames ? allDayNames.filter(x => x);
+  const availableDayNames = alreadyTakenDayNames
+    ? allDayNames.filter((x) => !alreadyTakenDayNames.includes(x))
+    : allDayNames;
 
   const defaultValues: DefaultValues<CreateScheduleDayEntryProps> = {
     courseId: currentCourse.id,
     cycle: null,
-    hours: [],
-    dayOfWeek: alreadyTakenDayNames ? availableDayNames.filter((x) => alreadyTakenDayNames.),
+    hours: [1],
+    dayOfWeek: availableDayNames[0],
   };
 
   const {
