@@ -12,11 +12,13 @@ import {
 import { grey } from '@mui/material/colors';
 import { Dayjs } from 'dayjs';
 
+import { SchooLHoursCount } from '../../../constants/SchoolHours';
+
 import { Navigation } from './Navigation';
 import { useScheduler } from './SchedulerContext';
 
 export const SchedulerComponent = () => {
-  const { schoolHourRowCount, weekDays } = useScheduler();
+  const { weekDays } = useScheduler();
 
   const theme = useTheme();
 
@@ -58,7 +60,7 @@ export const SchedulerComponent = () => {
   const rowCells = (day: Dayjs) => {
     const cells = [];
 
-    for (let index = 0; index < schoolHourRowCount; index++) {
+    for (let index = 0; index < SchooLHoursCount; index++) {
       cells.push(
         <TableCell
           key={`${day}-${index}-cell`}

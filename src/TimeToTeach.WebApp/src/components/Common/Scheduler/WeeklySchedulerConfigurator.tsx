@@ -7,26 +7,67 @@ import {
   Typography,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { FunctionComponent, useCallback, useState } from 'react';
+
+import { CourseSchedule } from '../../../types/my/courseSchedule';
 
 import { DayScheduleEntry } from './DayScheduleEntry';
 
-export const WeeklySchedulerConfigurator = () => {
-  // Todo: Get configured days for week and display them
+type WeeklySchedulerConfiguratorProps = {
+  schedule: CourseSchedule;
+};
+
+export const WeeklySchedulerConfigurator: FunctionComponent<
+  WeeklySchedulerConfiguratorProps
+> = ({ schedule }) => {
+  const [isAddingNewDay, setIsAddingNewDay] = useState(false);
+
+  const cancelEditModusCallBack = useCallback(
+    () => setIsAddingNewDay(false),
+    [setIsAddingNewDay],
+  );
+
   return (
     <Box>
       <Typography variant="h6">Configured Days:</Typography>
       <Box sx={{ my: 2 }}>
-        <Accordion>
-          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            Todo: Display day here
-          </AccordionSummary>
-          <AccordionDetails>
-            <DayScheduleEntry courseScheduleEntry={null} />
-          </AccordionDetails>
-        </Accordion>
+        {schedule.scheduleEntries.length === 0 && !isAddingNewDay ? (
+          <Box>Todo: Show No days added yet message</Box>
+        ) : (
+          <Box>
+            {schedule.scheduleEntries.map((scheduleEntry) => (
+              <Accordion key={scheduleEntry.dayOfWeek}>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                  {scheduleEntry.dayOfWeek.toString()}
+                </AccordionSummary>
+                <AccordionDetails>
+                  <DayScheduleEntry
+                    cancelEditModus={cancelEditModusCallBack}
+                    courseScheduleEntry={scheduleEntry}
+                  />
+                </AccordionDetails>
+              </Accordion>
+            ))}
+            {isAddingNewDay && (
+              <DayScheduleEntry
+                alreadyTakenDays={schedule.scheduleEntries.map(
+                  (x) => x.dayOfWeek,
+                )}
+                cancelEditModus={cancelEditModusCallBack}
+                courseScheduleEntry={null}
+              />
+            )}
+          </Box>
+        )}
       </Box>
       <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-        <Button variant="contained">Add new Day</Button>
+        <Button
+          disabled={isAddingNewDay}
+          variant="contained"
+          onClick={() => setIsAddingNewDay(true)}
+        >
+          Add new Day
+        </Button>
       </Box>
     </Box>
   );

@@ -2,12 +2,13 @@
 using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
+using TimeToTeach.Core.Services;
 using TimeToTeach.WebApi.Models.Dtos.Course;
 using TimeToTeach.WebApi.Models.Requests;
 
 namespace TimeToTeach.WebApi.Controllers;
 
-[Route("api/course/{courseId}/schedule")]
+[Route("api/courses/{courseId}/schedule")]
 public class CourseScheduleController : ApiControllerBase
 {
     private readonly ICourseScheduleService courseScheduleService;
@@ -22,20 +23,15 @@ public class CourseScheduleController : ApiControllerBase
     [HttpGet]
     public async Task<ActionResult> Get(Guid courseId)
     {
-        var courseSchedule = await this.courseScheduleService.FindCourseScheduleAsync(this.TeacherUser.Id, courseId);
-
-        if (courseSchedule == null)
-        {
-            return this.NotFound();
-        }
-
-        return this.Ok(this.mapper.Map<CourseScheduleDto>(courseSchedule));
+        var courseSchedule = await this.courseScheduleService.GetOrCreateCoursesScheduleAsync(this.TeacherUser.Id, courseId);
+        
+        return this.Ok(new CourseScheduleDto(courseSchedule.StartDate, CourseScheduleService.ConvertScheduleEntries(courseSchedule.ScheduleEntries)));
     }
 
     [HttpPost]
     public async Task<ActionResult> Create(Guid courseId, CreateCourseScheduleRequest request)
     {
-        var result = await this.courseScheduleService.CreateCourseSchedule(this.TeacherUser.Id, courseId, request.StartDate);
+        var result = await this.courseScheduleService.CreateCourseScheduleAsync(this.TeacherUser.Id, courseId, request.StartDate);
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<CourseSchedule, CourseScheduleDto>));
     }

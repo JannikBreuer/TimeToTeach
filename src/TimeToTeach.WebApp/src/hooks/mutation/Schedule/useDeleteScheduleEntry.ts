@@ -1,0 +1,40 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+import * as scheduleApi from '../../../services/scheduleService';
+import { CourseSchedule } from '../../../types/my/courseSchedule';
+import { DayOfWeek } from '../../../types/global/DayOfWeek';
+
+export type DeleteScheduleEntryProps = {
+  courseId: string;
+  cycle: number | null;
+  dayOfWeek: DayOfWeek;
+};
+
+const deleteScheduleEntry = async (props: DeleteScheduleEntryProps) => {
+  return (await scheduleApi.deleteScheduleEntry(props)).data;
+};
+
+export const useDeleteScheduleEntry = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<unknown, unknown, DeleteScheduleEntryProps>({
+    mutationFn: deleteScheduleEntry,
+    onSuccess: (_, request) => {
+      queryClient.setQueryData<CourseSchedule>(
+        ['schedule', { courseId: request.courseId }],
+        (oldData) => {
+          if (!oldData) {
+            return;
+          }
+
+          oldData.scheduleEntries = oldData.scheduleEntries.filter(
+            (x) =>
+              x.cycle !== request.cycle && x.dayOfWeek !== request.dayOfWeek,
+          );
+
+          return oldData;
+        },
+      );
+    },
+  });
+};

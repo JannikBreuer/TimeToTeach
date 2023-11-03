@@ -9,11 +9,12 @@ public interface ICourseScheduleService
     
     Task<List<CourseScheduleEntry>> GetCourseScheduleEntriesAsync(Guid courseScheduleId);
 
-    Task<Result<CourseScheduleEntry>> CreateCourseScheduleEntryAsync(CreateCourseScheduleEntry request);
-
-    Task<Result<CourseSchedule>> CreateCourseSchedule(Guid teacherId, Guid courseId, DateOnly startDate);
+    Task<CourseSchedule> GetOrCreateCoursesScheduleAsync(Guid teacherId, Guid courseId);
     
-    Task DeleteCourseScheduleEntryAsync(Guid teacherId, Guid courseScheduleEntryId);
+    Task<Result<List<CourseScheduleEntry>>> CreateCourseScheduleEntriesAsync(CreateCourseScheduleEntries request);
+    
+    Task<Result<CourseSchedule>> CreateCourseScheduleAsync(Guid teacherId, Guid courseId, DateOnly startDate);
 
+    Task DeleteCourseScheduleDayAsync(Guid teacherId, Guid courseId, DayOfWeek dayOfWeek, int? cycle);
     Task DeleteCourseScheduleAsync(Guid teacherId, Guid courseId);
 }

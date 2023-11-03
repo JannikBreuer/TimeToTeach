@@ -3,43 +3,39 @@ using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
-using TimeToTeach.WebApi.Models.Dtos.Course;
+using TimeToTeach.Core.Services;
 using TimeToTeach.WebApi.Models.Requests;
 
 namespace TimeToTeach.WebApi.Controllers;
 
-[Route("api/courses/{courseId}/schedule/{scheduleId}/entries")]
+[Route("api/courses/{courseId}/schedule/entries")]
 public class CourseScheduleEntryController : ApiControllerBase
 {
-    private readonly IMapper mapper;
     private readonly ICourseScheduleService courseScheduleService;
 
     public CourseScheduleEntryController(IMapper mapper, ICourseScheduleService courseScheduleService)
     {
-        this.mapper = mapper;
         this.courseScheduleService = courseScheduleService;
     }
 
-    [HttpGet]
-    public async Task<ActionResult> GetList(Guid scheduleId)
-    {
-        var courseScheduleEntries = await this.courseScheduleService.GetCourseScheduleEntriesAsync(scheduleId);
-
-        return this.Ok(this.mapper.Map<List<CourseScheduleEntryDto>>(courseScheduleEntries));
-    }
-
     [HttpPost]
-    public async Task<ActionResult> Create(Guid scheduleId,  CreateCourseScheduleEntryRequest request)
+    public async Task<ActionResult> Create(Guid scheduleId,  CreateCourseScheduleEntriesRequest request)
     {
-        var result = await this.courseScheduleService.CreateCourseScheduleEntryAsync(new CreateCourseScheduleEntry(request.DayOfWeek, request.Hour, request.Cycle, scheduleId));
+        var result = await this.courseScheduleService.CreateCourseScheduleEntriesAsync(new CreateCourseScheduleEntries(request.DayOfWeek, request.Hours, request.Cycle, scheduleId));
 
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<CourseScheduleEntry, CourseScheduleEntryDto>));
+        if (!result.IsSuccess) return this.GetActionResultFromResult(result);
+        
+        // Since you can only create one day per request just return the first entry
+        var scheduleDays = CourseScheduleService.ConvertScheduleEntries(result.Value!);
+
+        return this.Ok(scheduleDays.First());
+
     }
 
-    [HttpDelete("{id:guid}")]
-    public async Task<ActionResult> Delete(Guid id)
+    [HttpDelete]
+    public async Task<ActionResult> Delete(Guid courseId, DeleteCourseScheduleDayRequest request)
     {
-        await this.courseScheduleService.DeleteCourseScheduleEntryAsync(this.TeacherUser.Id, id);
+        await this.courseScheduleService.DeleteCourseScheduleDayAsync(this.TeacherUser.Id, courseId, request.DayOfWeek, request.Cycle);
 
         return this.NoContent();
     }

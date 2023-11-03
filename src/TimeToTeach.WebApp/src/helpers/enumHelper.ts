@@ -12,3 +12,7 @@ export function getEnumValues<E extends EnumObject>(
     .filter((key) => Number.isNaN(Number(key)))
     .map((key) => enumObject[key] as EnumObjectEnum<E>);
 }
+
+export function getEnumKeys<E extends EnumObject>(enumObject: E): string[] {
+  return Object.keys(enumObject).filter((x) => !(parseInt(x) >= 0));
+}

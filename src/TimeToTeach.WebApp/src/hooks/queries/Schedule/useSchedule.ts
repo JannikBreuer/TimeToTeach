@@ -1,14 +1,20 @@
 import { QueryFunction, useQuery } from '@tanstack/react-query';
 
-import * as courseApi from '../../../services/courseService';
-import { Course } from '../../../types/my/course';
+import * as scheduleApi from '../../../services/scheduleService';
+import { CourseSchedule } from '../../../types/my/courseSchedule';
 
-const fetchCourses: QueryFunction<Course[]> = async () => {
-  const { data } = await courseApi.getCourses();
+type ScheduleKey = [key: string, deps: { courseId: string }];
+
+const fetchSchedule: QueryFunction<CourseSchedule, ScheduleKey> = async ({
+  queryKey,
+}) => {
+  const [, { courseId }] = queryKey;
+
+  const { data } = await scheduleApi.getSchedule(courseId);
 
   return data;
 };
 
-export const useCourses = () => {
-  return useQuery(['courses'], fetchCourses);
+export const useSchedule = (courseId: string) => {
+  return useQuery(['schedule', { courseId }], fetchSchedule);
 };
