@@ -19,9 +19,17 @@ public class CourseScheduleEntryController : ApiControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult> Create(Guid scheduleId,  CreateCourseScheduleEntriesRequest request)
+    public async Task<ActionResult> Create(Guid courseId, [FromBody] CreateCourseScheduleEntriesRequest request)
     {
-        var result = await this.courseScheduleService.CreateCourseScheduleEntriesAsync(new CreateCourseScheduleEntries(request.DayOfWeek, request.Hours, request.Cycle, scheduleId));
+
+        var successParsingDay = Enum.TryParse(request.DayOfWeek, out DayOfWeek dayOfWeek);
+
+        if (!successParsingDay)
+        {
+            return this.BadRequest("Provide a valid day name!");
+        }
+
+        var result = await this.courseScheduleService.CreateCourseScheduleEntriesAsync(new CreateCourseScheduleEntries(dayOfWeek, request.Hours, request.Cycle, courseId));
 
         if (!result.IsSuccess) return this.GetActionResultFromResult(result);
         

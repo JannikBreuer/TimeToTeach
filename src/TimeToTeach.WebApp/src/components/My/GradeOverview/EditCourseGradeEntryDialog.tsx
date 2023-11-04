@@ -1,6 +1,5 @@
 import { FunctionComponent } from 'react';
 
-import { CourseGradeEntry } from '../../../types/my/courseGradeEntry';
 import { useDialog } from '../../../providers/DialogContext';
 import { useUpdateCourseGradeEntry } from '../../../hooks/mutation/CourseGradeEntry/useUpdateCourseGradeEntry';
 import { GradeType } from '../../../types/my/gradeType';

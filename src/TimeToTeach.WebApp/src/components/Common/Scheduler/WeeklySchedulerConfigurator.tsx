@@ -38,7 +38,9 @@ export const WeeklySchedulerConfigurator: FunctionComponent<
             {schedule.scheduleEntries.map((scheduleEntry) => (
               <Accordion key={scheduleEntry.dayOfWeek}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                  {scheduleEntry.dayOfWeek.toString()}
+                  <Typography variant="h6">
+                    {scheduleEntry.dayOfWeek}
+                  </Typography>
                 </AccordionSummary>
                 <AccordionDetails>
                   <DayScheduleEntry

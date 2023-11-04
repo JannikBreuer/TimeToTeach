@@ -16,5 +16,8 @@ public interface ICourseScheduleService
     Task<Result<CourseSchedule>> CreateCourseScheduleAsync(Guid teacherId, Guid courseId, DateOnly startDate);
 
     Task DeleteCourseScheduleDayAsync(Guid teacherId, Guid courseId, DayOfWeek dayOfWeek, int? cycle);
+
     Task DeleteCourseScheduleAsync(Guid teacherId, Guid courseId);
+
+    Task<Result<CourseSchedule>> UpdateCourseScheduleAsync(Guid teacherId, Guid courseId, DateOnly updatedDate);
 }

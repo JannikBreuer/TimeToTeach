@@ -32,12 +32,10 @@ export const useCreateScheduleEntry = () => {
             return;
           }
 
-          oldData.scheduleEntries = [
-            ...oldData.scheduleEntries,
-            newScheduleEntry,
-          ];
-
-          return oldData;
+          return {
+            ...oldData,
+            scheduleEntries: [...oldData.scheduleEntries, newScheduleEntry],
+          };
         },
       );
     },

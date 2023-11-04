@@ -155,7 +155,7 @@ namespace TimeToTeach.Migrations.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("Cycle")
+                    b.Property<int?>("Cycle")
                         .HasColumnType("int");
 
                     b.Property<string>("DayOfWeek")
@@ -520,7 +520,7 @@ namespace TimeToTeach.Migrations.Migrations
             modelBuilder.Entity("TimeToTeach.Core.Entities.CourseScheduleEntry", b =>
                 {
                     b.HasOne("TimeToTeach.Core.Entities.CourseSchedule", "CourseSchedule")
-                        .WithMany("CourseScheduleEntries")
+                        .WithMany("ScheduleEntries")
                         .HasForeignKey("CourseScheduleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -668,7 +668,7 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.CourseSchedule", b =>
                 {
-                    b.Navigation("CourseScheduleEntries");
+                    b.Navigation("ScheduleEntries");
                 });
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Homework", b =>

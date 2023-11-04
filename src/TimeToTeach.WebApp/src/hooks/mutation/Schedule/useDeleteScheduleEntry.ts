@@ -27,12 +27,15 @@ export const useDeleteScheduleEntry = () => {
             return;
           }
 
-          oldData.scheduleEntries = oldData.scheduleEntries.filter(
-            (x) =>
-              x.cycle !== request.cycle && x.dayOfWeek !== request.dayOfWeek,
-          );
-
-          return oldData;
+          return {
+            ...oldData,
+            scheduleEntries: oldData.scheduleEntries.filter(
+              (x) =>
+                !(
+                  x.cycle === request.cycle && x.dayOfWeek === request.dayOfWeek
+                ),
+            ),
+          };
         },
       );
     },

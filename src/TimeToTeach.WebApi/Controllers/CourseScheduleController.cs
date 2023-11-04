@@ -43,4 +43,13 @@ public class CourseScheduleController : ApiControllerBase
 
         return this.NoContent();
     }
+
+    [HttpPatch]
+    public async Task<ActionResult> UpdateStartDate(Guid courseId, UpdateCourseScheduleRequest request)
+    {
+        var result = await this.courseScheduleService.UpdateCourseScheduleAsync(this.TeacherUser.Id, courseId, request.NewStartDate);
+
+        // Carefully: Dont update query in frontend with this object. Just update the query manually. We do not include the schedule entries here.
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<CourseSchedule, CourseScheduleDto>));
+    }
 }

@@ -1,3 +1,5 @@
-﻿namespace TimeToTeach.WebApi.Models.Requests;
+﻿using System.ComponentModel.DataAnnotations;
 
-public record CreateCourseScheduleEntriesRequest(int[] Hours, DayOfWeek DayOfWeek, int? Cycle);
+namespace TimeToTeach.WebApi.Models.Requests;
+
+public record CreateCourseScheduleEntriesRequest([Required] int[] Hours, [Required] string DayOfWeek, int? Cycle);

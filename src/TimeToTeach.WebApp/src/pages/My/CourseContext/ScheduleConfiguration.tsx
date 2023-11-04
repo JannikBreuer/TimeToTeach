@@ -8,6 +8,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useState } from 'react';
+import dayjs, { Dayjs } from 'dayjs';
 
 import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
 import { DatePicker } from '../../../components/Common/Picker/DatePicker';
@@ -15,6 +16,7 @@ import { WeeklySchedulerConfigurator } from '../../../components/Common/Schedule
 import { useSchedule } from '../../../hooks/queries/Schedule/useSchedule';
 import { useCourse } from '../../../providers/CourseContext';
 import { ContentLoadingError } from '../../../components/Common/Error/ContentLoadingError';
+import { useUpdateScheduleStartDate } from '../../../hooks/mutation/Schedule/useUpdateScheduleStartDate';
 
 export const ScheduleConfiguration = () => {
   const [multiWeeklyChecked, setMultiWeeklyChecked] = useState<boolean>();
@@ -26,6 +28,15 @@ export const ScheduleConfiguration = () => {
     isLoading: isLoadingSchedule,
     isError: isErrorLoadingSchedule,
   } = useSchedule(currentCourse.id); // Todo: Get configured days for week and display them
+
+  const { mutate: updateScheduleDate, isLoading: isUpdatingStartDate } =
+    useUpdateScheduleStartDate();
+
+  const handleStartDateChange = (newDate: Dayjs | null) => {
+    if (newDate) {
+      updateScheduleDate({ newStartDate: newDate, courseId: currentCourse.id });
+    }
+  };
 
   if (isErrorLoadingSchedule) {
     return <ContentLoadingError errorMessage="Something went wrong" />;
@@ -39,7 +50,10 @@ export const ScheduleConfiguration = () => {
             <Typography sx={{ fontWeight: 'bold' }} variant="body1">
               Start Date:
             </Typography>
-            <DatePicker value={schedule?.startDate} />
+            <DatePicker
+              value={schedule?.startDate ?? dayjs()}
+              onChange={handleStartDateChange}
+            />
           </Stack>
           <Box sx={{ mt: 2 }}>
             <Box sx={{ display: 'flex', justifyContent: 'center' }}>
@@ -64,7 +78,7 @@ export const ScheduleConfiguration = () => {
           </Box>
         </Box>
       </Card>
-      <Backdrop open={isLoadingSchedule}>
+      <Backdrop open={isLoadingSchedule || isUpdatingStartDate}>
         <CircularProgress />
       </Backdrop>
     </PersonalContainer>
