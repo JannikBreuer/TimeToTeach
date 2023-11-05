@@ -1,5 +1,6 @@
 import {
   Box,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -9,16 +10,27 @@ import {
   alpha,
   useTheme,
 } from '@mui/material';
-import { grey } from '@mui/material/colors';
+import { blue, grey } from '@mui/material/colors';
 import { Dayjs } from 'dayjs';
 
-import { SchooLHoursCount } from '../../../constants/SchoolHours';
+import { SchooLHoursCount as SchoolHoursCount } from '../../../constants/SchoolHours';
+import { useSchedule } from '../../../hooks/queries/Schedule/useSchedule';
+import { useCourse } from '../../../providers/CourseContext';
+import { ContentLoadingError } from '../Error/ContentLoadingError';
 
 import { Navigation } from './Navigation';
 import { useScheduler } from './SchedulerContext';
 
 export const SchedulerComponent = () => {
   const { weekDays } = useScheduler();
+
+  const { currentCourse } = useCourse();
+
+  const {
+    isLoading: isLoadingSchedule,
+    isError: isErrorLoadingSchedule,
+    data: schedule,
+  } = useSchedule(currentCourse.id);
 
   const theme = useTheme();
 
@@ -28,11 +40,29 @@ export const SchedulerComponent = () => {
     borderColor: grey[300],
   };
 
+  const scheduledCellStyles = {
+    backgroundColor: blue[100],
+  };
+
   const contentCellStyles = {
     cursor: 'pointer',
     '&:hover': {
       background: alpha(theme.palette.primary.main, 0.1),
     },
+  };
+
+  if (isLoadingSchedule) {
+    return <Skeleton />;
+  }
+
+  if (isErrorLoadingSchedule) {
+    <ContentLoadingError errorMessage="Failed to load the schedule configuration!" />;
+  }
+
+  const isCellScheduled = (day: Dayjs, hour: number) => {
+    if (schedule?.startDate.isAfter(day)) {
+      return false;
+    }
   };
 
   const renderHeader = () => {
@@ -60,11 +90,15 @@ export const SchedulerComponent = () => {
   const rowCells = (day: Dayjs) => {
     const cells = [];
 
-    for (let index = 0; index < SchooLHoursCount; index++) {
+    for (let index = 1; index <= SchoolHoursCount; index++) {
       cells.push(
         <TableCell
           key={`${day}-${index}-cell`}
-          sx={{ ...cellStyles, ...contentCellStyles }}
+          sx={{
+            ...cellStyles,
+            ...contentCellStyles,
+            background: schedule?.startDate.isBefore(day) && day.day(),
+          }}
         >
           {/* Todo: Render the entered event */}
         </TableCell>,

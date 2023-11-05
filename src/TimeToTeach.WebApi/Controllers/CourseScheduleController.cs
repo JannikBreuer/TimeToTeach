@@ -25,7 +25,7 @@ public class CourseScheduleController : ApiControllerBase
     {
         var courseSchedule = await this.courseScheduleService.GetOrCreateCoursesScheduleAsync(this.TeacherUser.Id, courseId);
         
-        return this.Ok(new CourseScheduleDto(courseSchedule.StartDate, CourseScheduleService.ConvertScheduleEntries(courseSchedule.ScheduleEntries)));
+        return this.Ok(new CourseScheduleDto(courseSchedule.IsActive, courseSchedule.IsActive, courseSchedule.StartDate, CourseScheduleService.ConvertScheduleEntries(courseSchedule.ScheduleEntries), courseSchedule.Id));
     }
 
     [HttpPost]
