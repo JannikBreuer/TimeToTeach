@@ -63,6 +63,8 @@ export const SchedulerComponent = () => {
     if (schedule?.startDate.isAfter(day)) {
       return false;
     }
+
+    if(schedule?.scheduleEntries.filter(x => x.))
   };
 
   const renderHeader = () => {
