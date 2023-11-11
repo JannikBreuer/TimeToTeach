@@ -30,12 +30,14 @@ type DayScheduleEntryProps = {
   courseScheduleEntry: CourseScheduleDayEntry | null;
   cancelEditModus: VoidFunction;
   alreadyTakenDays?: DayOfWeek[] | null;
+  scheduleId: string;
 };
 
 export const DayScheduleEntry: FunctionComponent<DayScheduleEntryProps> = ({
   courseScheduleEntry,
   cancelEditModus,
   alreadyTakenDays,
+  scheduleId,
 }) => {
   const { isLoading: isCreatingScheduleEntry, mutate: createScheduleEntry } =
     useCreateScheduleEntry();
@@ -60,6 +62,7 @@ export const DayScheduleEntry: FunctionComponent<DayScheduleEntryProps> = ({
     cycle: null,
     hours: [1],
     dayOfWeek: availableDayNames[0],
+    scheduleId,
   };
 
   const {
@@ -87,6 +90,8 @@ export const DayScheduleEntry: FunctionComponent<DayScheduleEntryProps> = ({
                   courseId: currentCourse.id,
                   cycle: null,
                   dayOfWeek: courseScheduleEntry!.dayOfWeek,
+                  scheduleId,
+                  multiWeekSchedule: false,
                 })
               }
             >

@@ -1,6 +1,4 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Mvc;
-using TimeToTeach.Core.Entities;
+﻿using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
 using TimeToTeach.Core.Services;
@@ -8,18 +6,18 @@ using TimeToTeach.WebApi.Models.Requests;
 
 namespace TimeToTeach.WebApi.Controllers;
 
-[Route("api/courses/{courseId}/schedule/entries")]
+[Route("api/courses/{courseId}/schedules/{scheduleId}/entries")]
 public class CourseScheduleEntryController : ApiControllerBase
 {
     private readonly ICourseScheduleService courseScheduleService;
 
-    public CourseScheduleEntryController(IMapper mapper, ICourseScheduleService courseScheduleService)
+    public CourseScheduleEntryController(ICourseScheduleService courseScheduleService)
     {
         this.courseScheduleService = courseScheduleService;
     }
 
     [HttpPost]
-    public async Task<ActionResult> Create(Guid courseId, [FromBody] CreateCourseScheduleEntriesRequest request)
+    public async Task<ActionResult> Create(Guid scheduleId, [FromBody] CreateCourseScheduleEntriesRequest request)
     {
 
         var successParsingDay = Enum.TryParse(request.DayOfWeek, out DayOfWeek dayOfWeek);
@@ -29,7 +27,7 @@ public class CourseScheduleEntryController : ApiControllerBase
             return this.BadRequest("Provide a valid day name!");
         }
 
-        var result = await this.courseScheduleService.CreateCourseScheduleEntriesAsync(new CreateCourseScheduleEntries(dayOfWeek, request.Hours, request.Cycle, courseId));
+        var result = await this.courseScheduleService.CreateCourseScheduleEntriesAsync(new CreateCourseScheduleEntries(dayOfWeek, request.Hours, request.Cycle, scheduleId));
 
         if (!result.IsSuccess) return this.GetActionResultFromResult(result);
         
@@ -41,9 +39,9 @@ public class CourseScheduleEntryController : ApiControllerBase
     }
 
     [HttpDelete]
-    public async Task<ActionResult> Delete(Guid courseId, DeleteCourseScheduleDayRequest request)
+    public async Task<ActionResult> Delete(Guid scheduleId, DeleteCourseScheduleDayRequest request)
     {
-        await this.courseScheduleService.DeleteCourseScheduleDayAsync(this.TeacherUser.Id, courseId, request.DayOfWeek, request.Cycle);
+        await this.courseScheduleService.DeleteCourseScheduleDayAsync(this.TeacherUser.Id, scheduleId, request.DayOfWeek, request.Cycle);
 
         return this.NoContent();
     }

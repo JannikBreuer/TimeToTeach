@@ -9,6 +9,7 @@ export type CreateScheduleDayEntryProps = {
   hours: number[];
   dayOfWeek: string;
   cycle: number | null;
+  scheduleId: string;
 };
 
 const createScheduleEntry = async (props: CreateScheduleDayEntryProps) => {
@@ -26,7 +27,32 @@ export const useCreateScheduleEntry = () => {
     mutationFn: createScheduleEntry,
     onSuccess: (newScheduleEntry, request) => {
       queryClient.setQueryData<CourseSchedule>(
-        ['schedule', { courseId: request.courseId }],
+        [
+          'schedule',
+          {
+            courseId: request.courseId,
+            multiWeekSchedule: newScheduleEntry.cycle !== null,
+          },
+        ],
+        (oldData) => {
+          if (!oldData) {
+            return;
+          }
+
+          return {
+            ...oldData,
+            scheduleEntries: [...oldData.scheduleEntries, newScheduleEntry],
+          };
+        },
+      );
+
+      queryClient.setQueryData<CourseSchedule>(
+        [
+          'activeSchedule',
+          {
+            courseId: request.courseId,
+          },
+        ],
         (oldData) => {
           if (!oldData) {
             return;

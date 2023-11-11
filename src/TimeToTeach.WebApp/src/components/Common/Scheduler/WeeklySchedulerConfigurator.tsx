@@ -46,6 +46,7 @@ export const WeeklySchedulerConfigurator: FunctionComponent<
                   <DayScheduleEntry
                     cancelEditModus={cancelEditModusCallBack}
                     courseScheduleEntry={scheduleEntry}
+                    scheduleId={schedule.id}
                   />
                 </AccordionDetails>
               </Accordion>
@@ -57,6 +58,7 @@ export const WeeklySchedulerConfigurator: FunctionComponent<
                 )}
                 cancelEditModus={cancelEditModusCallBack}
                 courseScheduleEntry={null}
+                scheduleId={schedule.id}
               />
             )}
           </Box>

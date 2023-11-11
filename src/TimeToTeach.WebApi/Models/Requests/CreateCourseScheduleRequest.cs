@@ -2,4 +2,4 @@
 
 namespace TimeToTeach.WebApi.Models.Requests;
 
-public record CreateCourseScheduleRequest([Required] DateOnly StartDate);
+public record CreateCourseScheduleRequest([Required] DateOnly StartDate, bool MultiWeekSchedule);

@@ -8,6 +8,8 @@ export type DeleteScheduleEntryProps = {
   courseId: string;
   cycle: number | null;
   dayOfWeek: DayOfWeek;
+  scheduleId: string;
+  multiWeekSchedule: boolean;
 };
 
 const deleteScheduleEntry = async (props: DeleteScheduleEntryProps) => {
@@ -21,7 +23,37 @@ export const useDeleteScheduleEntry = () => {
     mutationFn: deleteScheduleEntry,
     onSuccess: (_, request) => {
       queryClient.setQueryData<CourseSchedule>(
-        ['schedule', { courseId: request.courseId }],
+        [
+          'schedule',
+          {
+            courseId: request.courseId,
+            multiWeekSchedule: request.multiWeekSchedule,
+          },
+        ],
+        (oldData) => {
+          if (!oldData) {
+            return;
+          }
+
+          return {
+            ...oldData,
+            scheduleEntries: oldData.scheduleEntries.filter(
+              (x) =>
+                !(
+                  x.cycle === request.cycle && x.dayOfWeek === request.dayOfWeek
+                ),
+            ),
+          };
+        },
+      );
+
+      queryClient.setQueryData<CourseSchedule>(
+        [
+          'activeSchedule',
+          {
+            courseId: request.courseId,
+          },
+        ],
         (oldData) => {
           if (!oldData) {
             return;

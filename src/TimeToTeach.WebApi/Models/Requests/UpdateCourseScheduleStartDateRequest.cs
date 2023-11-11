@@ -2,5 +2,5 @@
 
 namespace TimeToTeach.WebApi.Models.Requests
 {
-    public record UpdateCourseScheduleRequest([Required] DateOnly NewStartDate);
+    public record UpdateCourseScheduleStartDateRequest([Required] DateOnly NewStartDate);
 }

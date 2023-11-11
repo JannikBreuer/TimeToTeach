@@ -14,7 +14,7 @@ import { blue, grey } from '@mui/material/colors';
 import { Dayjs } from 'dayjs';
 
 import { SchooLHoursCount as SchoolHoursCount } from '../../../constants/SchoolHours';
-import { useSchedule } from '../../../hooks/queries/Schedule/useSchedule';
+import { useActiveSchedule } from '../../../hooks/queries/Schedule/useActiveSchedule';
 import { useCourse } from '../../../providers/CourseContext';
 import { ContentLoadingError } from '../Error/ContentLoadingError';
 
@@ -30,7 +30,7 @@ export const SchedulerComponent = () => {
     isLoading: isLoadingSchedule,
     isError: isErrorLoadingSchedule,
     data: schedule,
-  } = useSchedule(currentCourse.id);
+  } = useActiveSchedule(currentCourse.id);
 
   const theme = useTheme();
 

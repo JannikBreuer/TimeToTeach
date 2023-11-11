@@ -19,7 +19,7 @@ import { ContentLoadingError } from '../../../components/Common/Error/ContentLoa
 import { useUpdateScheduleStartDate } from '../../../hooks/mutation/Schedule/useUpdateScheduleStartDate';
 
 export const ScheduleConfiguration = () => {
-  const [multiWeeklyChecked, setMultiWeeklyChecked] = useState<boolean>();
+  const [multiWeeklyChecked, setMultiWeeklyChecked] = useState<boolean>(false);
 
   const { currentCourse } = useCourse();
 
@@ -27,14 +27,18 @@ export const ScheduleConfiguration = () => {
     data: schedule,
     isLoading: isLoadingSchedule,
     isError: isErrorLoadingSchedule,
-  } = useSchedule(currentCourse.id); // Todo: Get configured days for week and display them
+  } = useSchedule(currentCourse.id, multiWeeklyChecked); // Todo: Get configured days for week and display them
 
   const { mutate: updateScheduleDate, isLoading: isUpdatingStartDate } =
     useUpdateScheduleStartDate();
 
   const handleStartDateChange = (newDate: Dayjs | null) => {
     if (newDate) {
-      updateScheduleDate({ newStartDate: newDate, courseId: currentCourse.id });
+      updateScheduleDate({
+        newStartDate: newDate,
+        courseId: currentCourse.id,
+        scheduleId: schedule!.id,
+      });
     }
   };
 

@@ -7,6 +7,7 @@ import { CourseSchedule } from '../../../types/my/courseSchedule';
 export type UpdateScheduleStartDateProps = {
   courseId: string;
   newStartDate: Dayjs;
+  scheduleId: string;
 };
 
 const updateScheduleStartDate = async (props: UpdateScheduleStartDateProps) => {
@@ -20,10 +21,32 @@ export const useUpdateScheduleStartDate = () => {
     mutationFn: updateScheduleStartDate,
     onSuccess: (updatedSchedule, request) => {
       queryClient.setQueryData<CourseSchedule>(
-        ['schedule', { courseId: request.courseId }],
+        [
+          'schedule',
+          {
+            courseId: request.courseId,
+            multiWeekSchedule: updatedSchedule.isMultiWeek,
+          },
+        ],
         (oldData) => {
           if (!oldData) {
             return updatedSchedule;
+          }
+
+          return { ...oldData, startDate: updatedSchedule.startDate };
+        },
+      );
+
+      queryClient.setQueryData<CourseSchedule>(
+        [
+          'activeSchedule',
+          {
+            courseId: request.courseId,
+          },
+        ],
+        (oldData) => {
+          if (!oldData) {
+            return;
           }
 
           return { ...oldData, startDate: updatedSchedule.startDate };
