@@ -14,5 +14,5 @@ public class Course : BaseEntity
 
     public Class Class { get; set; } = null!;
 
-    public CourseSchedule? CourseSchedule { get; set; }
+    public List<CourseSchedule>? CourseSchedules { get; set; }
 }

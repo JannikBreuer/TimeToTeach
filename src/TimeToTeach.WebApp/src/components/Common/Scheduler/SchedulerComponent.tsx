@@ -60,11 +60,17 @@ export const SchedulerComponent = () => {
   }
 
   const isCellScheduled = (day: Dayjs, hour: number) => {
-    if (schedule?.startDate.isAfter(day)) {
+    if (!schedule) {
+      throw new Error('Schedule cannot be null|undefined');
+    }
+
+    if (schedule.startDate.isAfter(day)) {
       return false;
     }
 
-    if(schedule?.scheduleEntries.filter(x => x.))
+    return schedule.scheduleEntries.indexOf(
+      (x) => x.dayOfWeek === day.getDayOfWeek() && x.hours.includes(hour) >,
+    );
   };
 
   const renderHeader = () => {
@@ -99,7 +105,7 @@ export const SchedulerComponent = () => {
           sx={{
             ...cellStyles,
             ...contentCellStyles,
-            background: schedule?.startDate.isBefore(day) && day.day(),
+            // background: schedule?.startDate.isBefore(day) && day.day(),
           }}
         >
           {/* Todo: Render the entered event */}

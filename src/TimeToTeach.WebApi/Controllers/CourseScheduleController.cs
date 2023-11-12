@@ -8,7 +8,7 @@ using TimeToTeach.WebApi.Models.Requests;
 
 namespace TimeToTeach.WebApi.Controllers;
 
-[Route("api/courses/{courseId}/schedule")]
+[Route("api/courses/{courseId}/schedules")]
 public class CourseScheduleController : ApiControllerBase
 {
     private readonly ICourseScheduleService courseScheduleService;
@@ -21,9 +21,9 @@ public class CourseScheduleController : ApiControllerBase
     }
     
     [HttpGet]
-    public async Task<ActionResult> Get(Guid courseId, GetScheduleRequest request)
+    public async Task<ActionResult> Get(Guid courseId, [FromQuery] bool multiWeekSchedule)
     {
-        var courseSchedule = await this.courseScheduleService.GetOrCreateCoursesScheduleAsync(this.TeacherUser.Id, courseId, request.MultiWeekSchedule);
+        var courseSchedule = await this.courseScheduleService.GetOrCreateCoursesScheduleAsync(this.TeacherUser.Id, courseId, multiWeekSchedule);
         
         return this.Ok(new CourseScheduleDto(courseSchedule.IsActive, courseSchedule.IsMultiWeek, courseSchedule.StartDate, CourseScheduleService.ConvertScheduleEntries(courseSchedule.ScheduleEntries), courseSchedule.Id));
     }

@@ -27,7 +27,7 @@ export const ScheduleConfiguration = () => {
     data: schedule,
     isLoading: isLoadingSchedule,
     isError: isErrorLoadingSchedule,
-  } = useSchedule(currentCourse.id, multiWeeklyChecked); // Todo: Get configured days for week and display them
+  } = useSchedule(currentCourse.id, multiWeeklyChecked);
 
   const { mutate: updateScheduleDate, isLoading: isUpdatingStartDate } =
     useUpdateScheduleStartDate();

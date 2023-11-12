@@ -12,7 +12,9 @@ export function getActiveSchedule(courseId: string) {
 }
 
 export function getSchedule(courseId: string, multiWeekSchedule: boolean) {
-  return httpClient.get<CourseSchedule>(`${getScheduleBaseUrl(courseId)}`);
+  return httpClient.get<CourseSchedule>(`${getScheduleBaseUrl(courseId)}`, {
+    params: { multiWeekSchedule },
+  });
 }
 
 export function createScheduleDayEntry(request: CreateScheduleDayEntryProps) {

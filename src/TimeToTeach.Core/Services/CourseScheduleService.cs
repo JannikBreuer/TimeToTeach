@@ -44,7 +44,7 @@ public class CourseScheduleService : ICourseScheduleService
             return new Result<CourseSchedule>(ResultStatus.Invalid, $"Couldn't find the course with the id '{courseId}'.");
         }
 
-        if (existingCourse.CourseSchedule != null)
+        if (existingCourse.CourseSchedules != null)
         {
             return new Result<CourseSchedule>(ResultStatus.Conflict,
                 $"A course schedule for the course with the id '{courseId}' already exist.");  
@@ -154,6 +154,11 @@ public class CourseScheduleService : ICourseScheduleService
 
     public static List<ScheduleDay> ConvertScheduleEntries(List<CourseScheduleEntry> scheduleEntries) 
     {
+        if (scheduleEntries is null || scheduleEntries.Count == 0)
+        {
+            return new List<ScheduleDay>();
+        }
+        
         var groupedEntries = scheduleEntries
             .GroupBy(entry => new { entry.DayOfWeek, entry.Cycle })
             .Select(group => new
