@@ -7,7 +7,7 @@ import {
 import { Backdrop, CircularProgress } from '@mui/material';
 import { useParams } from 'react-router-dom';
 
-import { Course } from '../types/my/course';
+import { Course } from '../types/my/course/course';
 import { UseCourseById } from '../hooks/queries/Course/useCourseById';
 
 type CourseContextProps = {

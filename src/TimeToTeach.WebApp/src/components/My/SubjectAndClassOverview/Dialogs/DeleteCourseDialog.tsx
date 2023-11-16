@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { useDialog } from '../../../../providers/DialogContext';
 import { SimpleFormDialog } from '../../../Common/Dialog/SimpleFormDialog';
 import { useDeleteCourse } from '../../../../hooks/mutation/Course/useDeleteCourse';
-import { Course } from '../../../../types/my/course';
+import { Course } from '../../../../types/my/course/course';
 
 type DeleteCourseProps = {
   course: Course;

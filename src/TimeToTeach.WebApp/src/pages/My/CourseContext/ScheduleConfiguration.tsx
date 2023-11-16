@@ -3,12 +3,15 @@ import {
   Box,
   Card,
   CircularProgress,
+  IconButton,
   Stack,
   Switch,
   Typography,
 } from '@mui/material';
 import { useState } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { useNavigate } from 'react-router-dom';
 
 import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
 import { DatePicker } from '../../../components/Common/Picker/DatePicker';
@@ -17,11 +20,14 @@ import { useSchedule } from '../../../hooks/queries/Schedule/useSchedule';
 import { useCourse } from '../../../providers/CourseContext';
 import { ContentLoadingError } from '../../../components/Common/Error/ContentLoadingError';
 import { useUpdateScheduleStartDate } from '../../../hooks/mutation/Schedule/useUpdateScheduleStartDate';
+import { routes } from '../../../routes';
 
 export const ScheduleConfiguration = () => {
   const [multiWeeklyChecked, setMultiWeeklyChecked] = useState<boolean>(false);
 
   const { currentCourse } = useCourse();
+
+  const nav = useNavigate();
 
   const {
     data: schedule,
@@ -50,6 +56,18 @@ export const ScheduleConfiguration = () => {
     <PersonalContainer title="Configure Schedule">
       <Card sx={{ flexGrow: 2, mt: 2 }}>
         <Box m={2}>
+          <IconButton
+            sx={{ mb: 2 }}
+            onClick={() =>
+              nav(
+                `${routes.my.root}/${routes.my.course.getRootUrl(
+                  currentCourse.id,
+                )}/${routes.my.course.classBook}`,
+              )
+            }
+          >
+            <ArrowBackIcon />
+          </IconButton>
           <Stack direction="column" spacing={1}>
             <Typography sx={{ fontWeight: 'bold' }} variant="body1">
               Start Date:

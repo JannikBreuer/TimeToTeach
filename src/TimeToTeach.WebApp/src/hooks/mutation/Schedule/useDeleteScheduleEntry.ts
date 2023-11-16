@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import * as scheduleApi from '../../../services/scheduleService';
-import { CourseSchedule } from '../../../types/my/courseSchedule';
+import { CourseSchedule } from '../../../types/my/schedule/courseSchedule';
 import { DayOfWeek } from '../../../types/global/DayOfWeek';
 
 export type DeleteScheduleEntryProps = {

@@ -1,9 +1,10 @@
-import { Stack, TextField } from '@mui/material';
+import { InputLabel, Stack, TextField } from '@mui/material';
 
 import { useDialog } from '../../../providers/DialogContext';
 import { SimpleFormDialog } from '../Dialog/SimpleFormDialog';
+import { ToggleList } from '../ToggleList/ToggleList';
 
-export const EntryDialog = () => {
+export const CreateOrEditScheduleEventDialog = () => {
   const { closeDialog } = useDialog();
 
   //   const [studentsWithHomework, setStudentsWithHomework] = useState<
@@ -16,13 +17,17 @@ export const EntryDialog = () => {
 
   return (
     <SimpleFormDialog
-      dialogTitle="Todo: Find a good title"
+      dialogTitle="Add event"
       isLoading={false}
       onClose={closeDialog}
       onSubmit={handleSubmit}
     >
-      <Stack direction="column">
-        <TextField label="Description" placeholder="Description..." multiline />
+      <Stack direction="column" spacing={2}>
+        <TextField label="Title" placeholder="Title..." />
+        <TextField label="Notes" placeholder="Notes..." rows={4} multiline />
+
+        <InputLabel>Absences:</InputLabel>
+        <ToggleList falseLabelText="" toggleListItems={} />
         {/* <MultiAutoComplete
           items={}
           labelText="Students with homework"

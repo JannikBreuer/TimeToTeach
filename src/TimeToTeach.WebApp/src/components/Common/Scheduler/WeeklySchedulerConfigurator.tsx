@@ -9,7 +9,7 @@ import {
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { FunctionComponent, useCallback, useState } from 'react';
 
-import { CourseSchedule } from '../../../types/my/courseSchedule';
+import { CourseSchedule } from '../../../types/my/schedule/courseSchedule';
 
 import { DayScheduleEntry } from './DayScheduleEntry';
 

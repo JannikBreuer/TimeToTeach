@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import * as scheduleApi from '../../../services/scheduleService';
-import { CourseSchedule } from '../../../types/my/courseSchedule';
-import { CourseScheduleDayEntry } from '../../../types/my/courseScheduleDayEntry';
+import { CourseSchedule } from '../../../types/my/schedule/courseSchedule';
+import { CourseScheduleDayEntry } from '../../../types/my/schedule/courseScheduleDayEntry';
 
 export type CreateScheduleDayEntryProps = {
   courseId: string;

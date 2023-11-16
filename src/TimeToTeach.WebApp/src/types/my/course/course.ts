@@ -1,5 +1,5 @@
-import { ClassGeneralInfo } from './classGeneralInfo';
-import { Subject } from './subject';
+import { ClassGeneralInfo } from '../class/classGeneralInfo';
+import { Subject } from '../subject/subject';
 
 export type Course = {
   id: string;

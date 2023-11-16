@@ -2,8 +2,8 @@ import { UpdateScheduleStartDateProps } from '../hooks/mutation/Schedule/useUpda
 import { CreateScheduleDayEntryProps } from '../hooks/mutation/Schedule/useCreateScheduleEntry';
 import { DeleteScheduleEntryProps } from '../hooks/mutation/Schedule/useDeleteScheduleEntry';
 import { httpClient } from '../httpClient';
-import { CourseSchedule } from '../types/my/courseSchedule';
-import { CourseScheduleDayEntry } from '../types/my/courseScheduleDayEntry';
+import { CourseSchedule } from '../types/my/schedule/courseSchedule';
+import { CourseScheduleDayEntry } from '../types/my/schedule/courseScheduleDayEntry';
 
 export function getActiveSchedule(courseId: string) {
   return httpClient.get<CourseSchedule>(

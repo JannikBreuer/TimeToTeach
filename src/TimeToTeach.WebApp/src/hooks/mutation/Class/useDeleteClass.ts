@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import * as classApi from '../../../services/classService';
-import { ClassDetail } from '../../../types/my/class';
-import { StudentWithClassNames } from '../../../types/my/studentWithClassNames';
+import { ClassDetail } from '../../../types/my/class/class';
+import { StudentWithClassNames } from '../../../types/my/student/studentWithClassNames';
 
 export type DeleteClassProps = {
   name: string;

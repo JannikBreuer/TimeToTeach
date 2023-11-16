@@ -13,7 +13,7 @@ import { Cancel } from '@mui/icons-material';
 import { useForm } from 'react-hook-form';
 
 import { useCreateOrUpdateGrade } from '../../../hooks/mutation/Grade/useCreateOrUpdateGrade';
-import { GradeType } from '../../../types/my/gradeType';
+import { GradeType } from '../../../types/my/grade/gradeType';
 import { useDialog } from '../../../providers/DialogContext';
 import { getGradePointsByGradeWithSign } from '../../../helpers/gradeFormatter';
 

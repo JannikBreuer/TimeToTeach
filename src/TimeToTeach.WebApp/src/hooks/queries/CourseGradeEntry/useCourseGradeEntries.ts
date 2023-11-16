@@ -1,8 +1,8 @@
 import { QueryFunction, useQuery } from '@tanstack/react-query';
 
 import * as courseGradeEntryService from '../../../services/courseGradeEntryService';
-import { GradeType } from '../../../types/my/gradeType';
-import { CourseGradeEntry } from '../../../types/my/courseGradeEntry';
+import { GradeType } from '../../../types/my/grade/gradeType';
+import { CourseGradeEntry } from '../../../types/my/grade/courseGradeEntry';
 
 export type UseCourseGradeEntriesProps = {
   courseId: string;

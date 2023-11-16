@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import * as gradeApi from '../../../services/gradeService';
-import { GradeType } from '../../../types/my/gradeType';
-import { CourseGradeEntry } from '../../../types/my/courseGradeEntry';
+import { GradeType } from '../../../types/my/grade/gradeType';
+import { CourseGradeEntry } from '../../../types/my/grade/courseGradeEntry';
 
 export type DeleteGradeProps = {
   gradeId: string;

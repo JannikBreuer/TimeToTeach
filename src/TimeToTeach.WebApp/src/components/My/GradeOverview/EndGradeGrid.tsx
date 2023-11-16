@@ -6,7 +6,7 @@ import { useGradeSummaries } from '../../../hooks/queries/Grade/useGradeSummarie
 import { DateRange } from '../../Common/Date/DateRangePicker';
 import { useCourse } from '../../../providers/CourseContext';
 import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
-import { Student } from '../../../types/my/student';
+import { Student } from '../../../types/my/student/student';
 import { getGradeWithSignByGradePoints } from '../../../helpers/gradeFormatter';
 
 type EndGradeGridProps = {

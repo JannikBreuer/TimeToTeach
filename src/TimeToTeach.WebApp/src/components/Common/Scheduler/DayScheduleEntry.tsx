@@ -15,7 +15,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { FunctionComponent } from 'react';
 import { Controller, DefaultValues, useForm } from 'react-hook-form';
 
-import { CourseScheduleDayEntry } from '../../../types/my/courseScheduleDayEntry';
+import { CourseScheduleDayEntry } from '../../../types/my/schedule/courseScheduleDayEntry';
 import {
   CreateScheduleDayEntryProps,
   useCreateScheduleEntry,
@@ -60,8 +60,8 @@ export const DayScheduleEntry: FunctionComponent<DayScheduleEntryProps> = ({
   const defaultValues: DefaultValues<CreateScheduleDayEntryProps> = {
     courseId: currentCourse.id,
     cycle: null,
-    hours: [1],
-    dayOfWeek: availableDayNames[0],
+    hours: courseScheduleEntry?.hours ?? [1],
+    dayOfWeek: courseScheduleEntry?.dayOfWeek ?? availableDayNames[0],
     scheduleId,
   };
 

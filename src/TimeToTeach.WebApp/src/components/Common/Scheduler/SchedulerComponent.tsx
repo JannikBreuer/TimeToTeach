@@ -17,22 +17,26 @@ import { SchooLHoursCount as SchoolHoursCount } from '../../../constants/SchoolH
 import { useActiveSchedule } from '../../../hooks/queries/Schedule/useActiveSchedule';
 import { useCourse } from '../../../providers/CourseContext';
 import { ContentLoadingError } from '../Error/ContentLoadingError';
+import { useDialog } from '../../../providers/DialogContext';
 
 import { Navigation } from './Navigation';
 import { useScheduler } from './SchedulerContext';
+import { CreateOrEditScheduleEventDialog } from './CreateOrEditScheduleEventDialog';
 
 export const SchedulerComponent = () => {
   const { weekDays } = useScheduler();
 
   const { currentCourse } = useCourse();
 
+  const theme = useTheme();
+
+  const { setDialog } = useDialog();
+
   const {
     isLoading: isLoadingSchedule,
     isError: isErrorLoadingSchedule,
     data: schedule,
   } = useActiveSchedule(currentCourse.id);
-
-  const theme = useTheme();
 
   const cellStyles = {
     borderBottom: '1px solid',
@@ -41,7 +45,8 @@ export const SchedulerComponent = () => {
   };
 
   const scheduledCellStyles = {
-    backgroundColor: blue[100],
+    cursor: 'pointer',
+    backgroundColor: blue[300],
   };
 
   const contentCellStyles = {
@@ -68,9 +73,15 @@ export const SchedulerComponent = () => {
       return false;
     }
 
-    return schedule.scheduleEntries.indexOf(
-      (x) => x.dayOfWeek === day.getDayOfWeek() && x.hours.includes(hour) >,
+    const result = schedule.scheduleEntries.some(
+      (x) => x.dayOfWeek === day.getDayOfWeek() && x.hours.includes(hour),
     );
+
+    if (result) {
+      return result;
+    }
+
+    return result;
   };
 
   const renderHeader = () => {
@@ -95,36 +106,37 @@ export const SchedulerComponent = () => {
     );
   };
 
-  const rowCells = (day: Dayjs) => {
-    const cells = [];
-
-    for (let index = 1; index <= SchoolHoursCount; index++) {
-      cells.push(
-        <TableCell
-          key={`${day}-${index}-cell`}
-          sx={{
-            ...cellStyles,
-            ...contentCellStyles,
-            // background: schedule?.startDate.isBefore(day) && day.day(),
-          }}
-        >
-          {/* Todo: Render the entered event */}
-        </TableCell>,
-      );
-    }
-
-    return cells;
+  const rowCells = (hour: number) => {
+    return weekDays.map((day) => (
+      <TableCell
+        key={`${day}-${hour}-cell`}
+        sx={{
+          ...cellStyles,
+          ...(isCellScheduled(day, hour)
+            ? scheduledCellStyles
+            : contentCellStyles),
+        }}
+        onClick={() =>
+          setDialog({
+            dialogComponent: CreateOrEditScheduleEventDialog,
+          })
+        }
+      >
+        {/* Todo: Render the entered event */}
+      </TableCell>
+    ));
   };
 
   const renderRows = () => {
+    // Render hour and week rows.
     return (
       <TableBody>
-        {weekDays.map((day) => (
-          <TableRow key={`${day.day()}-row`}>
+        {[...Array(SchoolHoursCount)].map((_, index) => (
+          <TableRow key={`${index + 1}-row`}>
             <TableCell>
-              <Typography variant="subtitle2">{day.day()}</Typography>
+              <Typography variant="subtitle2">{index + 1}</Typography>
             </TableCell>
-            {rowCells(day)}
+            {rowCells(index + 1)}
           </TableRow>
         ))}
       </TableBody>

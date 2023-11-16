@@ -5,8 +5,8 @@ import { Autocomplete, TextField } from '@mui/material';
 import { useDialog } from '../../../../providers/DialogContext';
 import { SimpleFormDialog } from '../../../Common/Dialog/SimpleFormDialog';
 import { useCreateCoursesForOneSubject } from '../../../../hooks/mutation/Course/useCreateCoursesForOneSubject';
-import { ClassGeneralInfo } from '../../../../types/my/classGeneralInfo';
-import { Subject } from '../../../../types/my/subject';
+import { ClassGeneralInfo } from '../../../../types/my/class/classGeneralInfo';
+import { Subject } from '../../../../types/my/subject/subject';
 
 type AddClassesToSubjectDialogProps = {
   availableClasses: ClassGeneralInfo[];

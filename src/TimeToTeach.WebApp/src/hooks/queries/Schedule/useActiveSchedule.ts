@@ -1,7 +1,7 @@
 import { QueryFunction, useQuery } from '@tanstack/react-query';
 
 import * as scheduleApi from '../../../services/scheduleService';
-import { CourseSchedule } from '../../../types/my/courseSchedule';
+import { CourseSchedule } from '../../../types/my/schedule/courseSchedule';
 
 type ScheduleKey = [key: string, deps: { courseId: string }];
 

@@ -6,7 +6,7 @@ import { ColumnMenuPropsOverrides } from '@mui/x-data-grid/models';
 
 import { CustomHeaderColumnMenuItem } from '../../Common/DataGrid/CustomHeaderColumnMenuItem';
 import { useDialog } from '../../../providers/DialogContext';
-import { GradeType } from '../../../types/my/gradeType';
+import { GradeType } from '../../../types/my/grade/gradeType';
 import { useDeleteCourseGradeEntry } from '../../../hooks/mutation/CourseGradeEntry/useDeleteCourseGradeEntry';
 import { useCourse } from '../../../providers/CourseContext';
 

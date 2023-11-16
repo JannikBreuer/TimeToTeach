@@ -9,15 +9,15 @@ import {
 } from '@mui/x-data-grid';
 import dayjs from 'dayjs';
 
-import { GradeType } from '../../../types/my/gradeType';
-import { Student } from '../../../types/my/student';
+import { GradeType } from '../../../types/my/grade/gradeType';
+import { Student } from '../../../types/my/student/student';
 import { getGradeWithSignByGradePoints } from '../../../helpers/gradeFormatter';
 import { useDialog } from '../../../providers/DialogContext';
 import { useCourse } from '../../../providers/CourseContext';
-import { Grade } from '../../../types/my/grade';
+import { Grade } from '../../../types/my/grade/grade';
 import { useDeleteGrade } from '../../../hooks/mutation/Grade/useDeleteGrade';
 import { GridBoxWithCenteredContent } from '../../Common/Box/GridBoxWithCenteredContent';
-import { CalculatedGrade } from '../../../types/my/averageGrade';
+import { CalculatedGrade } from '../../../types/my/grade/averageGrade';
 import { useAverageGrades } from '../../../hooks/queries/Grade/useAverageGrades';
 import { useCourseGradeEntries } from '../../../hooks/queries/CourseGradeEntry/useCourseGradeEntries';
 import { DateRange } from '../../Common/Date/DateRangePicker';
@@ -87,6 +87,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
   useEffect(() => {
     const gradeColumns: GridColDef[] = [];
 
+    // render existing entries
     filteredCourseGradeEntries.forEach((courseGradeEntry) => {
       gradeColumns.unshift({
         field: courseGradeEntry.id,
@@ -102,6 +103,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
                     text={getGradeWithSignByGradePoints(
                       params.value.gradePoints,
                     )}
+                    isClickable
                   />
                 </div>
               </Tooltip>
@@ -112,13 +114,17 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
             return (
               <GridBoxWithCenteredContent
                 text={getGradeWithSignByGradePoints(params.value.gradePoints)}
+                isClickable
               />
             );
           }
+
+          return <GridBoxWithCenteredContent isClickable />;
         },
       });
     });
 
+    // add default columns and existing entries
     setColumns([
       {
         field: 'name',
@@ -132,6 +138,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
         renderCell: (params: GridRenderCellParams<CalculatedGrade>) => {
           return (
             <GridBoxWithCenteredContent
+              isClickable={false}
               text={
                 params.value &&
                 getGradeWithSignByGradePoints(params.value?.gradePoints)

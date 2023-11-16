@@ -2,7 +2,7 @@ import { FunctionComponent } from 'react';
 
 import { useCreateGradeEntry } from '../../../hooks/mutation/CourseGradeEntry/useCreateCourseGradeEntry';
 import { useDialog } from '../../../providers/DialogContext';
-import { GradeType } from '../../../types/my/gradeType';
+import { GradeType } from '../../../types/my/grade/gradeType';
 
 import { CreateOrEditCourseGradeEntry } from './CreateOrEditCourseGradeEntryDialog';
 
