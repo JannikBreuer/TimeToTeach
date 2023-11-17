@@ -2,7 +2,8 @@ import { InputLabel, Stack, TextField } from '@mui/material';
 
 import { useDialog } from '../../../providers/DialogContext';
 import { SimpleFormDialog } from '../Dialog/SimpleFormDialog';
-import { ToggleList } from '../ToggleList/ToggleList';
+import { RadioGroupList, ToggleListItem } from '../ToggleList/ToggleList';
+import { HomeWorkStatus } from '../../../types/my/homework/homeWorkStatus';
 
 export const CreateOrEditScheduleEventDialog = () => {
   const { closeDialog } = useDialog();
@@ -14,6 +15,13 @@ export const CreateOrEditScheduleEventDialog = () => {
   const handleSubmit = () => {
     // Todo
   };
+
+  const testListEntries: ToggleListItem[] = [
+    {
+      value: HomeWorkStatus.LaterDone,
+      name: 'test',
+    },
+  ];
 
   return (
     <SimpleFormDialog
@@ -27,7 +35,10 @@ export const CreateOrEditScheduleEventDialog = () => {
         <TextField label="Notes" placeholder="Notes..." rows={4} multiline />
 
         <InputLabel>Absences:</InputLabel>
-        <ToggleList falseLabelText="" toggleListItems={} />
+        <RadioGroupList
+          availableOptionEnum={HomeWorkStatus}
+          toggleListItems={testListEntries}
+        />
         {/* <MultiAutoComplete
           items={}
           labelText="Students with homework"

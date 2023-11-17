@@ -1,4 +1,5 @@
-type EnumObject = { [key: string]: number | string };
+export type EnumObject = { [key: string]: number | string };
+
 type EnumObjectEnum<E extends EnumObject> = E extends {
   [key: string]: infer ET | string;
 }
