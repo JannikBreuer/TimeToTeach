@@ -69,7 +69,7 @@ export const SchedulerComponent = () => {
       throw new Error('Schedule cannot be null|undefined');
     }
 
-    if (schedule.startDate.isAfter(day)) {
+    if (schedule.startDate.isSameOrAfter(day)) {
       return false;
     }
 
