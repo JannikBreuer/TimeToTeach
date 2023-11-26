@@ -1,6 +1,6 @@
 import { Dayjs } from 'dayjs';
 
-import { CourseScheduleDayEntry } from './courseScheduleDayEntry';
+import { CourseScheduleDayEntry } from './scheduleDayEntry';
 
 export type CourseSchedule = {
   startDate: Dayjs;

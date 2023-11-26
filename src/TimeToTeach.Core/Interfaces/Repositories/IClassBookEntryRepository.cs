@@ -2,6 +2,6 @@
 
 namespace TimeToTeach.Core.Interfaces.Repositories;
 
-public interface ISchoolHourRepository : IBaseRepository<SchoolHour>
+public interface IClassBookEntryRepository : IBaseRepository<ClassBookEntry>
 {
 }

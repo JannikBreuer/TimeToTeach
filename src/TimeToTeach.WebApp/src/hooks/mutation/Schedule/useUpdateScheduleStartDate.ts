@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Dayjs } from 'dayjs';
 
 import * as scheduleApi from '../../../services/scheduleService';
-import { CourseSchedule } from '../../../types/my/schedule/courseSchedule';
+import { CourseSchedule } from '../../../types/my/schedule/schedule';
 
 export type UpdateScheduleStartDateProps = {
   courseId: string;

@@ -29,7 +29,7 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
     
     public IHomeworkRepository HomeworkRepository { get; }
     
-    public ISchoolHourRepository SchoolHourRepository { get; }
+    public IClassBookEntryRepository ClassBookEntryRepository { get; }
     
     public ICourseScheduleEntryRepository CourseScheduleEntryRepository { get; }
     
@@ -44,7 +44,7 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
         ICourseGradeEntryRepository courseGradeEntryRepository,
         ICourseRepository courseRepository,
         IHomeworkRepository homeworkRepository,
-        ISchoolHourRepository schoolHourRepository,
+        IClassBookEntryRepository classBookEntryRepository,
         ICourseScheduleEntryRepository courseScheduleEntryRepository,
         ICourseScheduleRepository courseScheduleRepository)
     {
@@ -60,7 +60,7 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
         this.GradeWeightRepository = gradeWeightRepository;
         this.CourseGradeEntryRepository = courseGradeEntryRepository;
         this.CourseRepository = courseRepository;
-        this.SchoolHourRepository = schoolHourRepository;
+        this.ClassBookEntryRepository = classBookEntryRepository;
         this.CourseScheduleEntryRepository = courseScheduleEntryRepository;
     }
 

@@ -6,7 +6,7 @@ public class StudentAttendance
 {
     public Guid SchoolHourId { get; set; }
 
-    public SchoolHour SchoolHour { get; set; } = null!;
+    public ClassBookEntry ClassBookEntry { get; set; } = null!;
     
     public Guid StudentId { get; set; }
 

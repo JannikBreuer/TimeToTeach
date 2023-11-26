@@ -9,7 +9,7 @@ import {
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { FunctionComponent, useCallback, useState } from 'react';
 
-import { CourseSchedule } from '../../../types/my/schedule/courseSchedule';
+import { CourseSchedule } from '../../../types/my/schedule/schedule';
 
 import { DayScheduleEntry } from './DayScheduleEntry';
 
@@ -36,7 +36,7 @@ export const WeeklySchedulerConfigurator: FunctionComponent<
         ) : (
           <Box>
             {schedule.scheduleEntries.map((scheduleEntry) => (
-              <Accordion key={scheduleEntry.dayOfWeek}>
+              <Accordion key={scheduleEntry.dayOfWeek} elevation={0}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                   <Typography variant="h6">
                     {scheduleEntry.dayOfWeek}

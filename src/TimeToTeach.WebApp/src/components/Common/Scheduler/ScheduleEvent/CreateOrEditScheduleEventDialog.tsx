@@ -2,17 +2,24 @@ import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
+  Box,
+  Button,
+  Divider,
+  IconButton,
+  InputLabel,
   Stack,
   TextField,
   Typography,
 } from '@mui/material';
 import { useCallback, useMemo } from 'react';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import AddIcon from '@mui/icons-material/Add';
+import { Label } from '@mui/icons-material';
 
-import { useDialog } from '../../../providers/DialogContext';
-import { SimpleFormDialog } from '../Dialog/SimpleFormDialog';
-import { RadioGroupList, ToggleListItem } from '../Lists/RadioGroupList';
-import { HomeWorkStatus } from '../../../types/my/homework/homeWorkStatus';
+import { useDialog } from '../../../../providers/DialogContext';
+import { SimpleFormDialog } from '../../Dialog/SimpleFormDialog';
+import { RadioGroupList, ToggleListItem } from '../../Lists/RadioGroupList';
+import { HomeWorkStatus } from '../../../../types/my/homework/homeWorkStatus';
 
 export const CreateOrEditScheduleEventDialog = () => {
   const { closeDialog } = useDialog();
@@ -99,7 +106,7 @@ export const CreateOrEditScheduleEventDialog = () => {
       <Stack direction="column" spacing={2}>
         <TextField label="Title" placeholder="Title..." />
         <TextField label="Notes" placeholder="Notes..." rows={4} multiline />
-        <Accordion>
+        <Accordion elevation={0}>
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
             <Typography variant="h6">
               Homework: Todo: Get Title of Homework
@@ -110,27 +117,35 @@ export const CreateOrEditScheduleEventDialog = () => {
               availableOptionEnum={HomeWorkStatus}
               handleChange={handleHomeworkListChange}
               maxHeight="400px"
-              title="Absences:"
               toggleListItems={testListEntries}
               scrollable
             />
           </AccordionDetails>
         </Accordion>
-        <Accordion>
-          <AccordionSummary>
-            <Typography variant="h6">Absence</Typography>
+        <Divider />
+        <Accordion elevation={0}>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography variant="h6">Absences</Typography>
           </AccordionSummary>
           <AccordionDetails>
             <RadioGroupList
               availableOptionEnum={HomeWorkStatus}
               handleChange={handleHomeworkListChange}
               maxHeight="400px"
-              title="Absences:"
               toggleListItems={testListEntries}
               scrollable
             />
           </AccordionDetails>
         </Accordion>
+        <Divider />
+        <Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Typography variant="h6">New Homeworks:</Typography>
+            <IconButton>
+              <AddIcon />
+            </IconButton>
+          </Box>
+        </Box>
       </Stack>
     </SimpleFormDialog>
   );

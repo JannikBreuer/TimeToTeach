@@ -21,7 +21,7 @@ import { useDialog } from '../../../providers/DialogContext';
 
 import { Navigation } from './Navigation';
 import { useScheduler } from './SchedulerContext';
-import { CreateOrEditScheduleEventDialog } from './CreateOrEditScheduleEventDialog';
+import { CreateOrEditScheduleEventDialog } from './ScheduleEvent/CreateOrEditScheduleEventDialog';
 
 export const SchedulerComponent = () => {
   const { weekDays } = useScheduler();

@@ -1,8 +1,8 @@
 ﻿namespace TimeToTeach.Core.Entities;
 
-public class SchoolHour : BaseEntity
+public class ClassBookEntry : BaseEntity
 {
-    // Key: SchoolHour + Day
+    // Key: SchoolHour + Day - Since we have a default key we just add a unique index
     public DateOnly Date { get; set; }
     
     public int Hour { get; set; }
@@ -13,7 +13,11 @@ public class SchoolHour : BaseEntity
         
     public string Title { get; set; } = null!;
     
-    public Homework? Homework { get; set; }
+    public string? Notes { get; set; }
 
+    public List<Homework> UpcomingHomeworks { get; set; } = null!;
+
+    public List<Homework> NewHomeworks { get; set; } = null!;
+    
     public List<StudentAttendance> StudentAttendances { get; set; } = null!;
 }

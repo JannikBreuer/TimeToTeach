@@ -15,7 +15,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { FunctionComponent } from 'react';
 import { Controller, DefaultValues, useForm } from 'react-hook-form';
 
-import { CourseScheduleDayEntry } from '../../../types/my/schedule/courseScheduleDayEntry';
+import { CourseScheduleDayEntry } from '../../../types/my/schedule/scheduleDayEntry';
 import {
   CreateScheduleDayEntryProps,
   useCreateScheduleEntry,

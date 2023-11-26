@@ -22,7 +22,6 @@ export type ToggleListItem<T extends EnumObject> = {
 type ToggleListProps<T extends EnumObject> = {
   toggleListItems: ToggleListItem<T>[];
   availableOptionEnum: T;
-  title: string;
   scrollable: boolean;
   maxHeight?: string;
   handleChange: (changedValue: string, name: string) => void;
@@ -36,7 +35,6 @@ const scrollableListStyles: SxProps = {
 export function RadioGroupList<T extends EnumObject>({
   toggleListItems,
   availableOptionEnum,
-  title,
   scrollable = false,
   maxHeight,
   handleChange,
@@ -53,46 +51,43 @@ export function RadioGroupList<T extends EnumObject>({
   };
 
   return (
-    <Box>
-      <InputLabel>{title}</InputLabel>
-      <List
-        sx={{
-          ...(scrollable ? scrollableListStyles : {}),
-          maxHeight: maxHeight ?? 'none',
-        }}
-      >
-        <Card>
-          {toggleListItems.map((x) => (
-            <ListItem key={x.name}>
-              <Box
-                sx={{
-                  width: '100%',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <ListItemText primary={x.name} />
-                <FormControl>
-                  <RadioGroup
-                    value={x.value}
-                    row
-                    onChange={(event) => onChange(event, x.name)}
-                  >
-                    {availableValues.map((x) => (
-                      <FormControlLabel
-                        key={x}
-                        control={<Radio />}
-                        label={availableOptionEnum[x]}
-                        value={x}
-                      />
-                    ))}
-                  </RadioGroup>
-                </FormControl>
-              </Box>
-            </ListItem>
-          ))}
-        </Card>
-      </List>
-    </Box>
+    <List
+      sx={{
+        ...(scrollable ? scrollableListStyles : {}),
+        maxHeight: maxHeight ?? 'none',
+      }}
+    >
+      <Box>
+        {toggleListItems.map((x) => (
+          <ListItem key={x.name}>
+            <Box
+              sx={{
+                width: '100%',
+                display: 'flex',
+                justifyContent: 'space-between',
+              }}
+            >
+              <ListItemText primary={x.name} />
+              <FormControl>
+                <RadioGroup
+                  value={x.value}
+                  row
+                  onChange={(event) => onChange(event, x.name)}
+                >
+                  {availableValues.map((x) => (
+                    <FormControlLabel
+                      key={x}
+                      control={<Radio />}
+                      label={availableOptionEnum[x]}
+                      value={availableOptionEnum[x]}
+                    />
+                  ))}
+                </RadioGroup>
+              </FormControl>
+            </Box>
+          </ListItem>
+        ))}
+      </Box>
+    </List>
   );
 }
