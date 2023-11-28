@@ -15,9 +15,10 @@ public class ClassBookEntry : BaseEntity
     
     public string? Notes { get; set; }
 
-    public List<Homework> UpcomingHomeworks { get; set; } = null!;
-
-    public List<Homework> NewHomeworks { get; set; } = null!;
+    /// <summary>
+    /// The homeworks which where created with this ClassBookEntry
+    /// </summary>
+    public List<Homework> PlannedHomeworks { get; set; } = null!;
     
     public List<StudentAttendance> StudentAttendances { get; set; } = null!;
 }

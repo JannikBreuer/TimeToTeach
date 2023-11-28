@@ -16,8 +16,6 @@ public class ClassBookEntryConfiguration: IEntityTypeConfiguration<ClassBookEntr
 
         builder.HasOne(x => x.Course);
         
-        builder.HasMany(x => x.NewHomeworks).WithOne(x => x.ClassBookEntry);
-
-        builder.HasMany(x => x.UpcomingHomeworks).WithOne(x => x.ClassBookEntry);
+        builder.HasMany(x => x.PlannedHomeworks).WithOne(x => x.ClassBookEntry);
     }
 }

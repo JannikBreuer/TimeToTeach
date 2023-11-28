@@ -1,4 +1,4 @@
-﻿namespace TimeToTeach.Core.Models;
+﻿namespace TimeToTeach.Core.Models.Homework;
 
 public enum HomeworkCompletionStatus
 {

@@ -24,7 +24,7 @@ public class StudentService : IStudentService
             Id = Guid.NewGuid()
         };
 
-        if(request.ClassNames.Any())
+        if(request.ClassNames.Count != 0)
         {
             newStudent.Classes = (await this.unitOfWork.ClassRepository
                 .FindMultipleAsync(x => x.TeacherId == request.TeacherId && request.ClassNames.Contains(x.Name), true));
