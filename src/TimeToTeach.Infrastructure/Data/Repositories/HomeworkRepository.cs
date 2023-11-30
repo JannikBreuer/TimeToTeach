@@ -1,5 +1,4 @@
-﻿using System.Linq.Expressions;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Repositories;
 
@@ -7,11 +6,11 @@ namespace TimeToTeach.Infrastructure.Data.Repositories;
 
 public class HomeworkRepository(TimeToTeachContext dbContext) : BaseRepository<Homework>(dbContext), IHomeworkRepository
 {
-    public async Task<List<Homework>> FindMultipleIncludeStudentHomeworkAsync(Expression<Func<Homework, bool>> expression, bool asNoTracking)
+    public async Task<List<Homework>> GetDueHomeworks(Guid courseId, int hour, DateOnly date)
     {
-        return await this.GetQueryable(asNoTracking)
+        return await this.GetQueryable(true)
             .Include(x => x.StudentHomeworks)
-            .Where(expression)
+            .Where(x => x.CourseBookEntry.CourseId == courseId && x.PlannedHour == hour && x.PlannedDate == date)
             .ToListAsync();
     }
 }

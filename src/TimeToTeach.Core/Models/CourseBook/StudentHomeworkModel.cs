@@ -2,4 +2,8 @@
 
 namespace TimeToTeach.Core.Models.CourseBook;
 
-public class StudentHomeworkModel(Guid StudentId, HomeworkCompletionStatus CompletionStatus);
+public class StudentHomeworkModel(Guid studentId, HomeworkCompletionStatus completionStatus)
+{
+    public Guid StudentId { get; } = studentId;
+    public HomeworkCompletionStatus CompletionStatus { get; } = completionStatus;
+}

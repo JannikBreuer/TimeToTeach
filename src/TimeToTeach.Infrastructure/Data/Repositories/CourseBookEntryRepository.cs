@@ -14,8 +14,9 @@ public class CourseBookEntryRepository : BaseRepository<CourseBookEntry>, ICours
     public async Task<CourseBookEntry?> FindIncludeHomeworksAndStudentAttendancesAsync(Expression<Func<CourseBookEntry?, bool>> expression, bool asNoTracking)
     {
         return await this.GetQueryable(asNoTracking)
-            .Include(x => x.PlannedHomeworks)
             .Include(x => x.StudentAttendances)
+            .Include(x => x.PlannedHomeworks)
+            .ThenInclude(x => x.StudentHomeworks)
             .FirstOrDefaultAsync(expression);
     }
 }

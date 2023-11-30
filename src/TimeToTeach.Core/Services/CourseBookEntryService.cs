@@ -3,6 +3,7 @@ using TimeToTeach.Core.Interfaces;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
 using TimeToTeach.Core.Models.CourseBook;
+using TimeToTeach.Core.Models.Homework;
 
 namespace TimeToTeach.Core.Services;
 
@@ -21,7 +22,7 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork) : ICourseBookEntrySe
         }
 
         var dueHomeworksForCurrentCourseBookEntry =
-            await this.unitOfWork.HomeworkRepository.FindMultipleIncludeStudentHomeworkAsync(x => x.CourseBookEntry.CourseId == courseId && x.PlannedHour == hour && x.PlannedDate == date, true);
+            await this.unitOfWork.HomeworkRepository.GetDueHomeworks(courseId, hour, date);
 
         return this.MapCourseBookEntryToCourseBookEntryModel(existingCourseBookEntry, dueHomeworksForCurrentCourseBookEntry);
     }
@@ -30,28 +31,56 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork) : ICourseBookEntrySe
     {
         var existingCourseBookEntry = await this.unitOfWork.CourseBookEntryRepository
             .FindIncludeHomeworksAndStudentAttendancesAsync(x => x.Course.TeacherId == request.TeacherId && x.Id == request.CourseBookEntryId, false);
-
+        
         if (existingCourseBookEntry is null)
         {
             return new Result<CourseBookEntryModel>(ResultStatus.NotFound, $"The class book entry with the id '{request.CourseBookEntryId}' does not exists");
         }
 
+        var dueHomeworks = await this.unitOfWork.HomeworkRepository.GetDueHomeworks(existingCourseBookEntry.CourseId, existingCourseBookEntry.Hour, existingCourseBookEntry.Date);
+
+        // Todo: Check if save changes updates the values in the database
+        var updateDueHomeworksResult = UpdateDueHomeworks(dueHomeworks, request.DueHomeworks);
+
+        if (!updateDueHomeworksResult.IsSuccess)
+        {
+            return new Result<CourseBookEntryModel>(updateDueHomeworksResult.Status, updateDueHomeworksResult.ErrorMessage!);
+        }
+        
         existingCourseBookEntry.Title = request.Title;
         existingCourseBookEntry.Notes = request.Notes;
+
+        var plannedHomeworksToRemove = existingCourseBookEntry.PlannedHomeworks.Where(x => request.PlannedHomeworks.Any(h => h.HomeworkId == x.Id)).ToList();
+
+        // Remove homeworks which got deleted
+        plannedHomeworksToRemove.ForEach(x => existingCourseBookEntry.PlannedHomeworks.Remove(x));
         
-        // Todo: Check if new Homeworks got added or deleted or updated. Its some stuff todo
+        // Update all planned homeworks
+        foreach (var plannedHomework in existingCourseBookEntry.PlannedHomeworks)
+        {
+            var updatedPlannedHomework = request.PlannedHomeworks.Single(x => x.HomeworkId == plannedHomework.Id);
+
+            plannedHomework.Title = updatedPlannedHomework.Title;
+        }
+
+        // add new planned homeworks
+        var addHomeworkResult = await this.AddNewPlannedHomeworksAsync(request.TeacherId, existingCourseBookEntry, request.PlannedHomeworks);
+
+        if (!addHomeworkResult.IsSuccess)
+        {
+            return new Result<CourseBookEntryModel>(addHomeworkResult.Status, addHomeworkResult.ErrorMessage!);
+        }
         
         await this.unitOfWork.SaveChangesAsync();
 
-        return new Result<CourseBookEntryModel>(this.MapCourseBookEntryToCourseBookEntryModel());
+        return new Result<CourseBookEntryModel>(this.MapCourseBookEntryToCourseBookEntryModel(existingCourseBookEntry, dueHomeworks));
     }
 
     public async Task DeleteAsync(Guid courseBookEntryId, Guid teacherId)
     {
         await this.unitOfWork.CourseBookEntryRepository.DeleteWhereAsync(x => x.Id == courseBookEntryId && x.Course.TeacherId == teacherId);
 
-        // Todo: Maybe delete homeworks which where created in this class book entry. Not sure 
-        // whats the best way.
+        // Todo: Delete homeworks which where created in this class book entry. Should happen automatically. Todo: Check this
         
         await this.unitOfWork.SaveChangesAsync();
     }
@@ -59,12 +88,17 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork) : ICourseBookEntrySe
     public async Task<Result<CourseBookEntryModel>> CreateAsync(CreateCourseBookEntry request)
     {
         var existingCourseBookEntry = await this.unitOfWork.CourseBookEntryRepository.FindAsync(x => x.CourseId == request.CourseId && x.Hour == request.Hour && x.Date == request.Date, true);
-
-        var studentsFromClass = await this.unitOfWork.CourseRepositor
         
         if (existingCourseBookEntry is not null)
         {
             return new Result<CourseBookEntryModel>(ResultStatus.Conflict, $"A CourseBookEntry for the Date '{request.Date}' and the hour '{request.Hour}' already exists");
+        }
+        
+        var relatedCourse = await this.unitOfWork.CourseRepository.FindIncludeClassWithStudents(x => x.Id == request.CourseId && x.TeacherId == request.TeacherId);
+
+        if (relatedCourse is null)
+        {
+            return new Result<CourseBookEntryModel>(ResultStatus.Invalid, $"Couldn't find the course with the id '{request.CourseId}'");
         }
 
         // Todo: Add Absences
@@ -75,27 +109,77 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork) : ICourseBookEntrySe
             Date = request.Date,
             CourseId = request.CourseId,
             Notes = request.Notes,
-            Title = request.Title,
+            Title = request.Title
         };
         
         // We just add planned homeworks, because you cant see the dueHomeworks. You can only see dueHomeworks when you create a class book entry
         // When do we add the related students for the homework and what is the default status value? Done?
-        newCourseBookEntry.PlannedHomeworks = request.PlannedHomeworks.Select(x => new Homework
-        {
-            PlannedHour = x.Hour,
-            PlannedDate = x.Date,
-            Title = x.Title,
-            
-        }).ToList();
+        await this.AddNewPlannedHomeworksAsync(request.TeacherId, newCourseBookEntry, request.PlannedHomeworks);
 
         var addedCourseBookEntry = await this.unitOfWork.CourseBookEntryRepository.AddAsync(newCourseBookEntry);
         
         await this.unitOfWork.SaveChangesAsync();
         
         var dueHomeworksForCurrentCourseBookEntry =
-            await this.unitOfWork.HomeworkRepository.FindMultipleIncludeStudentHomeworkAsync(x => x.CourseBookEntry.CourseId == request.CourseId && x.PlannedHour == request.Hour && x.PlannedDate == request.Date, true);
+            await this.unitOfWork.HomeworkRepository.GetDueHomeworks(request.CourseId, request.Hour, request.Date);
 
+        // Todo: Check if all values are getting returned to backend
         return new Result<CourseBookEntryModel>(this.MapCourseBookEntryToCourseBookEntryModel(addedCourseBookEntry, dueHomeworksForCurrentCourseBookEntry));
+    }
+
+    private static Result<List<Homework>> UpdateDueHomeworks(List<Homework> oldDueHomeworks, List<DueHomework> updatedDueHomeworks)
+    {
+        if (updatedDueHomeworks.Count != oldDueHomeworks.Count)
+        {
+            return new Result<List<Homework>>(ResultStatus.Invalid ,"The updatedDueHomeworks count is not equal to the oldDueHomeworks count");
+        }
+
+        foreach (var updatedDueHomework in updatedDueHomeworks)
+        {
+            var relatedOldDueHomework = oldDueHomeworks.FirstOrDefault(x => x.Id == updatedDueHomework.HomeworkId);
+
+            if (relatedOldDueHomework is null)
+            {
+                return new Result<List<Homework>>(ResultStatus.Invalid, $"Couldn't find a homework with the id '{updatedDueHomework.HomeworkId}'");
+            }
+
+            foreach (var studentHomeworkToUpdate in relatedOldDueHomework.StudentHomeworks)
+            {
+                var updatedStudentHomework = updatedDueHomework.StudentHomeworks.FirstOrDefault(x => x.StudentId == studentHomeworkToUpdate.StudentId);
+
+                if (updatedStudentHomework is null)
+                {
+                    return new Result<List<Homework>>(ResultStatus.Invalid, $"Couldn't find a homework entry for the student with the id '{studentHomeworkToUpdate.Id}'");
+                }
+
+                studentHomeworkToUpdate.CompletionStatus = updatedStudentHomework.CompletionStatus;
+            }
+        }
+        return new Result<List<Homework>>(oldDueHomeworks);
+    }
+
+    private async Task<Result> AddNewPlannedHomeworksAsync(Guid teacherId, CourseBookEntry courseBookEntry, List<PlannedHomeworks> newPlannedHomeworks)
+    {
+        var relatedCourse = await this.unitOfWork.CourseRepository.FindIncludeClassWithStudents(x => x.Id == courseBookEntry.CourseId && x.TeacherId == teacherId);
+
+        if (relatedCourse is null)
+        {
+            return Result.Invalid($"Couldn't find the course with the id '{courseBookEntry.CourseId}'");
+        }
+
+        courseBookEntry.PlannedHomeworks.AddRange(newPlannedHomeworks.Select(x => new Homework
+        {
+            PlannedHour = x.Hour,
+            PlannedDate = x.Date,
+            Title = x.Title,
+            StudentHomeworks = relatedCourse.Class.Students.Select(s => new StudentHomework
+            {
+                CompletionStatus = HomeworkCompletionStatus.Done,
+                StudentId = s.Id
+            }).ToList()
+        }).ToList());
+
+        return Result.Success();
     }
 
     private CourseBookEntryModel MapCourseBookEntryToCourseBookEntryModel(CourseBookEntry courseBookEntry, List<Homework> dueHomeworks)
@@ -106,8 +190,8 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork) : ICourseBookEntrySe
             courseBookEntry.Notes,
             courseBookEntry.Hour,
             courseBookEntry.Date,
-            courseBookEntry.PlannedHomeworks.Select(x => new PlannedHomeworks(x.Title, x.PlannedDate, x.PlannedHour)).ToList(),
-            dueHomeworks.Select(x => new DueHomework(x.Title, x.StudentHomeworks.Select(
+            courseBookEntry.PlannedHomeworks.Select(x => new PlannedHomeworks(x.Id, x.Title, x.PlannedDate, x.PlannedHour)).ToList(),
+            dueHomeworks.Select(x => new DueHomework(x.Id, x.StudentHomeworks.Select(
                     sh => new StudentHomeworkModel(sh.StudentId, sh.CompletionStatus)
                 ).ToList()
             )).ToList()
