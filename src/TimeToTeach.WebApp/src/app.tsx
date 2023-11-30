@@ -13,7 +13,7 @@ import { PersonalLayout } from './components/Common/Layouts/PersonalLayout';
 import { CourseLayout } from './components/Common/Layouts/CourseLayout';
 import { StudentOverview } from './pages/My/Personal/StudentOverview';
 import { GradeOverview } from './pages/My/CourseContext/GradeOverview';
-import { ClassBook } from './pages/My/CourseContext/ClassBook';
+import { CourseBook } from './pages/My/CourseContext/CourseBook';
 import { ScheduleConfiguration } from './pages/My/CourseContext/ScheduleConfiguration';
 
 export const App = () => {
@@ -67,8 +67,8 @@ export const App = () => {
                 path={routes.my.course.grades}
               />
               <Route
-                element={<ClassBook />}
-                path={routes.my.course.classBook}
+                element={<CourseBook />}
+                path={routes.my.course.courseBook}
               />
               <Route
                 element={<ScheduleConfiguration />}

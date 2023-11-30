@@ -36,7 +36,7 @@ public static class DependencyInjectionConfiguration
 
         services.AddScoped<IHomeworkRepository, HomeworkRepository>();
 
-        services.AddScoped<IClassBookEntryRepository, ClassBookEntryRepository>();
+        services.AddScoped<ICourseBookEntryRepository, CourseBookEntryRepository>();
 
         services.AddScoped<ITeacherRepository, TeacherRepository>();
 

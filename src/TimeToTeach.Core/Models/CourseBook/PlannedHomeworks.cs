@@ -1,4 +1,4 @@
-﻿namespace TimeToTeach.Core.Models.ClassBook;
+﻿namespace TimeToTeach.Core.Models.CourseBook;
 
 /// <summary>
 /// Is used for adding new homeworks in a schedule

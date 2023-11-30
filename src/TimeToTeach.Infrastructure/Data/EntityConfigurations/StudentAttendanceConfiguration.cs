@@ -13,6 +13,6 @@ public class StudentAttendanceConfiguration : IEntityTypeConfiguration<StudentAt
 
         builder.HasOne<Student>(x => x.Student).WithMany(x => x.StudentAttendances);
 
-        builder.HasOne<ClassBookEntry>(x => x.ClassBookEntry).WithMany(x => x.StudentAttendances);
+        builder.HasOne<CourseBookEntry>(x => x.CourseBookEntry).WithMany(x => x.StudentAttendances);
     }
 }

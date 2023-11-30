@@ -4,9 +4,9 @@ using TimeToTeach.Core.Entities;
 
 namespace TimeToTeach.Infrastructure.Data.EntityConfigurations;
 
-public class ClassBookEntryConfiguration: IEntityTypeConfiguration<ClassBookEntry>
+public class CourseBookEntryConfiguration: IEntityTypeConfiguration<CourseBookEntry>
 {
-    public void Configure(EntityTypeBuilder<ClassBookEntry> builder)
+    public void Configure(EntityTypeBuilder<CourseBookEntry> builder)
     {
         builder.Property(x => x.Date).IsRequired();
         builder.Property(x => x.Hour).IsRequired();
@@ -16,6 +16,6 @@ public class ClassBookEntryConfiguration: IEntityTypeConfiguration<ClassBookEntr
 
         builder.HasOne(x => x.Course);
         
-        builder.HasMany(x => x.PlannedHomeworks).WithOne(x => x.ClassBookEntry);
+        builder.HasMany(x => x.PlannedHomeworks).WithOne(x => x.CourseBookEntry);
     }
 }

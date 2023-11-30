@@ -2,7 +2,7 @@ import { Dayjs } from 'dayjs';
 
 import { Homework } from '../homework/homework';
 
-export type ClassbookEntry = {
+export type CourseBookEntry = {
   hour: number;
   date: Dayjs;
   title: string;

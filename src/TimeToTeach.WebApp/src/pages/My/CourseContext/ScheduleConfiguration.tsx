@@ -62,7 +62,7 @@ export const ScheduleConfiguration = () => {
               nav(
                 `${routes.my.root}/${routes.my.course.getRootUrl(
                   currentCourse.id,
-                )}/${routes.my.course.classBook}`,
+                )}/${routes.my.course.courseBook}`,
               )
             }
           >

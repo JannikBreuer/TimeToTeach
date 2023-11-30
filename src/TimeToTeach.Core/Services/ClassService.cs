@@ -79,6 +79,8 @@ public class ClassService : IClassService
             Type = x.Type
         }).ToList();
 
+        // Todo: Adding a course while creating the class is currently not working
+        await this.unitOfWork.ClassRepository.AddAsync(newClass);
 
         if (subjectNames.Count > 0)
         {
@@ -88,8 +90,6 @@ public class ClassService : IClassService
             }
         }
         
-        await this.unitOfWork.ClassRepository.AddAsync(newClass);
-
         await this.unitOfWork.SaveChangesAsync();
 
         return new Result<Class>(newClass);

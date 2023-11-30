@@ -5,13 +5,13 @@ using TimeToTeach.Core.Interfaces.Repositories;
 
 namespace TimeToTeach.Infrastructure.Data.Repositories;
 
-public class ClassBookEntryRepository : BaseRepository<ClassBookEntry>, IClassBookEntryRepository
+public class CourseBookEntryRepository : BaseRepository<CourseBookEntry>, ICourseBookEntryRepository
 {
-    public ClassBookEntryRepository(TimeToTeachContext dbContext) : base(dbContext)
+    public CourseBookEntryRepository(TimeToTeachContext dbContext) : base(dbContext)
     {
     }
 
-    public async Task<ClassBookEntry?> FindIncludeHomeworksAndStudentAttendancesAsync(Expression<Func<ClassBookEntry?, bool>> expression, bool asNoTracking)
+    public async Task<CourseBookEntry?> FindIncludeHomeworksAndStudentAttendancesAsync(Expression<Func<CourseBookEntry?, bool>> expression, bool asNoTracking)
     {
         return await this.GetQueryable(asNoTracking)
             .Include(x => x.PlannedHomeworks)

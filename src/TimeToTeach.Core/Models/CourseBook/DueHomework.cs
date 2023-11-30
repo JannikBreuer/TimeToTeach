@@ -1,4 +1,4 @@
-﻿namespace TimeToTeach.Core.Models.ClassBook;
+﻿namespace TimeToTeach.Core.Models.CourseBook;
 
 /// <summary>
 /// Homework which should be done in the current class book entry
