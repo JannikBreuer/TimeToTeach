@@ -3,6 +3,7 @@ using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
 using TimeToTeach.Core.Services;
 using TimeToTeach.WebApi.Models.Requests;
+using TimeToTeach.WebApi.Models.Requests.Schedule;
 
 namespace TimeToTeach.WebApi.Controllers;
 

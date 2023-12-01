@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Repositories;
+using TimeToTeach.Core.Models.CourseBook;
 
 namespace TimeToTeach.Infrastructure.Data.Repositories;
 
@@ -11,7 +12,14 @@ public class CourseBookEntryRepository : BaseRepository<CourseBookEntry>, ICours
     {
     }
 
-    public async Task<CourseBookEntry?> FindIncludeHomeworksAndStudentAttendancesAsync(Expression<Func<CourseBookEntry?, bool>> expression, bool asNoTracking)
+    public async Task<List<CourseBookEntryInfo>> GetAllFromCourseAsync(Guid courseId)
+    {
+        return await this.GetQueryable(true)
+            .Where(x => x.CourseId == courseId)
+            .Select(x => new CourseBookEntryInfo(x.Title, x.Notes, x.Hour, x.Date)).ToListAsync();
+    }
+
+    public async Task<CourseBookEntry?> FindIncludeHomeworksAndStudentAttendancesAsync(Expression<Func<CourseBookEntry, bool>> expression, bool asNoTracking)
     {
         return await this.GetQueryable(asNoTracking)
             .Include(x => x.StudentAttendances)

@@ -5,6 +5,7 @@ using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Services;
 using TimeToTeach.WebApi.Models.Dtos.Course;
 using TimeToTeach.WebApi.Models.Requests;
+using TimeToTeach.WebApi.Models.Requests.Schedule;
 
 namespace TimeToTeach.WebApi.Controllers;
 

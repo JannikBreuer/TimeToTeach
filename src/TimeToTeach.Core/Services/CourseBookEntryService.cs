@@ -11,6 +11,16 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork) : ICourseBookEntrySe
 {
     private readonly IUnitOfWork unitOfWork = unitOfWork;
 
+    /// <summary>
+    /// Get all CourseBookEntries with a subset of properties to display them in the overview.
+    /// </summary>
+    /// <returns></returns>
+    public async Task<List<CourseBookEntryInfo>> GetAllCourseBookEntriesAsync(Guid courseId)
+    {
+        // Todo: Maybe add check for teacher
+        return await this.unitOfWork.CourseBookEntryRepository.GetAllFromCourseAsync(courseId);
+    }
+    
     public async Task<CourseBookEntryModel?> FindAsync(Guid teacherId, Guid courseId, int hour, DateOnly date)
     {
         var existingCourseBookEntry = await this.unitOfWork.CourseBookEntryRepository
