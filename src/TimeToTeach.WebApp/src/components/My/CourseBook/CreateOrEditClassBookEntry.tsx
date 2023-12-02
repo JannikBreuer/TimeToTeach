@@ -3,25 +3,26 @@ import {
   AccordionDetails,
   AccordionSummary,
   Box,
-  Button,
   Divider,
   IconButton,
-  InputLabel,
   Stack,
   TextField,
   Typography,
 } from '@mui/material';
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import AddIcon from '@mui/icons-material/Add';
-import { Label } from '@mui/icons-material';
 
-import { useDialog } from '../../../../providers/DialogContext';
-import { SimpleFormDialog } from '../../Dialog/SimpleFormDialog';
-import { RadioGroupList, ToggleListItem } from '../../Lists/RadioGroupList';
-import { HomeWorkStatus } from '../../../../types/my/homework/homeWorkStatus';
+import { useDialog } from '../../../providers/DialogContext';
+import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
+import { RadioGroupList } from '../../Common/Lists/RadioGroupList';
+import { HomeWorkStatus } from '../../../types/my/homework/homeWorkStatus';
 
-export const CreateOrEditScheduleEventDialog = () => {
+type CreateOrEditScheduleEventDialog = {
+  courseBookEntryId: string;
+};
+
+export const CreateOrEditCourseBookEntry = () => {
   const { closeDialog } = useDialog();
 
   //   const [studentsWithHomework, setStudentsWithHomework] = useState<
@@ -31,56 +32,6 @@ export const CreateOrEditScheduleEventDialog = () => {
   const handleSubmit = () => {
     // Todo
   };
-
-  const testListEntries: ToggleListItem<typeof HomeWorkStatus>[] = useMemo(
-    () => [
-      {
-        value: HomeWorkStatus.LaterDone,
-        name: 'Student1',
-      },
-      {
-        value: HomeWorkStatus.LaterDone,
-        name: 'Student2',
-      },
-      {
-        value: HomeWorkStatus.LaterDone,
-        name: 'Student3',
-      },
-      {
-        value: HomeWorkStatus.LaterDone,
-        name: 'Student4',
-      },
-      {
-        value: HomeWorkStatus.LaterDone,
-        name: 'Student5',
-      },
-      {
-        value: HomeWorkStatus.LaterDone,
-        name: 'Student6',
-      },
-      {
-        value: HomeWorkStatus.LaterDone,
-        name: 'Student7',
-      },
-      {
-        value: HomeWorkStatus.LaterDone,
-        name: 'Student8',
-      },
-      {
-        value: HomeWorkStatus.LaterDone,
-        name: 'Student9',
-      },
-      {
-        value: HomeWorkStatus.LaterDone,
-        name: 'Student10',
-      },
-      {
-        value: HomeWorkStatus.LaterDone,
-        name: 'Student11',
-      },
-    ],
-    [],
-  );
 
   const handleHomeworkListChange = useCallback(
     (changedValue: string, name: string) => {

@@ -24,4 +24,8 @@
       <ProjectReference Include="..\TimeToTeach.Migrations\TimeToTeach.Migrations.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Models\Dtos\CourseBook\" />
+    </ItemGroup>
+
 </Project>

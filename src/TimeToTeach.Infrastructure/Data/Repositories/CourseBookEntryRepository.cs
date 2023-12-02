@@ -16,7 +16,7 @@ public class CourseBookEntryRepository : BaseRepository<CourseBookEntry>, ICours
     {
         return await this.GetQueryable(true)
             .Where(x => x.CourseId == courseId)
-            .Select(x => new CourseBookEntryInfo(x.Title, x.Notes, x.Hour, x.Date)).ToListAsync();
+            .Select(x => new CourseBookEntryInfo(x.Id, x.Title, x.Notes, x.Hour, x.Date)).ToListAsync();
     }
 
     public async Task<CourseBookEntry?> FindIncludeHomeworksAndStudentAttendancesAsync(Expression<Func<CourseBookEntry, bool>> expression, bool asNoTracking)

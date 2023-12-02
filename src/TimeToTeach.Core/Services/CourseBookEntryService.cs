@@ -20,11 +20,11 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork) : ICourseBookEntrySe
         // Todo: Maybe add check for teacher
         return await this.unitOfWork.CourseBookEntryRepository.GetAllFromCourseAsync(courseId);
     }
-    
-    public async Task<CourseBookEntryModel?> FindAsync(Guid teacherId, Guid courseId, int hour, DateOnly date)
+
+    public async Task<CourseBookEntryModel?> FindAsync(Guid teacherId, Guid courseBookEntryId)
     {
         var existingCourseBookEntry = await this.unitOfWork.CourseBookEntryRepository
-            .FindIncludeHomeworksAndStudentAttendancesAsync(x => x.CourseId == courseId && x.Course.TeacherId == teacherId && x.Hour == hour && x.Date == date, true);
+            .FindIncludeHomeworksAndStudentAttendancesAsync(x => x.Course.TeacherId == teacherId && x.Id == courseBookEntryId, true);
 
         if (existingCourseBookEntry is null)
         {
@@ -32,7 +32,7 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork) : ICourseBookEntrySe
         }
 
         var dueHomeworksForCurrentCourseBookEntry =
-            await this.unitOfWork.HomeworkRepository.GetDueHomeworks(courseId, hour, date);
+            await this.unitOfWork.HomeworkRepository.GetDueHomeworks(existingCourseBookEntry.CourseId, existingCourseBookEntry.Hour, existingCourseBookEntry.Date);
 
         return this.MapCourseBookEntryToCourseBookEntryModel(existingCourseBookEntry, dueHomeworksForCurrentCourseBookEntry);
     }

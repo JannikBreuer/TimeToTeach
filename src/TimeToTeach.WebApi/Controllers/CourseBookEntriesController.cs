@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Interfaces.Services;
+using TimeToTeach.Core.Models.CourseBook;
 using TimeToTeach.WebApi.Models.Requests.CourseBook;
 
 namespace TimeToTeach.WebApi.Controllers;
@@ -21,11 +22,11 @@ public class CourseBookEntriesController : ApiControllerBase
 
         return this.Ok(allCourseBookEntries);
     }
-
-    [HttpGet("entry")]
-    public async Task<ActionResult> GetCourseBookEntry(Guid courseId, GetCourseBookEntryRequest request)
+    
+    [HttpGet("{id}")]
+    public async Task<ActionResult> GetCourseBookEntry(Guid courseId, Guid id)
     {
-        var courseBookEntry = await this.courseBookEntryService.FindAsync(this.TeacherUser.Id, courseId, request.Hour, request.Date);
+        var courseBookEntry = await this.courseBookEntryService.FindAsync(this.TeacherUser.Id, id);
 
         if (courseBookEntry is null)
         {
@@ -35,21 +36,31 @@ public class CourseBookEntriesController : ApiControllerBase
         return this.Ok(courseBookEntry);
     }
 
-    [HttpPatch]
-    public async Task<ActionResult> UpdateCourseBookEntry()
+    [HttpPatch("{id}")]
+    public async Task<ActionResult> UpdateCourseBookEntry(Guid id, UpdateCourseBookEntryRequest request)
     {
-        
+        var result = await this.courseBookEntryService
+            .UpdateAsync(new UpdateCourseBookEntry(id, request.Title, this.TeacherUser.Id, request.Notes,
+                request.PlannedHomeworks, request.DueHomeworks));
+
+        return this.GetActionResultFromResult(result);
     }
 
-    [HttpDelete]
-    public async Task<ActionResult> DeleteCourseBookEntry()
+    [HttpDelete("{id}")]
+    public async Task<ActionResult> DeleteCourseBookEntry(Guid id)
     {
-        
+        await this.courseBookEntryService.DeleteAsync(id, this.TeacherUser.Id);
+
+        return this.NoContent();
     }
 
     [HttpPost]
-    public async Task<ActionResult> CreateCourseBookEntry()
+    public async Task<ActionResult> CreateCourseBookEntry(Guid courseId, CreateCourseBookEntryRequest request)
     {
-        
+        var result = await this.courseBookEntryService
+            .CreateAsync(new CreateCourseBookEntry(this.TeacherUser.Id, courseId, request.Date, request.Hour,
+                request.Notes, request.Title, request.PlannedHomeworks));
+
+        return this.GetActionResultFromResult(result);
     }
 }

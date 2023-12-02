@@ -1,0 +1,16 @@
+import { Dayjs } from 'dayjs';
+
+import { PlannedHomework } from '../homework/plannedHomework';
+import { DueHomework } from '../homework/dueHomework';
+
+export type CourseBookEntry = {
+  id: string;
+  hour: number;
+  date: Dayjs;
+  title: string;
+  notes: string | null;
+  // Homeworks, which were created in this schedule
+  plannedHomeworks: PlannedHomework[];
+  // Homeworks, which should be done in this course book entry
+  dueHomeworks: DueHomework[];
+};

@@ -18,10 +18,10 @@ import { useActiveSchedule } from '../../../hooks/queries/Schedule/useActiveSche
 import { useCourse } from '../../../providers/CourseContext';
 import { ContentLoadingError } from '../Error/ContentLoadingError';
 import { useDialog } from '../../../providers/DialogContext';
+import { CreateOrEditCourseBookEntry } from '../../My/CourseBook/CreateOrEditClassBookEntry';
 
 import { Navigation } from './Navigation';
 import { useScheduler } from './SchedulerContext';
-import { CreateOrEditScheduleEventDialog } from './ScheduleEvent/CreateOrEditScheduleEventDialog';
 
 export const SchedulerComponent = () => {
   const { weekDays } = useScheduler();
@@ -118,7 +118,7 @@ export const SchedulerComponent = () => {
         }}
         onClick={() =>
           setDialog({
-            dialogComponent: CreateOrEditScheduleEventDialog,
+            dialogComponent: CreateOrEditCourseBookEntry,
           })
         }
       >
