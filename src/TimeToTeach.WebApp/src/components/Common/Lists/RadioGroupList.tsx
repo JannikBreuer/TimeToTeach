@@ -1,9 +1,7 @@
 import {
   Box,
-  Card,
   FormControl,
   FormControlLabel,
-  InputLabel,
   List,
   ListItem,
   ListItemText,
@@ -16,7 +14,8 @@ import { EnumObject, getEnumKeys } from '../../../helpers/enumHelper';
 
 export type ToggleListItem<T extends EnumObject> = {
   value: T[keyof T];
-  name: string;
+  displayText: string;
+  id: string;
 };
 
 type ToggleListProps<T extends EnumObject> = {
@@ -24,7 +23,7 @@ type ToggleListProps<T extends EnumObject> = {
   availableOptionEnum: T;
   scrollable: boolean;
   maxHeight?: string;
-  handleChange: (changedValue: string, name: string) => void;
+  handleChange: (changedValue: string, id: string) => void;
 };
 
 const scrollableListStyles: SxProps = {
@@ -41,13 +40,10 @@ export function RadioGroupList<T extends EnumObject>({
 }: ToggleListProps<T>) {
   const availableValues = getEnumKeys(availableOptionEnum);
 
-  const onChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
-    name: string,
-  ) => {
+  const onChange = (event: React.ChangeEvent<HTMLInputElement>, id: string) => {
     const newValue = (event.target as HTMLInputElement).value;
 
-    handleChange(newValue, name);
+    handleChange(newValue, id);
   };
 
   return (
@@ -59,7 +55,7 @@ export function RadioGroupList<T extends EnumObject>({
     >
       <Box>
         {toggleListItems.map((x) => (
-          <ListItem key={x.name}>
+          <ListItem key={x.id}>
             <Box
               sx={{
                 width: '100%',
@@ -67,12 +63,12 @@ export function RadioGroupList<T extends EnumObject>({
                 justifyContent: 'space-between',
               }}
             >
-              <ListItemText primary={x.name} />
+              <ListItemText primary={x.displayText} />
               <FormControl>
                 <RadioGroup
                   value={x.value}
                   row
-                  onChange={(event) => onChange(event, x.name)}
+                  onChange={(event) => onChange(event, x.id)}
                 >
                   {availableValues.map((x) => (
                     <FormControlLabel

@@ -58,23 +58,24 @@ export const CreateOrEditCourseBookEntry: FunctionComponent<
   };
 
   const handleHomeworkListChange = useCallback(
-    (changedValue: string, name: string) => {
-      // testListEntries.filter(x => x.name == )
-      courseBookEntry?.dueHomeworks.map((item) => {
-        if (item.name == name) {
+    (changedValue: string, id: string) => {
+      courseBookEntry!.dueHomeworks.map((item) => {
+        if (item.homeworkId == id) {
           return { ...item, changedValue };
         }
       });
     },
-    [testListEntries],
+    [courseBookEntry],
   );
-
-  // Todo: List for HomeWorks
 
   return (
     <SimpleFormDialog
       dialogTitle="Add event"
-      isLoading={false}
+      isLoading={
+        isLoadingCourseBookEntry ||
+        isCreatingCourseBookEntry ||
+        isUpdatingCourseBookEntry
+      }
       onClose={closeDialog}
       onSubmit={handleSubmit}
     >
