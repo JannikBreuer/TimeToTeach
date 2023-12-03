@@ -9,7 +9,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { useCallback } from 'react';
+import { FunctionComponent, useCallback } from 'react';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import AddIcon from '@mui/icons-material/Add';
 
@@ -17,13 +17,37 @@ import { useDialog } from '../../../providers/DialogContext';
 import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
 import { RadioGroupList } from '../../Common/Lists/RadioGroupList';
 import { HomeWorkStatus } from '../../../types/my/homework/homeWorkStatus';
+import { useCreateCourseBookEntry } from '../../../hooks/mutation/CourseBookEntry/useCreateCourseBookEntry';
+import { useUpdateCourseBookEntry } from '../../../hooks/mutation/CourseBookEntry/useUpdateCoruseBookEntry';
+import { useCourseBookEntry } from '../../../hooks/queries/CourseBookEntry/useCourseBookEntry';
+import { useCourse } from '../../../providers/CourseContext';
 
-type CreateOrEditScheduleEventDialog = {
-  courseBookEntryId: string;
+type CreateOrEditScheduleEventDialogProps = {
+  courseBookEntryId: string | null;
 };
 
-export const CreateOrEditCourseBookEntry = () => {
+export const CreateOrEditCourseBookEntry: FunctionComponent<
+  CreateOrEditScheduleEventDialogProps
+> = ({ courseBookEntryId }) => {
   const { closeDialog } = useDialog();
+
+  const { currentCourse } = useCourse();
+
+  const {
+    isLoading: isLoadingCourseBookEntry,
+    isError: errorLoadingCourseBookEntry,
+    data: courseBookEntry,
+  } = useCourseBookEntry(currentCourse.id, courseBookEntryId);
+
+  const {
+    mutate: createCourseBookEntry,
+    isLoading: isCreatingCourseBookEntry,
+  } = useCreateCourseBookEntry();
+
+  const {
+    mutate: updateCourseBookEntry,
+    isLoading: isUpdatingCourseBookEntry,
+  } = useUpdateCourseBookEntry();
 
   //   const [studentsWithHomework, setStudentsWithHomework] = useState<
   //     MultiAutoCompleteOption[]
@@ -36,7 +60,7 @@ export const CreateOrEditCourseBookEntry = () => {
   const handleHomeworkListChange = useCallback(
     (changedValue: string, name: string) => {
       // testListEntries.filter(x => x.name == )
-      testListEntries.map((item) => {
+      courseBookEntry?.dueHomeworks.map((item) => {
         if (item.name == name) {
           return { ...item, changedValue };
         }

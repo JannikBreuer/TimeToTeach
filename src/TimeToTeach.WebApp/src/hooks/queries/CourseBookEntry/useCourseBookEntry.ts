@@ -24,10 +24,13 @@ const fetchCourseBookEntry: QueryFunction<
 
 export const useCourseBookEntry = (
   courseId: string,
-  courseBookEntryId: string,
+  courseBookEntryId: string | null,
 ) => {
   return useQuery(
     ['courseBookEntry', { courseId, courseBookEntryId }],
     fetchCourseBookEntry,
+    {
+      enabled: courseBookEntryId !== null,
+    },
   );
 };
