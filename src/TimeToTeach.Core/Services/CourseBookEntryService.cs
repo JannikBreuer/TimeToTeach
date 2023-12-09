@@ -188,9 +188,9 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork) : ICourseBookEntrySe
         return Result.Success();
     }
 
-    private async Task<Result> AddStudentAttendancesAsync()
+    private async Task<Result> AddStudentAttendancesAsync(CourseBookEntry courseBookEntry)
     {
-            
+            this.unitOfWork.StudentRepository.FindMultipleAsync(x => x.)
     }
 
     private async Task<Result> AddNewPlannedHomeworksAsync(Guid teacherId, CourseBookEntry courseBookEntry, List<PlannedHomeworks> newPlannedHomeworks)
