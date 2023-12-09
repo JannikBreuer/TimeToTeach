@@ -1,10 +1,4 @@
-import {
-  Alert,
-  Backdrop,
-  Box,
-  CircularProgress,
-  TextField,
-} from '@mui/material';
+import { Alert, Box, TextField } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { Navigate } from 'react-router-dom';
 
@@ -14,6 +8,7 @@ import { User } from '../../../types/public/user';
 import { AuthenticationForm } from '../../../components/Common/Form/AuthenticationForm';
 import { useSignIn } from '../../../hooks/mutation/useSignIn';
 import { useAuthentication } from '../../../providers/AuthenticationContext';
+import { BackdropLoadingSpinner } from '../../../components/Common/Loading/BackdropLoadingSpinner';
 
 export const SignIn = () => {
   const {
@@ -75,9 +70,7 @@ export const SignIn = () => {
           <ContentLink>Forgot password?</ContentLink>
         </Box>
       </AuthenticationForm>
-      <Backdrop open={isLoading}>
-        <CircularProgress />
-      </Backdrop>
+      <BackdropLoadingSpinner isLoading={isLoading} />
     </>
   );
 };

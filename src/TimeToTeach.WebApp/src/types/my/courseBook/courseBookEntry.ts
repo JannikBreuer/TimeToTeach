@@ -8,7 +8,7 @@ export type CourseBookEntry = {
   hour: number;
   date: Dayjs;
   title: string;
-  notes: string | null;
+  notes: string | undefined;
   // Homeworks, which were created in this schedule
   plannedHomeworks: PlannedHomework[];
   // Homeworks, which should be done in this course book entry

@@ -73,6 +73,8 @@ public static class DependencyInjectionConfiguration
 
         services.AddScoped<IClassService, ClassService>();
 
+        services.AddScoped<ICourseBookEntryService, CourseBookEntryService>();
+
         services.AddScoped<IStudentService, StudentService>();
 
         services.AddScoped<IGradeService, GradeService>();

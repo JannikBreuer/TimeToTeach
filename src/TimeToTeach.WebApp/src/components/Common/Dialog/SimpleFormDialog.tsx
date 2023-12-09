@@ -11,6 +11,8 @@ import {
 } from '@mui/material';
 import { FunctionComponent, PropsWithChildren } from 'react';
 
+import { BackdropLoadingSpinner } from '../Loading/BackdropLoadingSpinner';
+
 export type SimpleFormDialogProps = {
   onClose: () => void;
   isLoading: boolean;
@@ -58,9 +60,7 @@ export const SimpleFormDialog: FunctionComponent<
             </DialogActions>
           </Box>
         </Box>
-        <Backdrop open={isLoading}>
-          <CircularProgress />
-        </Backdrop>
+        <BackdropLoadingSpinner isLoading={isLoading} />
       </Dialog>
     </>
   );

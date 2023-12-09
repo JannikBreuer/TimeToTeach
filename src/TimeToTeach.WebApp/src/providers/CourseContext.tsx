@@ -9,6 +9,7 @@ import { useParams } from 'react-router-dom';
 
 import { Course } from '../types/my/course/course';
 import { UseCourseById } from '../hooks/queries/Course/useCourseById';
+import { BackdropLoadingSpinner } from '../components/Common/Loading/BackdropLoadingSpinner';
 
 type CourseContextProps = {
   currentCourse: Course;
@@ -60,9 +61,7 @@ export const CourseProvider: FunctionComponent<PropsWithChildren> = ({
         children
       ) : (
         // Todo: Redirect to error page if isError is true.
-        <Backdrop open>
-          <CircularProgress />
-        </Backdrop>
+        <BackdropLoadingSpinner isLoading />
       )}
     </CourseContext.Provider>
   );

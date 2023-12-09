@@ -24,7 +24,7 @@ public class CourseBookEntriesController : ApiControllerBase
     }
     
     [HttpGet("{id}")]
-    public async Task<ActionResult> GetCourseBookEntry(Guid courseId, Guid id)
+    public async Task<ActionResult> GetCourseBookEntry(Guid id)
     {
         var courseBookEntry = await this.courseBookEntryService.FindAsync(this.TeacherUser.Id, id);
 

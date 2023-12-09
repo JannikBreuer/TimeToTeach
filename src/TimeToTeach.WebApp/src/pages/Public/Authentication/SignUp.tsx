@@ -7,6 +7,7 @@ import { AuthenticationForm } from '../../../components/Common/Form/Authenticati
 import { routes } from '../../../routes';
 import { useSignUp } from '../../../hooks/mutation/useSignUp';
 import { useAuthentication } from '../../../providers/AuthenticationContext';
+import { BackdropLoadingSpinner } from '../../../components/Common/Loading/BackdropLoadingSpinner';
 
 export const SignUp = () => {
   const {
@@ -66,9 +67,7 @@ export const SignUp = () => {
           <Alert severity="error">{errors.password.message}</Alert>
         )}
       </AuthenticationForm>
-      <Backdrop open={isLoading}>
-        <CircularProgress />
-      </Backdrop>
+      <BackdropLoadingSpinner isLoading={isLoading} />
     </>
   );
 };

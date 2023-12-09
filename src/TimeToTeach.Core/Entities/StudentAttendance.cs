@@ -4,7 +4,7 @@
 // We don't have to inherit from the BaseEntity class
 public class StudentAttendance
 {
-    public Guid SchoolHourId { get; set; }
+    public Guid CourseBookEntryId { get; set; }
 
     public CourseBookEntry CourseBookEntry { get; set; } = null!;
     

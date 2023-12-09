@@ -2,7 +2,7 @@ import { httpClient } from '../httpClient';
 import { CourseBookEntry } from '../types/my/courseBook/courseBookEntry';
 import { CourseBookEntryInfo } from '../types/my/courseBook/courseBookEntryInfo';
 import { CreateCourseBookEntryProps } from '../hooks/mutation/CourseBookEntry/useCreateCourseBookEntry';
-import { UpdateCourseBookEntryProps } from '../hooks/mutation/CourseBookEntry/useUpdateCoruseBookEntry';
+import { UpdateCourseBookEntryProps } from '../hooks/mutation/CourseBookEntry/useUpdateCourseBookEntry';
 
 export function getAllCourseBookEntries(courseId: string) {
   return httpClient.get<CourseBookEntryInfo[]>(

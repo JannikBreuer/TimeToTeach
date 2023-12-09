@@ -10,7 +10,7 @@ export type CreateCourseBookEntryProps = {
   courseId: string;
   date: Dayjs;
   hour: number;
-  notes: string | null;
+  notes: string | undefined;
   title: string;
   plannedHomeworks: PlannedHomework[];
 };
@@ -47,7 +47,7 @@ export const useCreateCourseBookEntry = () => {
 
       queryClient.setQueryData<CourseBookEntry>(
         [
-          'courseBookEntries',
+          'courseBookEntry',
           {
             courseId: request.courseId,
             courseBookEntryId: newCourseBookEntry.id,

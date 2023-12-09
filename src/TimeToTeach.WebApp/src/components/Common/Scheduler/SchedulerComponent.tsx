@@ -1,87 +1,37 @@
 import {
   Box,
-  Skeleton,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableRow,
   Typography,
-  alpha,
   useTheme,
 } from '@mui/material';
-import { blue, grey } from '@mui/material/colors';
+import { grey } from '@mui/material/colors';
 import { Dayjs } from 'dayjs';
 
 import { SchooLHoursCount as SchoolHoursCount } from '../../../constants/SchoolHours';
-import { useActiveSchedule } from '../../../hooks/queries/Schedule/useActiveSchedule';
-import { useCourse } from '../../../providers/CourseContext';
-import { ContentLoadingError } from '../Error/ContentLoadingError';
-import { useDialog } from '../../../providers/DialogContext';
-import { CreateOrEditCourseBookEntry } from '../../My/CourseBook/CreateOrEditClassBookEntry';
 
 import { Navigation } from './Navigation';
 import { useScheduler } from './SchedulerContext';
+import { ContentCell } from './ContentCell';
+
+export const cellStyles = {
+  borderBottom: '1px solid',
+  borderLeft: '1px solid',
+  borderColor: grey[300],
+};
 
 export const SchedulerComponent = () => {
-  const { weekDays } = useScheduler();
-
-  const { currentCourse } = useCourse();
+  const { weekDays, scheduleEvents } = useScheduler();
 
   const theme = useTheme();
 
-  const { setDialog } = useDialog();
-
-  const {
-    isLoading: isLoadingSchedule,
-    isError: isErrorLoadingSchedule,
-    data: schedule,
-  } = useActiveSchedule(currentCourse.id);
-
-  const cellStyles = {
-    borderBottom: '1px solid',
-    borderLeft: '1px solid',
-    borderColor: grey[300],
-  };
-
-  const scheduledCellStyles = {
-    cursor: 'pointer',
-    backgroundColor: blue[300],
-  };
-
-  const contentCellStyles = {
-    cursor: 'pointer',
-    '&:hover': {
-      background: alpha(theme.palette.primary.main, 0.1),
-    },
-  };
-
-  if (isLoadingSchedule) {
-    return <Skeleton />;
-  }
-
-  if (isErrorLoadingSchedule) {
-    <ContentLoadingError errorMessage="Failed to load the schedule configuration!" />;
-  }
-
-  const isCellScheduled = (day: Dayjs, hour: number) => {
-    if (!schedule) {
-      throw new Error('Schedule cannot be null|undefined');
-    }
-
-    if (schedule.startDate.isSameOrAfter(day)) {
-      return false;
-    }
-
-    const result = schedule.scheduleEntries.some(
-      (x) => x.dayOfWeek === day.getDayOfWeek() && x.hours.includes(hour),
-    );
-
-    if (result) {
-      return result;
-    }
-
-    return result;
+  const getCellEvent = (day: Dayjs, hour: number) => {
+    // This is not performant if the list is big. We maybe should load a range of events in the background so
+    // that we don't have to load all events
+    return scheduleEvents.find((x) => x.day.isSame(day) && x.hour === hour);
   };
 
   const renderHeader = () => {
@@ -108,22 +58,12 @@ export const SchedulerComponent = () => {
 
   const rowCells = (hour: number) => {
     return weekDays.map((day) => (
-      <TableCell
+      <ContentCell
         key={`${day}-${hour}-cell`}
-        sx={{
-          ...cellStyles,
-          ...(isCellScheduled(day, hour)
-            ? scheduledCellStyles
-            : contentCellStyles),
-        }}
-        onClick={() =>
-          setDialog({
-            dialogComponent: CreateOrEditCourseBookEntry,
-          })
-        }
-      >
-        {/* Todo: Render the entered event */}
-      </TableCell>
+        cellEvent={getCellEvent(day, hour)}
+        day={day}
+        hour={hour}
+      />
     ));
   };
 

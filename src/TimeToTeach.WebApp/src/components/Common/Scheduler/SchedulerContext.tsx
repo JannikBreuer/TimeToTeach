@@ -6,10 +6,22 @@ import {
   useContext,
   useState,
 } from 'react';
+import { Skeleton } from '@mui/material';
 
 import { getWeekDays } from '../Date/DateHelper';
+import { CourseSchedule } from '../../../types/my/schedule/schedule';
+import { useActiveSchedule } from '../../../hooks/queries/Schedule/useActiveSchedule';
+import { useCourse } from '../../../providers/CourseContext';
+
+import { ScheduleEvent } from './ScheduleEvent';
+
+type SchedulerProviderProps = {
+  scheduleEvents: ScheduleEvent[];
+};
 
 type SchedulerContextContextProps = {
+  scheduleEvents: ScheduleEvent[];
+  activeSchedule: CourseSchedule;
   weekDays: Dayjs[];
   onSelectNextWeek: VoidFunction;
   onSelectPreviousWeek: VoidFunction;
@@ -17,6 +29,14 @@ type SchedulerContextContextProps = {
 };
 
 const defaultValues: SchedulerContextContextProps = {
+  activeSchedule: {
+    startDate: dayjs(),
+    scheduleEntries: [],
+    isActive: true,
+    isMultiWeek: true,
+    id: '',
+  },
+  scheduleEvents: [],
   weekDays: [],
   onSelectNextWeek: () => ({}),
   onSelectPreviousWeek: () => ({}),
@@ -36,9 +56,9 @@ export function useScheduler(): SchedulerContextContextProps {
   return ctx;
 }
 
-export const SchedulerProvider: FunctionComponent<PropsWithChildren> = ({
-  children,
-}) => {
+export const SchedulerProvider: FunctionComponent<
+  PropsWithChildren<SchedulerProviderProps>
+> = ({ children, scheduleEvents }) => {
   const [weekDays, setWeekDays] = useState<Dayjs[]>(getWeekDays(dayjs()));
 
   const handleSelectNextWeek = () => {
@@ -57,16 +77,31 @@ export const SchedulerProvider: FunctionComponent<PropsWithChildren> = ({
     setWeekDays(getWeekDays(date));
   };
 
+  const { currentCourse } = useCourse();
+
+  const {
+    isLoading: isLoadingSchedule,
+    isError: isErrorLoadingSchedule,
+    data: activeSchedule,
+  } = useActiveSchedule(currentCourse.id);
+
   return (
     <SchedulerContext.Provider
       value={{
+        scheduleEvents,
+        activeSchedule: activeSchedule as CourseSchedule,
         weekDays,
         onSelectDate: handleSelectDate,
         onSelectNextWeek: handleSelectNextWeek,
         onSelectPreviousWeek: handleSelectPreviousWeek,
       }}
     >
-      {children}
+      {!isLoadingSchedule ? (
+        children
+      ) : (
+        // Todo: Redirect to error page if isError is true.
+        <Skeleton />
+      )}
     </SchedulerContext.Provider>
   );
 };

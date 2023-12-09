@@ -21,6 +21,7 @@ import { useCourse } from '../../../providers/CourseContext';
 import { ContentLoadingError } from '../../../components/Common/Error/ContentLoadingError';
 import { useUpdateScheduleStartDate } from '../../../hooks/mutation/Schedule/useUpdateScheduleStartDate';
 import { routes } from '../../../routes';
+import { BackdropLoadingSpinner } from '../../../components/Common/Loading/BackdropLoadingSpinner';
 
 export const ScheduleConfiguration = () => {
   const [multiWeeklyChecked, setMultiWeeklyChecked] = useState<boolean>(false);
@@ -100,9 +101,9 @@ export const ScheduleConfiguration = () => {
           </Box>
         </Box>
       </Card>
-      <Backdrop open={isLoadingSchedule || isUpdatingStartDate}>
-        <CircularProgress />
-      </Backdrop>
+      <BackdropLoadingSpinner
+        isLoading={isLoadingSchedule || isUpdatingStartDate}
+      />
     </PersonalContainer>
   );
 };

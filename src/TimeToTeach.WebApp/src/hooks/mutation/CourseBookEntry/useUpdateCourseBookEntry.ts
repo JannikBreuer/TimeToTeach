@@ -10,7 +10,7 @@ export type UpdateCourseBookEntryProps = {
   courseBookEntryId: string;
   courseId: string;
   title: string;
-  notes: string | null;
+  notes: string | undefined;
   plannedHomeworks: PlannedHomework[];
   dueHomeworks: DueHomework[];
 };
@@ -47,7 +47,7 @@ export const useUpdateCourseBookEntry = () => {
 
       queryClient.setQueryData<CourseBookEntry>(
         [
-          'courseBookEntries',
+          'courseBookEntry',
           {
             courseId: request.courseId,
             courseBookEntryId: updatedCourseBookEntry.id,
