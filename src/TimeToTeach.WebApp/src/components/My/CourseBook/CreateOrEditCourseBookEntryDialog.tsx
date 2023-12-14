@@ -1,13 +1,5 @@
-import {
-  Alert,
-  Box,
-  Divider,
-  IconButton,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { FunctionComponent } from 'react';
+import { Alert, Divider, Stack, TextField } from '@mui/material';
+import { FunctionComponent, useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Dayjs } from 'dayjs';
 
@@ -18,14 +10,20 @@ import { useUpdateCourseBookEntry } from '../../../hooks/mutation/CourseBookEntr
 import { useCourseBookEntry } from '../../../hooks/queries/CourseBookEntry/useCourseBookEntry';
 import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
 import { BackdropLoadingSpinner } from '../../Common/Loading/BackdropLoadingSpinner';
+import { useStudentsByClass } from '../../../hooks/queries/Student/useStudentsByClass';
+import { Course } from '../../../types/my/course/course';
+import { StudentAttendance } from '../../../types/my/student/studentAttendance';
+import { DueHomework } from '../../../types/my/homework/dueHomework';
+import { PlannedHomework } from '../../../types/my/homework/plannedHomework';
 
 import { DueHomeworkItem } from './DueHomeworkItem';
+import { StudentAttendancesSection } from './StudentAttendanceSection';
 
 type CreateOrEditScheduleEventDialogProps = {
   courseBookEntryId: string | undefined;
   day: Dayjs;
   hour: number;
-  courseId: string;
+  currentCourse: Course;
 };
 
 type CreateOrEditCourseBookEntryFormData = {
@@ -35,7 +33,7 @@ type CreateOrEditCourseBookEntryFormData = {
 
 export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
   CreateOrEditScheduleEventDialogProps
-> = ({ courseBookEntryId, day, hour, courseId }) => {
+> = ({ courseBookEntryId, day, hour, currentCourse }) => {
   const isCreating = courseBookEntryId === undefined;
 
   const { closeDialog } = useDialog();
@@ -44,8 +42,14 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
     isLoading: isLoadingCourseBookEntry,
     isError: errorLoadingCourseBookEntry,
     data: courseBookEntry,
-    fetchStatus,
-  } = useCourseBookEntry(courseId, courseBookEntryId);
+    fetchStatus: courseBookEntryFetchStatus,
+  } = useCourseBookEntry(currentCourse.id, courseBookEntryId);
+
+  const {
+    isLoading: isLoadingStudents,
+    isError: errorLoadingStudents,
+    data: students,
+  } = useStudentsByClass(currentCourse.class.name);
 
   const {
     mutate: createCourseBookEntry,
@@ -63,39 +67,124 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
     handleSubmit,
   } = useForm<CreateOrEditCourseBookEntryFormData>({});
 
+  const [studentAttendances, setStudentAttendances] = useState<
+    StudentAttendance[]
+  >([]);
+
+  const [dueHomeworks, setDueHomeworks] = useState<DueHomework[]>([]);
+
+  const [plannedHomeworks, setPlannedHomeworks] = useState<PlannedHomework[]>(
+    [],
+  );
+
+  const handleDueHomeworksChange = useCallback(
+    (updatedDueHomework: DueHomework) => {
+      const index = dueHomeworks.findIndex(
+        (dueHomework) =>
+          dueHomework.homeworkId === updatedDueHomework.homeworkId,
+      );
+
+      const newArray = [...dueHomeworks];
+
+      if (index !== -1) {
+        newArray[index] = updatedDueHomework;
+
+        setDueHomeworks(newArray);
+      }
+    },
+    [dueHomeworks],
+  );
+
+  // This is a weird behavior from react query. Is loading is true if query is disabled. Checkout the following git hub issue:
+  // https://github.com/TanStack/query/issues/3584
+  const isLoadingCourseBookEntryActive =
+    isLoadingCourseBookEntry && courseBookEntryFetchStatus !== 'idle';
+
+  useEffect(() => {
+    if (
+      !isLoadingCourseBookEntryActive &&
+      !isLoadingStudents &&
+      !errorLoadingCourseBookEntry &&
+      !errorLoadingStudents
+    ) {
+      if (!courseBookEntry) {
+        setStudentAttendances(
+          students.map((x) => {
+            return {
+              studentId: x.id,
+              isPresent: true,
+            };
+          }),
+        );
+      } else {
+        setDueHomeworks(courseBookEntry.dueHomeworks);
+        setStudentAttendances(courseBookEntry.studentAttendances);
+        setPlannedHomeworks(courseBookEntry.plannedHomeworks);
+      }
+    }
+  }, [
+    courseBookEntry,
+    errorLoadingCourseBookEntry,
+    errorLoadingStudents,
+    isLoadingCourseBookEntryActive,
+    isLoadingStudents,
+    students,
+  ]);
+
+  const handleStudentAttendanceChanged = useCallback(
+    (updatedStudentAttendance: StudentAttendance) => {
+      const index = studentAttendances.findIndex(
+        (studentAttendance) =>
+          studentAttendance.studentId === updatedStudentAttendance.studentId,
+      );
+
+      const newArray = [...studentAttendances];
+
+      if (index !== -1) {
+        newArray[index] = {
+          studentId: updatedStudentAttendance.studentId,
+          isPresent: updatedStudentAttendance.isPresent,
+        };
+
+        setStudentAttendances(newArray);
+      }
+    },
+    [studentAttendances],
+  );
+
   const onSubmit = handleSubmit((data) => {
     if (isCreating) {
       createCourseBookEntry({
-        courseId,
+        courseId: currentCourse.id,
         date: day,
         hour,
         notes: data.notes,
         title: data.title!,
-        // Todo: fill planed homework
-        plannedHomeworks: [],
+        plannedHomeworks,
+        studentAttendances,
+        dueHomeworks,
       });
     } else {
       updateCourseBookEntry({
         title: data.title,
         notes: data.notes,
-        plannedHomeworks: courseBookEntry!.plannedHomeworks,
-        dueHomeworks: courseBookEntry!.dueHomeworks,
+        studentAttendances,
+        plannedHomeworks,
+        dueHomeworks,
         courseBookEntryId: courseBookEntry!.id,
-        courseId,
+        courseId: currentCourse.id,
       });
     }
   });
 
-  if (errorLoadingCourseBookEntry) {
+  if (errorLoadingCourseBookEntry || errorLoadingStudents) {
     return (
       // This doesn't work quite good, since we are not replacing any root content --> Find a better way
       <ContentLoadingError errorMessage="Something went wrong while loading the course book entry" />
     );
   }
 
-  // This is a weird behavior from react query. Is loading is true if query is disabled. Checkout the following git hub issue:
-  // https://github.com/TanStack/query/issues/3584
-  if (isLoadingCourseBookEntry && fetchStatus !== 'idle') {
+  if (isLoadingStudents || isLoadingCourseBookEntryActive) {
     return <BackdropLoadingSpinner isLoading />;
   }
 
@@ -134,13 +223,20 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
           multiline
           {...register('notes')}
         />
-        {!isCreating &&
-          courseBookEntry!.dueHomeworks.map((dueHomework) => (
-            <DueHomeworkItem
-              key={dueHomework.homeworkId}
-              dueHomework={dueHomework}
-            />
-          ))}
+        <StudentAttendancesSection
+          handleUpdateStudentAttendancesChanged={handleStudentAttendanceChanged}
+          initialStudentAttendances={studentAttendances}
+          students={students}
+        />
+
+        {dueHomeworks.map((dueHomework) => (
+          <DueHomeworkItem
+            key={dueHomework.homeworkId}
+            dueHomework={dueHomework}
+            handleUpdateDueHomework={handleDueHomeworksChange}
+            students={students}
+          />
+        ))}
         <Divider />
       </Stack>
     </SimpleFormDialog>

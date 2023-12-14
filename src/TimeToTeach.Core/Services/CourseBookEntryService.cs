@@ -58,6 +58,13 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork) : ICourseBookEntrySe
             return new Result<CourseBookEntryModel>(updateDueHomeworksResult.Status, updateDueHomeworksResult.ErrorMessage!);
         }
 
+        var updateStudentAttendanceResult = UpdateStudentAttendance(existingCourseBookEntry, request.StudentAttendances);
+
+        if (!updateStudentAttendanceResult.IsSuccess)
+        {
+            return new Result<CourseBookEntryModel>(updateStudentAttendanceResult.Status, updateStudentAttendanceResult.ErrorMessage!);
+        }
+        
         existingCourseBookEntry.Title = request.Title;
         existingCourseBookEntry.Notes = request.Notes;
 
@@ -74,13 +81,15 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork) : ICourseBookEntrySe
             plannedHomework.Title = updatedPlannedHomework.Title;
         }
 
-        // add new planned homeworks
-        var addHomeworkResult = await this.AddNewPlannedHomeworksAsync(request.TeacherId, existingCourseBookEntry, request.PlannedHomeworks);
+        var relatedCourse = await this.unitOfWork.CourseRepository.FindIncludeClassWithStudents(x => x.Id == existingCourseBookEntry.CourseId && x.TeacherId == request.TeacherId);
 
-        if (!addHomeworkResult.IsSuccess)
+        if (relatedCourse == null)
         {
-            return new Result<CourseBookEntryModel>(addHomeworkResult.Status, addHomeworkResult.ErrorMessage!);
+            return new Result<CourseBookEntryModel>(ResultStatus.Invalid, $"Couldn't find the related course with the id '{existingCourseBookEntry.CourseId}'");
         }
+
+        // add new planned homeworks
+        AddNewPlannedHomeworksAsync(existingCourseBookEntry, request.PlannedHomeworks, relatedCourse);
 
         await this.unitOfWork.SaveChangesAsync();
 
@@ -126,15 +135,19 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork) : ICourseBookEntrySe
 
         // We just add planned homeworks, because you cant see the dueHomeworks. You can only see dueHomeworks when you create a class book entry
         // When do we add the related students for the homework and what is the default status value? Done?
-        await this.AddNewPlannedHomeworksAsync(request.TeacherId, newCourseBookEntry, request.PlannedHomeworks);
+        AddNewPlannedHomeworksAsync(newCourseBookEntry, request.PlannedHomeworks, relatedCourse);
 
+        AddStudentAttendances(relatedCourse, newCourseBookEntry, request.StudentAttendances);
+        
         var addedCourseBookEntry = await this.unitOfWork.CourseBookEntryRepository.AddAsync(newCourseBookEntry);
-
-        await this.unitOfWork.SaveChangesAsync();
 
         var dueHomeworksForCurrentCourseBookEntry =
             await this.unitOfWork.HomeworkRepository.GetDueHomeworks(request.CourseId, request.Hour, request.Date);
 
+        UpdateDueHomeworks(dueHomeworksForCurrentCourseBookEntry, request.DueHomeworks);
+            
+        await this.unitOfWork.SaveChangesAsync();
+            
         // Todo: Check if all values are getting returned to backend
         return new Result<CourseBookEntryModel>(this.MapCourseBookEntryToCourseBookEntryModel(addedCourseBookEntry, dueHomeworksForCurrentCourseBookEntry));
     }
@@ -171,11 +184,11 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork) : ICourseBookEntrySe
         return new Result<List<Homework>>(oldDueHomeworks);
     }
 
-    private Result UpdateStudentAttendance(CourseBookEntry courseBookEntry, List<StudentAttendance> updatedStudentAttendances)
+    private static Result UpdateStudentAttendance(CourseBookEntry courseBookEntry, List<StudentAttendance> updatedStudentAttendances)
     {
         foreach (var studentAttendance in courseBookEntry.StudentAttendances)
         {
-            var updateStudentAttendance = updatedStudentAttendances.FirstOrDefault(s => s.StudentId == x.StudentId);
+            var updateStudentAttendance = updatedStudentAttendances.FirstOrDefault(s => s.StudentId == studentAttendance.StudentId);
 
             if (updateStudentAttendance is null)
             {
@@ -188,24 +201,30 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork) : ICourseBookEntrySe
         return Result.Success();
     }
 
-    private async Task<Result> AddStudentAttendancesAsync(CourseBookEntry courseBookEntry)
+    private static void AddStudentAttendances(Course course, CourseBookEntry courseBookEntry, List<StudentAttendance> studentAttendances)
     {
-            this.unitOfWork.StudentRepository.FindMultipleAsync(x => x.)
+        courseBookEntry.StudentAttendances = new List<Entities.StudentAttendance>();
+        
+        foreach (var student in course.Class.Students)
+        {
+            // Todo: Check if student exist in list
+            var studentAttendance = studentAttendances.First(x => x.StudentId == student.Id);
+            
+            courseBookEntry.StudentAttendances.Add(new Entities.StudentAttendance
+            {
+                IsPresent = studentAttendance.IsPresent,
+                StudentId = student.Id
+            });
+        }
     }
 
-    private async Task<Result> AddNewPlannedHomeworksAsync(Guid teacherId, CourseBookEntry courseBookEntry, List<PlannedHomeworks> newPlannedHomeworks)
+    private static void AddNewPlannedHomeworksAsync(CourseBookEntry courseBookEntry, List<PlannedHomeworks> newPlannedHomeworks, Course course)
     {
         if (newPlannedHomeworks.Count == 0)
         {
             courseBookEntry.PlannedHomeworks = new List<Homework>();
-            return new Result();
-        }
 
-        var relatedCourse = await this.unitOfWork.CourseRepository.FindIncludeClassWithStudents(x => x.Id == courseBookEntry.CourseId && x.TeacherId == teacherId);
-
-        if (relatedCourse is null)
-        {
-            return Result.Invalid($"Couldn't find the course with the id '{courseBookEntry.CourseId}'");
+            return;
         }
 
         courseBookEntry.PlannedHomeworks.AddRange(newPlannedHomeworks.Select(x => new Homework
@@ -213,14 +232,12 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork) : ICourseBookEntrySe
             PlannedHour = x.Hour,
             PlannedDate = x.Date,
             Title = x.Title,
-            StudentHomeworks = relatedCourse.Class.Students.Select(s => new StudentHomework
+            StudentHomeworks = course.Class.Students.Select(s => new StudentHomework
             {
                 CompletionStatus = HomeworkCompletionStatus.Done,
                 StudentId = s.Id
             }).ToList()
         }).ToList());
-
-        return Result.Success();
     }
 
     private CourseBookEntryModel MapCourseBookEntryToCourseBookEntryModel(CourseBookEntry courseBookEntry, List<Homework> dueHomeworks)
@@ -235,11 +252,15 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork) : ICourseBookEntrySe
             (courseBookEntry.PlannedHomeworks.Count > 0
                 ? courseBookEntry.PlannedHomeworks.Select(x => new PlannedHomeworks(x.Id, x.Title, x.PlannedDate, x.PlannedHour)).ToList()
                 : new List<PlannedHomeworks>())!,
-            dueHomeworks.Count > 0 ? dueHomeworks.Select(x => new DueHomework(x.Title, x.Id, x.StudentHomeworks.Select(
-                    sh => new StudentHomeworkModel(sh.StudentId, sh.CompletionStatus)
-                ).ToList()! 
-            )).ToList() : new List<DueHomework>(),
-            courseBookEntry.StudentAttendances.Count > 0 ? courseBookEntry.StudentAttendances.Select(x => new StudentAttendance(x.StudentId, x.IsPresent)).ToList() : new List<StudentAttendance>()
+            dueHomeworks.Count > 0
+                ? dueHomeworks.Select(x => new DueHomework(x.Title, x.Id, x.StudentHomeworks.Select(
+                        sh => new StudentHomeworkModel(sh.StudentId, sh.CompletionStatus)
+                    ).ToList()
+                )).ToList()
+                : new List<DueHomework>(),
+            courseBookEntry.StudentAttendances.Count > 0
+                ? courseBookEntry.StudentAttendances.Select(x => new StudentAttendance(x.StudentId, x.IsPresent)).ToList()
+                : new List<StudentAttendance>()
         );
     }
 }

@@ -12,6 +12,7 @@ import { GradeWeightSliders } from '../GradeWeightSliders';
 import { Student } from '../../../../types/my/student/student';
 import { StudentWithClassNames } from '../../../../types/my/student/studentWithClassNames';
 import { GradeType } from '../../../../types/my/grade/gradeType';
+import { getStudentNameLabel } from '../../../../helpers/studentHelper';
 
 type CreateClassDialogProps = {
   existingClassNames: string[];
@@ -119,7 +120,7 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
           )}
         </Box>
         <MultiAutoComplete
-          getLabel={(student) => `${student.lastName}, ${student.firstName}`}
+          getLabel={(student) => getStudentNameLabel(student)}
           items={existingStudents}
           labelText="Students"
           placeholderText="Select students"

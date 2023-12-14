@@ -366,16 +366,13 @@ namespace TimeToTeach.Migrations.Migrations
                     b.Property<Guid>("StudentId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("SchoolHourId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<Guid>("CourseBookEntryId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("IsPresent")
                         .HasColumnType("bit");
 
-                    b.HasKey("StudentId", "SchoolHourId");
+                    b.HasKey("StudentId", "CourseBookEntryId");
 
                     b.HasIndex("CourseBookEntryId");
 

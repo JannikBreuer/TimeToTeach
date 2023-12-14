@@ -1,6 +1,6 @@
-export const SchooLHoursCount = 7;
+export const SchoolHoursCount = 7;
 
 export const SchoolHours = Array.from(
-  { length: SchooLHoursCount },
+  { length: SchoolHoursCount },
   (_, index) => index + 1,
 );

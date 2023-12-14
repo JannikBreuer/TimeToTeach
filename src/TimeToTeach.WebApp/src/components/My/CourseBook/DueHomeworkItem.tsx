@@ -1,4 +1,4 @@
-import { FunctionComponent, useCallback, useMemo } from 'react';
+import { FunctionComponent, useMemo } from 'react';
 import {
   Accordion,
   AccordionSummary,
@@ -13,38 +13,51 @@ import {
   RadioGroupList,
   ToggleListItem,
 } from '../../Common/Lists/RadioGroupList';
+import { Student } from '../../../types/my/student/student';
+import { getStudentNameLabel } from '../../../helpers/studentHelper';
 
 type DueHomeworkItemProps = {
   dueHomework: DueHomework;
+  students: Student[];
+  handleUpdateDueHomework: (updatedDueHomework: DueHomework) => void;
 };
 
 export const DueHomeworkItem: FunctionComponent<DueHomeworkItemProps> = ({
   dueHomework,
+  students,
+  handleUpdateDueHomework,
 }) => {
-  const handleHomeworkListChange = useCallback(
-    (changedValue: string, id: string) => {
-      dueHomework.studentHomework.map((item) => {
+  const handleHomeworkListChange = (changedValue: string, id: string) => {
+    const updatedDueHomework = dueHomework;
+
+    updatedDueHomework.studentHomework = dueHomework.studentHomework.map(
+      (item) => {
         if (item.studentId == id) {
           return {
-            id: item.studentId,
-            completionStatus: changedValue,
+            studentId: item.studentId,
+            completionStatus: changedValue as HomeWorkStatus,
           };
         }
-      });
-    },
-    [dueHomework],
-  );
+
+        return item;
+      },
+    );
+
+    handleUpdateDueHomework(updatedDueHomework);
+  };
 
   const toggleListItems: ToggleListItem<typeof HomeWorkStatus>[] =
     useMemo(() => {
       return dueHomework.studentHomework.map((x) => {
         return {
           value: x.completionStatus,
-          displayText: x.studentId,
+          displayText: getStudentNameLabel(
+            students.find((s) => s.id == x.studentId)!,
+          ),
           id: x.studentId,
         };
       });
-    }, [dueHomework.studentHomework]);
+    }, [dueHomework.studentHomework, students]);
 
   return (
     <Accordion elevation={0}>

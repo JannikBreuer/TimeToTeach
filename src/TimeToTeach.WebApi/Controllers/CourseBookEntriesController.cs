@@ -41,7 +41,7 @@ public class CourseBookEntriesController : ApiControllerBase
     {
         var result = await this.courseBookEntryService
             .UpdateAsync(new UpdateCourseBookEntry(id, request.Title, this.TeacherUser.Id, request.Notes,
-                request.PlannedHomeworks, request.DueHomeworks));
+                request.PlannedHomeworks, request.DueHomeworks, request.StudentAttendances));
 
         return this.GetActionResultFromResult(result);
     }
@@ -59,7 +59,7 @@ public class CourseBookEntriesController : ApiControllerBase
     {
         var result = await this.courseBookEntryService
             .CreateAsync(new CreateCourseBookEntry(this.TeacherUser.Id, courseId, request.Date, request.Hour,
-                request.Notes, request.Title, request.PlannedHomeworks));
+                request.Notes, request.Title, request.PlannedHomeworks, request.StudentAttendances, request.DueHomeworks));
 
         return this.GetActionResultFromResult(result);
     }

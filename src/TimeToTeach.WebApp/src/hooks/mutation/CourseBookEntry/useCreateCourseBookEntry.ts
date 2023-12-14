@@ -5,6 +5,8 @@ import * as courseBookEntryApi from '../../../services/courseBookEntryService';
 import { CourseBookEntry } from '../../../types/my/courseBook/courseBookEntry';
 import { CourseBookEntryInfo } from '../../../types/my/courseBook/courseBookEntryInfo';
 import { PlannedHomework } from '../../../types/my/homework/plannedHomework';
+import { DueHomework } from '../../../types/my/homework/dueHomework';
+import { StudentAttendance } from '../../../types/my/student/studentAttendance';
 
 export type CreateCourseBookEntryProps = {
   courseId: string;
@@ -13,6 +15,8 @@ export type CreateCourseBookEntryProps = {
   notes: string | undefined;
   title: string;
   plannedHomeworks: PlannedHomework[];
+  dueHomeworks: DueHomework[];
+  studentAttendances: StudentAttendance[];
 };
 
 const createCourseBookEntry = async (props: CreateCourseBookEntryProps) => {

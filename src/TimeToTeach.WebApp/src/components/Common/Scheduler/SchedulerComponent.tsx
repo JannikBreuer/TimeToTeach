@@ -11,7 +11,7 @@ import {
 import { grey } from '@mui/material/colors';
 import { Dayjs } from 'dayjs';
 
-import { SchooLHoursCount as SchoolHoursCount } from '../../../constants/SchoolHours';
+import { SchoolHoursCount as SchoolHoursCount } from '../../../constants/SchoolHours';
 
 import { Navigation } from './Navigation';
 import { useScheduler } from './SchedulerContext';

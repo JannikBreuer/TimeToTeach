@@ -22,6 +22,7 @@ import { useAverageGrades } from '../../../hooks/queries/Grade/useAverageGrades'
 import { useCourseGradeEntries } from '../../../hooks/queries/CourseGradeEntry/useCourseGradeEntries';
 import { DateRange } from '../../Common/Date/DateRangePicker';
 import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
+import { getStudentNameLabel } from '../../../helpers/studentHelper';
 
 import { GradePicker } from './GradePicker';
 import { CreateCourseGradeEntryDialog } from './CreateCourseGradeEntryDialog';
@@ -213,7 +214,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
 
   const rows = existingStudents.map((student) => ({
     id: student.id,
-    name: `${student.lastName}, ${student.firstName}`,
+    name: getStudentNameLabel(student),
     avgGrade: averageGrades?.find((x) => x.studentId == student.id),
     ...filteredCourseGradeEntries.reduce(
       (acc, courseGradeEntry) => ({

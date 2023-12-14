@@ -5,6 +5,7 @@ import { CourseBookEntry } from '../../../types/my/courseBook/courseBookEntry';
 import { CourseBookEntryInfo } from '../../../types/my/courseBook/courseBookEntryInfo';
 import { PlannedHomework } from '../../../types/my/homework/plannedHomework';
 import { DueHomework } from '../../../types/my/homework/dueHomework';
+import { StudentAttendance } from '../../../types/my/student/studentAttendance';
 
 export type UpdateCourseBookEntryProps = {
   courseBookEntryId: string;
@@ -13,6 +14,7 @@ export type UpdateCourseBookEntryProps = {
   notes: string | undefined;
   plannedHomeworks: PlannedHomework[];
   dueHomeworks: DueHomework[];
+  studentAttendances: StudentAttendance[];
 };
 
 const updateCourseBookEntry = async (props: UpdateCourseBookEntryProps) => {

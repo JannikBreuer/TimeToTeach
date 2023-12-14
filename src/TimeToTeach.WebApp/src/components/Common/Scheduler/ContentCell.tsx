@@ -74,7 +74,7 @@ export const ContentCell: FunctionComponent<ContentCellProps> = ({
             day,
             hour,
             courseBookEntryId: cellEvent?.id,
-            courseId: currentCourse.id,
+            currentCourse,
           },
         })
       }

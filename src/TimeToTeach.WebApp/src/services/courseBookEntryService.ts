@@ -37,6 +37,8 @@ export function createCourseBookEntry(request: CreateCourseBookEntryProps) {
       notes: request.notes,
       title: request.title,
       plannedHomeworks: request.plannedHomeworks,
+      dueHomeworks: request.dueHomeworks,
+      studentAttendances: request.studentAttendances,
     },
   );
 }
@@ -51,6 +53,7 @@ export function updateCourseBookEntry(request: UpdateCourseBookEntryProps) {
       notes: request.notes,
       plannedHomeworks: request.plannedHomeworks,
       dueHomeworks: request.dueHomeworks,
+      studentAttendances: request.studentAttendances,
     },
   );
 }
