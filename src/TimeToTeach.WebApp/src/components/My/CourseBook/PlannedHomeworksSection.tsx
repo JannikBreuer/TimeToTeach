@@ -1,23 +1,24 @@
 import { Box, Typography, IconButton, Skeleton } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import { FunctionComponent, useState } from 'react';
+import { FunctionComponent, useCallback, useState } from 'react';
 
 import { PlannedHomework } from '../../../types/my/homework/plannedHomework';
 import { useActiveSchedule } from '../../../hooks/queries/Schedule/useActiveSchedule';
 import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
+import { CourseBookEntry } from '../../../types/my/courseBook/courseBookEntry';
 
 type PlannedHomeworksSectionProps = {
   courseId: string;
   plannedHomeworks: PlannedHomework[];
-  handleAddNewPlannedHomework: (newPlannedHomework: PlannedHomework) => void;
-  handleUpdatePlannedHomework: (
-    updatedPlannedHomework: PlannedHomework,
+  handleUpdateCourseBookEntry: (
+    updatedEntry: Partial<CourseBookEntry>,
+    prevEntry?: CourseBookEntry,
   ) => void;
 };
 
 export const PlannedHomeworksSection: FunctionComponent<
   PlannedHomeworksSectionProps
-> = ({ plannedHomeworks, courseId }) => {
+> = ({ plannedHomeworks, courseId, handleUpdateCourseBookEntry }) => {
   const [isAddingNewPlannedHomework, setIsAddingNewPlannedHomework] =
     useState<boolean>(false);
 
@@ -26,6 +27,26 @@ export const PlannedHomeworksSection: FunctionComponent<
     isError: errorLoadingActiveSchedule,
     data: activeSchedule,
   } = useActiveSchedule(courseId);
+
+  const handlePlannedHomeworksChange = useCallback(
+    (updatedPlannedHomework: PlannedHomework) => {
+      const index = plannedHomeworks.findIndex(
+        (plannedHomework) =>
+          plannedHomework.homeworkId === updatedPlannedHomework.homeworkId,
+      );
+
+      const newArray = [...plannedHomeworks];
+
+      if (index !== -1) {
+        newArray[index] = updatedPlannedHomework;
+      } else {
+        // add new planned homework
+        newArray.push(updatedPlannedHomework);
+      }
+      handleUpdateCourseBookEntry({ plannedHomeworks: newArray });
+    },
+    [plannedHomeworks, handleUpdateCourseBookEntry],
+  );
 
   if (errorLoadingActiveSchedule) {
     return (

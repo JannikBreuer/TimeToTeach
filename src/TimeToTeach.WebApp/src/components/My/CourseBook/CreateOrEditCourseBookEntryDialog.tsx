@@ -1,7 +1,7 @@
 import { Alert, Divider, Stack, TextField } from '@mui/material';
 import { FunctionComponent, useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Dayjs } from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs';
 
 import { useDialog } from '../../../providers/DialogContext';
 import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
@@ -15,9 +15,14 @@ import { Course } from '../../../types/my/course/course';
 import { StudentAttendance } from '../../../types/my/student/studentAttendance';
 import { DueHomework } from '../../../types/my/homework/dueHomework';
 import { PlannedHomework } from '../../../types/my/homework/plannedHomework';
+import { CourseBookEntry } from '../../../types/my/courseBook/courseBookEntry';
 
-import { DueHomeworkItem } from './DueHomeworkItem';
+import {
+  DueHomeworkItem,
+  DueHomeworkItemsSection,
+} from './DueHomeworkItemsSection';
 import { StudentAttendancesSection } from './StudentAttendanceSection';
+import { PlannedHomeworksSection } from './PlannedHomeworksSection';
 
 type CreateOrEditScheduleEventDialogProps = {
   courseBookEntryId: string | undefined;
@@ -29,6 +34,17 @@ type CreateOrEditScheduleEventDialogProps = {
 type CreateOrEditCourseBookEntryFormData = {
   title: string;
   notes: string | undefined;
+};
+
+const defaultCourseBookEntry: CourseBookEntry = {
+  id: '', // Provide a suitable default value or generate a unique ID
+  hour: 0,
+  date: dayjs(), // Provide a default date or handle this case as needed
+  title: '',
+  notes: undefined,
+  plannedHomeworks: [],
+  dueHomeworks: [],
+  studentAttendances: [],
 };
 
 export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
@@ -67,33 +83,17 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
     handleSubmit,
   } = useForm<CreateOrEditCourseBookEntryFormData>({});
 
-  const [studentAttendances, setStudentAttendances] = useState<
-    StudentAttendance[]
-  >([]);
+  const [updatedCourseBookEntry, setUpdatedCourseBookEntry] =
+    useState<CourseBookEntry>(defaultCourseBookEntry);
 
-  const [dueHomeworks, setDueHomeworks] = useState<DueHomework[]>([]);
-
-  const [plannedHomeworks, setPlannedHomeworks] = useState<PlannedHomework[]>(
-    [],
-  );
-
-  const handleDueHomeworksChange = useCallback(
-    (updatedDueHomework: DueHomework) => {
-      const index = dueHomeworks.findIndex(
-        (dueHomework) =>
-          dueHomework.homeworkId === updatedDueHomework.homeworkId,
-      );
-
-      const newArray = [...dueHomeworks];
-
-      if (index !== -1) {
-        newArray[index] = updatedDueHomework;
-
-        setDueHomeworks(newArray);
-      }
-    },
-    [dueHomeworks],
-  );
+  const handleUpdateCourseBookEntry = (
+    updatedEntry: Partial<CourseBookEntry>,
+  ) => {
+    setUpdatedCourseBookEntry((prevEntry) => ({
+      ...prevEntry,
+      ...updatedEntry,
+    }));
+  };
 
   // This is a weird behavior from react query. Is loading is true if query is disabled. Checkout the following git hub issue:
   // https://github.com/TanStack/query/issues/3584
@@ -107,19 +107,8 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
       !errorLoadingCourseBookEntry &&
       !errorLoadingStudents
     ) {
-      if (!courseBookEntry) {
-        setStudentAttendances(
-          students.map((x) => {
-            return {
-              studentId: x.id,
-              isPresent: true,
-            };
-          }),
-        );
-      } else {
-        setDueHomeworks(courseBookEntry.dueHomeworks);
-        setStudentAttendances(courseBookEntry.studentAttendances);
-        setPlannedHomeworks(courseBookEntry.plannedHomeworks);
+      if (courseBookEntry) {
+        setUpdatedCourseBookEntry(courseBookEntry);
       }
     }
   }, [
@@ -131,27 +120,6 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
     students,
   ]);
 
-  const handleStudentAttendanceChanged = useCallback(
-    (updatedStudentAttendance: StudentAttendance) => {
-      const index = studentAttendances.findIndex(
-        (studentAttendance) =>
-          studentAttendance.studentId === updatedStudentAttendance.studentId,
-      );
-
-      const newArray = [...studentAttendances];
-
-      if (index !== -1) {
-        newArray[index] = {
-          studentId: updatedStudentAttendance.studentId,
-          isPresent: updatedStudentAttendance.isPresent,
-        };
-
-        setStudentAttendances(newArray);
-      }
-    },
-    [studentAttendances],
-  );
-
   const onSubmit = handleSubmit((data) => {
     if (isCreating) {
       createCourseBookEntry({
@@ -160,17 +128,17 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
         hour,
         notes: data.notes,
         title: data.title!,
-        plannedHomeworks,
-        studentAttendances,
-        dueHomeworks,
+        plannedHomeworks: updatedCourseBookEntry.plannedHomeworks,
+        studentAttendances: updatedCourseBookEntry.studentAttendances,
+        dueHomeworks: updatedCourseBookEntry.dueHomeworks,
       });
     } else {
       updateCourseBookEntry({
         title: data.title,
         notes: data.notes,
-        studentAttendances,
-        plannedHomeworks,
-        dueHomeworks,
+        studentAttendances: updatedCourseBookEntry.studentAttendances,
+        plannedHomeworks: updatedCourseBookEntry.plannedHomeworks,
+        dueHomeworks: updatedCourseBookEntry.dueHomeworks,
         courseBookEntryId: courseBookEntry!.id,
         courseId: currentCourse.id,
       });
@@ -224,19 +192,22 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
           {...register('notes')}
         />
         <StudentAttendancesSection
-          handleUpdateStudentAttendancesChanged={handleStudentAttendanceChanged}
-          initialStudentAttendances={studentAttendances}
+          handleUpdateCourseBookEntry={handleUpdateCourseBookEntry}
+          initialStudentAttendances={updatedCourseBookEntry.studentAttendances}
           students={students}
         />
 
-        {dueHomeworks.map((dueHomework) => (
-          <DueHomeworkItem
-            key={dueHomework.homeworkId}
-            dueHomework={dueHomework}
-            handleUpdateDueHomework={handleDueHomeworksChange}
-            students={students}
-          />
-        ))}
+        <DueHomeworkItemsSection
+          dueHomeworks={updatedCourseBookEntry.dueHomeworks}
+          handleUpdateCourseBookEntry={handleUpdateCourseBookEntry}
+          students={students}
+        />
+
+        <PlannedHomeworksSection
+          courseId={currentCourse.id}
+          handleUpdateCourseBookEntry={handleUpdateCourseBookEntry}
+          plannedHomeworks={updatedCourseBookEntry.plannedHomeworks}
+        />
         <Divider />
       </Stack>
     </SimpleFormDialog>

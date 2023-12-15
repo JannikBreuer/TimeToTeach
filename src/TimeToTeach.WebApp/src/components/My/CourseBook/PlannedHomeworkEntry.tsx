@@ -7,7 +7,7 @@ import {
   MenuItem,
   Select,
 } from '@mui/material';
-import { FunctionComponent, useMemo } from 'react';
+import { FunctionComponent, useCallback, useMemo } from 'react';
 import { PickersDay, PickersDayProps } from '@mui/x-date-pickers';
 import { Dayjs } from 'dayjs';
 
@@ -20,6 +20,7 @@ import { SchoolHours } from '../../../constants/SchoolHours';
 type PlannedHomeworkProps = {
   plannedHomework: PlannedHomework;
   activeSchedule: CourseSchedule;
+  handlePlannedHomeworkChanged: (plannedHomework: PlannedHomework) => void;
 };
 
 function StyledDay(
@@ -82,15 +83,39 @@ function StyledSchoolHourMenuItem(
 export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
   plannedHomework,
   activeSchedule,
+  handlePlannedHomeworkChanged,
 }) => {
   const highlightedWeekDays = useMemo(() => {
     return activeSchedule.scheduleEntries.map((x) => x.dayOfWeek);
   }, [activeSchedule]);
 
+  const handleDateChange = useCallback(
+    (day: Dayjs | null) => {
+      const updatedPlannedHomework = plannedHomework;
+
+      if (day) {
+        updatedPlannedHomework.date = day;
+
+        handlePlannedHomeworkChanged(updatedPlannedHomework);
+      }
+    },
+    [handlePlannedHomeworkChanged, plannedHomework],
+  );
+
+  const handleHourChange = useCallback(
+    (hour: number) => {
+      const updatedPlannedHomework = plannedHomework;
+
+      updatedPlannedHomework.hour = hour;
+
+      handlePlannedHomeworkChanged(updatedPlannedHomework);
+    },
+    [handlePlannedHomeworkChanged, plannedHomework],
+  );
+
   return (
     <Box>
       <DatePicker
-        defaultValue={plannedHomework.date}
         slotProps={{
           day: {
             highlightedWeekDays,
@@ -99,21 +124,24 @@ export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
         slots={{
           day: StyledDay,
         }}
+        value={plannedHomework.date}
+        onChange={(day) => handleDateChange(day)}
       />
       <FormControl>
         <InputLabel id="hour-select-label" />
         <Select
-          defaultValue={plannedHomework.hour}
           id="hour-select"
           labelId="hour-select-label"
-          value={}
-          onChange={}
+          value={plannedHomework.hour}
+          onChange={(hour) => handleHourChange(hour)}
         >
-          {SchoolHours.map((x) => (
-            <MenuItem key={x} value={x}>
-              {x}
-            </MenuItem>
-          ))}
+          {SchoolHours.map((hour) =>
+            StyledSchoolHourMenuItem(
+              activeSchedule,
+              hour,
+              plannedHomework.date,
+            ),
+          )}
         </Select>
       </FormControl>
       <Select />

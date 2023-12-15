@@ -1,4 +1,4 @@
-import { FunctionComponent, useEffect } from 'react';
+import { FunctionComponent, useCallback, useEffect } from 'react';
 import {
   Accordion,
   AccordionSummary,
@@ -15,24 +15,43 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { StudentAttendance } from '../../../types/my/student/studentAttendance';
 import { Student } from '../../../types/my/student/student';
 import { getStudentNameLabel } from '../../../helpers/studentHelper';
+import { CourseBookEntry } from '../../../types/my/courseBook/courseBookEntry';
 
 type StudentAttendancesSectionProps = {
   initialStudentAttendances: StudentAttendance[];
   students: Student[];
-  handleUpdateStudentAttendancesChanged: (
-    studentAttendances: StudentAttendance,
+  handleUpdateCourseBookEntry: (
+    updatedEntry: Partial<CourseBookEntry>,
+    prevEntry?: CourseBookEntry,
   ) => void;
 };
 
 export const StudentAttendancesSection: FunctionComponent<
   StudentAttendancesSectionProps
-> = ({
-  initialStudentAttendances,
-  students,
-  handleUpdateStudentAttendancesChanged,
-}) => {
+> = ({ initialStudentAttendances, students, handleUpdateCourseBookEntry }) => {
+  const handleStudentAttendanceChanged = useCallback(
+    (updatedStudentAttendance: StudentAttendance) => {
+      const index = initialStudentAttendances.findIndex(
+        (studentAttendance) =>
+          studentAttendance.studentId === updatedStudentAttendance.studentId,
+      );
+
+      const newArray = [...initialStudentAttendances];
+
+      if (index !== -1) {
+        newArray[index] = {
+          studentId: updatedStudentAttendance.studentId,
+          isPresent: updatedStudentAttendance.isPresent,
+        };
+
+        handleUpdateCourseBookEntry({ studentAttendances: newArray });
+      }
+    },
+    [handleUpdateCourseBookEntry, initialStudentAttendances],
+  );
+
   const onStudentAttendanceListChanged = (isPresent: boolean, id: string) => {
-    handleUpdateStudentAttendancesChanged({ isPresent, studentId: id });
+    handleStudentAttendanceChanged({ isPresent, studentId: id });
   };
 
   return (
