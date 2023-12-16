@@ -1,21 +1,14 @@
-import {
-  Badge,
-  Box,
-  FormControl,
-  Input,
-  InputLabel,
-  MenuItem,
-  Select,
-} from '@mui/material';
-import { FunctionComponent, useCallback, useMemo } from 'react';
-import { PickersDay, PickersDayProps } from '@mui/x-date-pickers';
+import { Box, FormControl, InputLabel, Select, TextField } from '@mui/material';
+import { FunctionComponent, useCallback, useMemo, useState } from 'react';
 import { Dayjs } from 'dayjs';
 
 import { DatePicker } from '../../Common/Picker/DatePicker';
 import { PlannedHomework } from '../../../types/my/homework/plannedHomework';
-import { DayOfWeek } from '../../../types/global/DayOfWeek';
 import { CourseSchedule } from '../../../types/my/schedule/schedule';
 import { SchoolHours } from '../../../constants/SchoolHours';
+
+import { StyledSchoolHourMenuItem } from './StyledSchoolHourMenuItem';
+import { StyledDay } from './StyledDaySelection';
 
 type PlannedHomeworkProps = {
   plannedHomework: PlannedHomework;
@@ -23,68 +16,13 @@ type PlannedHomeworkProps = {
   handlePlannedHomeworkChanged: (plannedHomework: PlannedHomework) => void;
 };
 
-function StyledDay(
-  props: PickersDayProps<Dayjs> & { highlightedWeekDays?: DayOfWeek[] },
-) {
-  const {
-    highlightedWeekDays = [],
-    day,
-    outsideCurrentMonth,
-    ...other
-  } = props;
-
-  const isHighlighted =
-    !outsideCurrentMonth &&
-    highlightedWeekDays.indexOf(day.getDayOfWeek()) >= 0;
-
-  return (
-    <Badge
-      key={props.day.toString()}
-      badgeContent={isHighlighted ? '🌚' : undefined}
-      overlap="circular"
-    >
-      <PickersDay
-        {...other}
-        day={day}
-        outsideCurrentMonth={outsideCurrentMonth}
-      />
-    </Badge>
-  );
-}
-
-function StyledSchoolHourMenuItem(
-  activeSchedule: CourseSchedule,
-  hour: number,
-  selectedDate: Dayjs,
-) {
-  const existingScheduleEntry = activeSchedule.scheduleEntries.find(
-    (x) => x.dayOfWeek == selectedDate.getDayOfWeek(),
-  );
-
-  if (existingScheduleEntry && existingScheduleEntry.hours.includes(hour)) {
-    return (
-      <MenuItem
-        key={`${hour}-menu-item`}
-        sx={{ backgroundColor: 'primary.main' }}
-        value={hour}
-      >
-        {hour}
-      </MenuItem>
-    );
-  }
-
-  return (
-    <MenuItem key={`${hour}-menu-item`} value={hour}>
-      {hour}
-    </MenuItem>
-  );
-}
-
 export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
   plannedHomework,
   activeSchedule,
   handlePlannedHomeworkChanged,
 }) => {
+  const [updatedTitle, setUpdatedTitleValue] = useState(plannedHomework.title);
+
   const highlightedWeekDays = useMemo(() => {
     return activeSchedule.scheduleEntries.map((x) => x.dayOfWeek);
   }, [activeSchedule]);
@@ -113,8 +51,23 @@ export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
     [handlePlannedHomeworkChanged, plannedHomework],
   );
 
+  const handleTitleChange = useCallback(() => {
+    if (updatedTitle != plannedHomework.title && updatedTitle.length > 0) {
+      const updatedPlannedHomework = plannedHomework;
+
+      updatedPlannedHomework.title = updatedTitle;
+
+      handlePlannedHomeworkChanged(updatedPlannedHomework);
+    }
+  }, [handlePlannedHomeworkChanged, plannedHomework, updatedTitle]);
+
   return (
     <Box>
+      <TextField
+        value={updatedTitle}
+        onBlur={handleTitleChange}
+        onChange={(event) => setUpdatedTitleValue(event.target.value)}
+      />
       <DatePicker
         slotProps={{
           day: {
@@ -133,7 +86,7 @@ export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
           id="hour-select"
           labelId="hour-select-label"
           value={plannedHomework.hour}
-          onChange={(hour) => handleHourChange(hour)}
+          onChange={(hour) => handleHourChange(hour.target.value as number)}
         >
           {SchoolHours.map((hour) =>
             StyledSchoolHourMenuItem(
@@ -144,7 +97,6 @@ export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
           )}
         </Select>
       </FormControl>
-      <Select />
     </Box>
   );
 };
