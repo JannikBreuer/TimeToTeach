@@ -7,6 +7,9 @@ import { useActiveSchedule } from '../../../hooks/queries/Schedule/useActiveSche
 import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
 import { CourseBookEntry } from '../../../types/my/courseBook/courseBookEntry';
 
+import { PlannedHomeworkEntry } from './PlannedHomeworkEntry';
+import { NewPlannedHomeworkEntry } from './NewPlannedHomeworkEntry';
+
 type PlannedHomeworksSectionProps = {
   courseId: string;
   plannedHomeworks: PlannedHomework[];
@@ -28,6 +31,17 @@ export const PlannedHomeworksSection: FunctionComponent<
     data: activeSchedule,
   } = useActiveSchedule(courseId);
 
+  const handleAddNewPlannedHomework = useCallback(
+    (newPlannedHomework: PlannedHomework) => {
+      handleUpdateCourseBookEntry({
+        plannedHomeworks: [...plannedHomeworks, newPlannedHomework],
+      });
+
+      setIsAddingNewPlannedHomework(false);
+    },
+    [handleUpdateCourseBookEntry, plannedHomeworks],
+  );
+
   const handlePlannedHomeworksChange = useCallback(
     (updatedPlannedHomework: PlannedHomework) => {
       const index = plannedHomeworks.findIndex(
@@ -46,6 +60,17 @@ export const PlannedHomeworksSection: FunctionComponent<
       handleUpdateCourseBookEntry({ plannedHomeworks: newArray });
     },
     [plannedHomeworks, handleUpdateCourseBookEntry],
+  );
+
+  const handlePlannedHomeworkDelete = useCallback(
+    (homeworkId: string) => {
+      handleUpdateCourseBookEntry({
+        plannedHomeworks: plannedHomeworks.filter(
+          (x) => x.homeworkId != homeworkId,
+        ),
+      });
+    },
+    [handleUpdateCourseBookEntry, plannedHomeworks],
   );
 
   if (errorLoadingActiveSchedule) {
@@ -70,14 +95,22 @@ export const PlannedHomeworksSection: FunctionComponent<
         </IconButton>
       </Box>
       {isAddingNewPlannedHomework && (
-        <Box>
-          <Typography>Is adding new Planned Homework</Typography>
-        </Box>
+        <NewPlannedHomeworkEntry
+          activeSchedule={activeSchedule}
+          onCancleCreateNewPlannedHomeworkEntry={() =>
+            setIsAddingNewPlannedHomework(false)
+          }
+          onSubmit={handleAddNewPlannedHomework}
+        />
       )}
       {plannedHomeworks.map((plannedHomework) => (
-        <Box key={plannedHomework.homeworkId}>
-          <Typography>{plannedHomework.title}</Typography>
-        </Box>
+        <PlannedHomeworkEntry
+          key={plannedHomework.homeworkId}
+          activeSchedule={activeSchedule}
+          handlePlannedHomeworkChanged={handlePlannedHomeworksChange}
+          handlePlannedHomeworkDelete={handlePlannedHomeworkDelete}
+          plannedHomework={plannedHomework}
+        />
       ))}
     </Box>
   );

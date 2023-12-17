@@ -1,5 +1,5 @@
 import { Alert, Divider, Stack, TextField } from '@mui/material';
-import { FunctionComponent, useCallback, useEffect, useState } from 'react';
+import { FunctionComponent, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import dayjs, { Dayjs } from 'dayjs';
 
@@ -12,15 +12,9 @@ import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
 import { BackdropLoadingSpinner } from '../../Common/Loading/BackdropLoadingSpinner';
 import { useStudentsByClass } from '../../../hooks/queries/Student/useStudentsByClass';
 import { Course } from '../../../types/my/course/course';
-import { StudentAttendance } from '../../../types/my/student/studentAttendance';
-import { DueHomework } from '../../../types/my/homework/dueHomework';
-import { PlannedHomework } from '../../../types/my/homework/plannedHomework';
 import { CourseBookEntry } from '../../../types/my/courseBook/courseBookEntry';
 
-import {
-  DueHomeworkItem,
-  DueHomeworkItemsSection,
-} from './DueHomeworkItemsSection';
+import { DueHomeworkItemsSection } from './DueHomeworkItemsSection';
 import { StudentAttendancesSection } from './StudentAttendanceSection';
 import { PlannedHomeworksSection } from './PlannedHomeworksSection';
 

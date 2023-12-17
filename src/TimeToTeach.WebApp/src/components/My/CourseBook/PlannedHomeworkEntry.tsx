@@ -1,6 +1,14 @@
-import { Box, FormControl, InputLabel, Select, TextField } from '@mui/material';
+import {
+  Box,
+  FormControl,
+  IconButton,
+  InputLabel,
+  Select,
+  TextField,
+} from '@mui/material';
 import { FunctionComponent, useCallback, useMemo, useState } from 'react';
 import { Dayjs } from 'dayjs';
+import DeleteIcon from '@mui/icons-material/Delete';
 
 import { DatePicker } from '../../Common/Picker/DatePicker';
 import { PlannedHomework } from '../../../types/my/homework/plannedHomework';
@@ -14,12 +22,14 @@ type PlannedHomeworkProps = {
   plannedHomework: PlannedHomework;
   activeSchedule: CourseSchedule;
   handlePlannedHomeworkChanged: (plannedHomework: PlannedHomework) => void;
+  handlePlannedHomeworkDelete: (homeworkId: string) => void;
 };
 
 export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
   plannedHomework,
   activeSchedule,
   handlePlannedHomeworkChanged,
+  handlePlannedHomeworkDelete,
 }) => {
   const [updatedTitle, setUpdatedTitleValue] = useState(plannedHomework.title);
 
@@ -63,6 +73,11 @@ export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
 
   return (
     <Box>
+      <IconButton
+        onClick={() => handlePlannedHomeworkDelete(plannedHomework.homeworkId)}
+      >
+        <DeleteIcon />
+      </IconButton>
       <TextField
         value={updatedTitle}
         onBlur={handleTitleChange}

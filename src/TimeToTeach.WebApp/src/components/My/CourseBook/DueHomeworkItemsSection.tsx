@@ -4,6 +4,7 @@ import {
   AccordionSummary,
   Typography,
   AccordionDetails,
+  Box,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
@@ -113,12 +114,16 @@ export const DueHomeworkItemsSection: FunctionComponent<
     [dueHomeworks, handleUpdateCourseBookEntry],
   );
 
-  return dueHomeworks.map((dueHomework) => (
-    <DueHomeworkItem
-      key={dueHomework.homeworkId}
-      dueHomework={dueHomework}
-      handleUpdateDueHomework={handleDueHomeworksChange}
-      students={students}
-    />
-  ));
+  return (
+    <Box>
+      {dueHomeworks.map((dueHomework) => (
+        <DueHomeworkItem
+          key={dueHomework.homeworkId}
+          dueHomework={dueHomework}
+          handleUpdateDueHomework={handleDueHomeworksChange}
+          students={students}
+        />
+      ))}
+    </Box>
+  );
 };
