@@ -8,20 +8,22 @@ export function StyledSchoolHourMenuItem(
   hour: number,
   selectedDate: Dayjs,
 ) {
-  const existingScheduleEntry = activeSchedule.scheduleEntries.find(
-    (x) => x.dayOfWeek == selectedDate.getDayOfWeek(),
-  );
-
-  if (existingScheduleEntry && existingScheduleEntry.hours.includes(hour)) {
-    return (
-      <MenuItem
-        key={`${hour}-menu-item`}
-        sx={{ backgroundColor: 'primary.main' }}
-        value={hour}
-      >
-        {hour}
-      </MenuItem>
+  if (selectedDate && selectedDate.isValid()) {
+    const existingScheduleEntry = activeSchedule.scheduleEntries.find(
+      (x) => x.dayOfWeek == selectedDate.getDayOfWeek(),
     );
+
+    if (existingScheduleEntry && existingScheduleEntry.hours.includes(hour)) {
+      return (
+        <MenuItem
+          key={`${hour}-menu-item`}
+          sx={{ backgroundColor: 'primary.main' }}
+          value={hour}
+        >
+          {hour}
+        </MenuItem>
+      );
+    }
   }
 
   return (

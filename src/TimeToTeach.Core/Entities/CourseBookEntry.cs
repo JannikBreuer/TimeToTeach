@@ -18,7 +18,7 @@ public class CourseBookEntry : BaseEntity
     /// <summary>
     /// The homeworks which where created with this CourseBookEntry
     /// </summary>
-    public List<Homework> PlannedHomeworks { get; set; } = null!;
+    public List<Homework> PlannedHomeworks { get; set; } = new();
     
-    public List<StudentAttendance> StudentAttendances { get; set; } = null!;
+    public List<StudentAttendance> StudentAttendances { get; set; } = new();
 }

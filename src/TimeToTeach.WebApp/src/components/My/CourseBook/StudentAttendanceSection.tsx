@@ -1,4 +1,4 @@
-import { FunctionComponent, useCallback, useEffect } from 'react';
+import { FunctionComponent, useCallback } from 'react';
 import {
   Accordion,
   AccordionSummary,
@@ -18,7 +18,7 @@ import { getStudentNameLabel } from '../../../helpers/studentHelper';
 import { CourseBookEntry } from '../../../types/my/courseBook/courseBookEntry';
 
 type StudentAttendancesSectionProps = {
-  initialStudentAttendances: StudentAttendance[];
+  studentAttendances: StudentAttendance[];
   students: Student[];
   handleUpdateCourseBookEntry: (
     updatedEntry: Partial<CourseBookEntry>,
@@ -28,15 +28,15 @@ type StudentAttendancesSectionProps = {
 
 export const StudentAttendancesSection: FunctionComponent<
   StudentAttendancesSectionProps
-> = ({ initialStudentAttendances, students, handleUpdateCourseBookEntry }) => {
+> = ({ studentAttendances, students, handleUpdateCourseBookEntry }) => {
   const handleStudentAttendanceChanged = useCallback(
     (updatedStudentAttendance: StudentAttendance) => {
-      const index = initialStudentAttendances.findIndex(
+      const index = studentAttendances.findIndex(
         (studentAttendance) =>
           studentAttendance.studentId === updatedStudentAttendance.studentId,
       );
 
-      const newArray = [...initialStudentAttendances];
+      const newArray = [...studentAttendances];
 
       if (index !== -1) {
         newArray[index] = {
@@ -47,7 +47,7 @@ export const StudentAttendancesSection: FunctionComponent<
         handleUpdateCourseBookEntry({ studentAttendances: newArray });
       }
     },
-    [handleUpdateCourseBookEntry, initialStudentAttendances],
+    [handleUpdateCourseBookEntry, studentAttendances],
   );
 
   const onStudentAttendanceListChanged = (isPresent: boolean, id: string) => {
@@ -77,7 +77,7 @@ export const StudentAttendancesSection: FunctionComponent<
               <Typography variant="subtitle2">Students</Typography>
               <Typography variant="subtitle2">Is present</Typography>
             </Box>
-            {initialStudentAttendances.map((x) => (
+            {studentAttendances.map((x) => (
               <ListItem key={x.studentId}>
                 <Box
                   sx={{

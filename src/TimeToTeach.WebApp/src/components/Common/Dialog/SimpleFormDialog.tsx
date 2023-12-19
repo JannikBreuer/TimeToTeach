@@ -1,13 +1,16 @@
 import {
   Backdrop,
   Box,
+  Breakpoint,
   Button,
   CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
+  DialogProps,
   DialogTitle,
+  SxProps,
 } from '@mui/material';
 import { FunctionComponent, PropsWithChildren } from 'react';
 
@@ -20,6 +23,7 @@ export type SimpleFormDialogProps = {
   dialogContentText?: string;
   dialogTitle: string;
   disableSubmitButton?: boolean;
+  maxWidth?: Breakpoint;
 };
 
 export const SimpleFormDialog: FunctionComponent<
@@ -32,10 +36,11 @@ export const SimpleFormDialog: FunctionComponent<
   dialogContentText,
   dialogTitle,
   disableSubmitButton,
+  maxWidth,
 }) => {
   return (
     <>
-      <Dialog fullWidth open onClose={onClose}>
+      <Dialog maxWidth={maxWidth} fullWidth open onClose={onClose}>
         <DialogTitle sx={{ textAlign: 'center' }}>{dialogTitle}</DialogTitle>
         <Box component="form">
           <Box>

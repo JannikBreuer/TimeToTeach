@@ -4,6 +4,7 @@ import {
   IconButton,
   InputLabel,
   Select,
+  Stack,
   TextField,
 } from '@mui/material';
 import { FunctionComponent, useCallback, useMemo, useState } from 'react';
@@ -73,45 +74,49 @@ export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
 
   return (
     <Box>
-      <IconButton
-        onClick={() => handlePlannedHomeworkDelete(plannedHomework.homeworkId)}
-      >
-        <DeleteIcon />
-      </IconButton>
-      <TextField
-        value={updatedTitle}
-        onBlur={handleTitleChange}
-        onChange={(event) => setUpdatedTitleValue(event.target.value)}
-      />
-      <DatePicker
-        slotProps={{
-          day: {
-            highlightedWeekDays,
-          } as any,
-        }}
-        slots={{
-          day: StyledDay,
-        }}
-        value={plannedHomework.date}
-        onChange={(day) => handleDateChange(day)}
-      />
-      <FormControl>
-        <InputLabel id="hour-select-label" />
-        <Select
-          id="hour-select"
-          labelId="hour-select-label"
-          value={plannedHomework.hour}
-          onChange={(hour) => handleHourChange(hour.target.value as number)}
+      <Stack direction="row" spacing={0.5}>
+        <TextField
+          value={updatedTitle}
+          onBlur={handleTitleChange}
+          onChange={(event) => setUpdatedTitleValue(event.target.value)}
+        />
+        <DatePicker
+          slotProps={{
+            day: {
+              highlightedWeekDays,
+            } as any,
+          }}
+          slots={{
+            day: StyledDay,
+          }}
+          value={plannedHomework.date}
+          onChange={(day) => handleDateChange(day)}
+        />
+        <FormControl fullWidth>
+          <InputLabel id="hour-select-label" />
+          <Select
+            id="hour-select"
+            labelId="hour-select-label"
+            value={plannedHomework.hour}
+            onChange={(hour) => handleHourChange(hour.target.value as number)}
+          >
+            {SchoolHours.map((hour) =>
+              StyledSchoolHourMenuItem(
+                activeSchedule,
+                hour,
+                plannedHomework.date,
+              ),
+            )}
+          </Select>
+        </FormControl>
+        <IconButton
+          onClick={() =>
+            handlePlannedHomeworkDelete(plannedHomework.homeworkId)
+          }
         >
-          {SchoolHours.map((hour) =>
-            StyledSchoolHourMenuItem(
-              activeSchedule,
-              hour,
-              plannedHomework.date,
-            ),
-          )}
-        </Select>
-      </FormControl>
+          <DeleteIcon />
+        </IconButton>
+      </Stack>
     </Box>
   );
 };

@@ -1,6 +1,15 @@
-import { Box, Typography, IconButton, Skeleton } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import { FunctionComponent, useCallback, useState } from 'react';
+import {
+  Box,
+  Typography,
+  Skeleton,
+  AccordionSummary,
+  Accordion,
+  AccordionDetails,
+  Stack,
+  Divider,
+} from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { FunctionComponent, useCallback } from 'react';
 
 import { PlannedHomework } from '../../../types/my/homework/plannedHomework';
 import { useActiveSchedule } from '../../../hooks/queries/Schedule/useActiveSchedule';
@@ -22,9 +31,6 @@ type PlannedHomeworksSectionProps = {
 export const PlannedHomeworksSection: FunctionComponent<
   PlannedHomeworksSectionProps
 > = ({ plannedHomeworks, courseId, handleUpdateCourseBookEntry }) => {
-  const [isAddingNewPlannedHomework, setIsAddingNewPlannedHomework] =
-    useState<boolean>(false);
-
   const {
     isLoading: isLoadingActiveSchedule,
     isError: errorLoadingActiveSchedule,
@@ -36,8 +42,6 @@ export const PlannedHomeworksSection: FunctionComponent<
       handleUpdateCourseBookEntry({
         plannedHomeworks: [...plannedHomeworks, newPlannedHomework],
       });
-
-      setIsAddingNewPlannedHomework(false);
     },
     [handleUpdateCourseBookEntry, plannedHomeworks],
   );
@@ -84,34 +88,28 @@ export const PlannedHomeworksSection: FunctionComponent<
   }
 
   return (
-    <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-        <Typography variant="h6">New Homeworks:</Typography>
-        <IconButton
-          disabled={isAddingNewPlannedHomework}
-          onClick={() => setIsAddingNewPlannedHomework(true)}
-        >
-          <AddIcon />
-        </IconButton>
-      </Box>
-      {isAddingNewPlannedHomework && (
-        <NewPlannedHomeworkEntry
-          activeSchedule={activeSchedule}
-          onCancleCreateNewPlannedHomeworkEntry={() =>
-            setIsAddingNewPlannedHomework(false)
-          }
-          onSubmit={handleAddNewPlannedHomework}
-        />
-      )}
-      {plannedHomeworks.map((plannedHomework) => (
-        <PlannedHomeworkEntry
-          key={plannedHomework.homeworkId}
-          activeSchedule={activeSchedule}
-          handlePlannedHomeworkChanged={handlePlannedHomeworksChange}
-          handlePlannedHomeworkDelete={handlePlannedHomeworkDelete}
-          plannedHomework={plannedHomework}
-        />
-      ))}
-    </Box>
+    <Accordion elevation={0}>
+      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+        <Typography variant="h6">Planned Homeworks:</Typography>
+      </AccordionSummary>
+      <AccordionDetails>
+        <Stack spacing={2}>
+          {plannedHomeworks.map((plannedHomework) => (
+            <PlannedHomeworkEntry
+              key={plannedHomework.homeworkId}
+              activeSchedule={activeSchedule}
+              handlePlannedHomeworkChanged={handlePlannedHomeworksChange}
+              handlePlannedHomeworkDelete={handlePlannedHomeworkDelete}
+              plannedHomework={plannedHomework}
+            />
+          ))}
+          <Divider />
+          <NewPlannedHomeworkEntry
+            activeSchedule={activeSchedule}
+            onSubmit={handleAddNewPlannedHomework}
+          />
+        </Stack>
+      </AccordionDetails>
+    </Accordion>
   );
 };

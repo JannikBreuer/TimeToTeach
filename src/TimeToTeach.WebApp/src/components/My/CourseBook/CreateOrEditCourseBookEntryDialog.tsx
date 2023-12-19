@@ -150,12 +150,26 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
     return <BackdropLoadingSpinner isLoading />;
   }
 
+  if (
+    isCreating &&
+    updatedCourseBookEntry.studentAttendances.length === 0 &&
+    students.length > 0
+  ) {
+    // init student attendances if it is a new coursebookentry
+    handleUpdateCourseBookEntry({
+      studentAttendances: students.map((x) => {
+        return { studentId: x.id, isPresent: true };
+      }),
+    });
+  }
+
   return (
     <SimpleFormDialog
       dialogTitle={
         isCreating ? 'Add course book entry' : 'Update course book entry'
       }
       isLoading={isCreatingCourseBookEntry || isUpdatingCourseBookEntry}
+      maxWidth="md"
       onClose={closeDialog}
       onSubmit={onSubmit}
     >
@@ -187,7 +201,7 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
         />
         <StudentAttendancesSection
           handleUpdateCourseBookEntry={handleUpdateCourseBookEntry}
-          initialStudentAttendances={updatedCourseBookEntry.studentAttendances}
+          studentAttendances={updatedCourseBookEntry.studentAttendances}
           students={students}
         />
 
