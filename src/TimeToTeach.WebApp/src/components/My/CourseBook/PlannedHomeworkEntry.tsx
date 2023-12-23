@@ -75,11 +75,6 @@ export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
   return (
     <Box>
       <Stack direction="row" spacing={0.5}>
-        <TextField
-          value={updatedTitle}
-          onBlur={handleTitleChange}
-          onChange={(event) => setUpdatedTitleValue(event.target.value)}
-        />
         <DatePicker
           slotProps={{
             day: {
@@ -92,10 +87,11 @@ export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
           value={plannedHomework.date}
           onChange={(day) => handleDateChange(day)}
         />
-        <FormControl fullWidth>
-          <InputLabel id="hour-select-label" />
+        <FormControl sx={{ width: '40%' }}>
+          <InputLabel id="hour-select-label">Hour</InputLabel>
           <Select
             id="hour-select"
+            label="Hour"
             labelId="hour-select-label"
             value={plannedHomework.hour}
             onChange={(hour) => handleHourChange(hour.target.value as number)}
@@ -109,6 +105,13 @@ export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
             )}
           </Select>
         </FormControl>
+        <TextField
+          label="Title"
+          sx={{ width: '60%' }}
+          value={updatedTitle}
+          onBlur={handleTitleChange}
+          onChange={(event) => setUpdatedTitleValue(event.target.value)}
+        />
         <IconButton
           onClick={() =>
             handlePlannedHomeworkDelete(plannedHomework.homeworkId)

@@ -4,5 +4,5 @@ public enum HomeworkCompletionStatus
 {
     NotDone,
     Done,
-    SubmittedLate 
+    LaterDone 
 }

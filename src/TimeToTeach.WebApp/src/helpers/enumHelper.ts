@@ -6,6 +6,13 @@ type EnumObjectEnum<E extends EnumObject> = E extends {
   ? ET
   : never;
 
+export function getEnumKeyByValue<E extends EnumObject>(
+  enumObject: E,
+  enumValue: string | number,
+): string {
+  return Object.keys(enumObject)[Object.values(enumObject).indexOf(enumValue)];
+}
+
 export function getEnumValues<E extends EnumObject>(
   enumObject: E,
 ): EnumObjectEnum<E>[] {

@@ -17,12 +17,22 @@ const deleteCourseBookEntry = async (props: DeleteCourseBookEntryProps) => {
   ).data;
 };
 
-export const useDeleteCourseBookEntry = () => {
+type UseDeleteCourseBookEntryProps = {
+  onSuccessCallback?: () => void;
+};
+
+export const useDeleteCourseBookEntry = (
+  props?: UseDeleteCourseBookEntryProps,
+) => {
   const queryClient = useQueryClient();
 
   return useMutation<unknown, string, DeleteCourseBookEntryProps>({
     mutationFn: deleteCourseBookEntry,
     onSuccess: (_, request) => {
+      if (props?.onSuccessCallback) {
+        props.onSuccessCallback();
+      }
+
       queryClient.setQueryData<CourseBookEntryInfo[]>(
         ['courseBookEntries', { courseId: request.courseId }],
         (oldData) => {
@@ -34,7 +44,7 @@ export const useDeleteCourseBookEntry = () => {
         },
       );
 
-      queryClient.invalidateQueries({
+      queryClient.removeQueries({
         queryKey: [
           'courseBookEntry',
           {
@@ -43,6 +53,8 @@ export const useDeleteCourseBookEntry = () => {
           },
         ],
       });
+
+      console.log('done with updating');
     },
   });
 };

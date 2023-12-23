@@ -18,6 +18,7 @@ import { useStudents } from '../../../hooks/queries/Student/useStudents';
 import { EditStudentDialog } from '../../../components/My/StudentOverview/EditStudentDialog';
 import { useDeleteStudents } from '../../../hooks/mutation/Student/useDeleteStudents';
 import { SimpleFormDialog } from '../../../components/Common/Dialog/SimpleFormDialog';
+import { BackdropLoadingSpinner } from '../../../components/Common/Loading/BackdropLoadingSpinner';
 
 export const StudentOverview = () => {
   const {
@@ -99,7 +100,7 @@ export const StudentOverview = () => {
     setDialog({
       dialogComponent: SimpleFormDialog,
       params: {
-        isLoading: isDeletingStudents,
+        isLoading: false,
         onSubmit: handleSubmit(() => {
           deleteStudents({ studentIds: selectedRows as string[] });
         }),
@@ -146,6 +147,7 @@ export const StudentOverview = () => {
           />
         </Box>
       )}
+      <BackdropLoadingSpinner isLoading={isDeletingStudents} />
     </PersonalContainer>
   );
 };

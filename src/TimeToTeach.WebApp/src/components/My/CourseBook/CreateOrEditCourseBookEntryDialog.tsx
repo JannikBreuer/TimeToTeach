@@ -1,7 +1,15 @@
-import { Alert, Divider, Stack, TextField } from '@mui/material';
-import { FunctionComponent, useEffect, useState } from 'react';
+import {
+  Alert,
+  Box,
+  Divider,
+  IconButton,
+  Stack,
+  TextField,
+} from '@mui/material';
+import { FunctionComponent, useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import dayjs, { Dayjs } from 'dayjs';
+import DeleteIcon from '@mui/icons-material/Delete';
 
 import { useDialog } from '../../../providers/DialogContext';
 import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
@@ -13,6 +21,8 @@ import { BackdropLoadingSpinner } from '../../Common/Loading/BackdropLoadingSpin
 import { useStudentsByClass } from '../../../hooks/queries/Student/useStudentsByClass';
 import { Course } from '../../../types/my/course/course';
 import { CourseBookEntry } from '../../../types/my/courseBook/courseBookEntry';
+import { useDueHomeworks } from '../../../hooks/queries/CourseBookEntry/useDueHomeworks';
+import { useDeleteCourseBookEntry } from '../../../hooks/mutation/CourseBookEntry/useDeleteCourseBookEntry';
 
 import { DueHomeworkItemsSection } from './DueHomeworkItemsSection';
 import { StudentAttendancesSection } from './StudentAttendanceSection';
@@ -56,15 +66,41 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
   } = useCourseBookEntry(currentCourse.id, courseBookEntryId);
 
   const {
+    isLoading: isLoadingDueHomeworks,
+    isError: errorLoadingDueHomeworks,
+    data: loadedDueHomeworks,
+    fetchStatus: dueHomeworksFetchStatus,
+  } = useDueHomeworks(currentCourse.id, day, hour, isCreating);
+
+  const {
     isLoading: isLoadingStudents,
     isError: errorLoadingStudents,
     data: students,
   } = useStudentsByClass(currentCourse.class.name);
 
+  const onSuccessfullyCreatedCourseBookEntry = () => {
+    // It would be good to not close the dialog after creating the course book entry but this comes with problems.
+    // For example: we dont know the id of coursebookentry
+    closeDialog();
+  };
+
   const {
     mutate: createCourseBookEntry,
     isLoading: isCreatingCourseBookEntry,
-  } = useCreateCourseBookEntry();
+  } = useCreateCourseBookEntry({
+    onSuccessCallback: onSuccessfullyCreatedCourseBookEntry,
+  });
+
+  const onSuccessfullyDeletedCourseBookEntry = () => {
+    closeDialog();
+  };
+
+  const {
+    mutate: deleteCourseBookEntry,
+    isLoading: isDeletingCourseBookEntry,
+  } = useDeleteCourseBookEntry({
+    onSuccessCallback: onSuccessfullyDeletedCourseBookEntry,
+  });
 
   const {
     mutate: updateCourseBookEntry,
@@ -80,27 +116,26 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
   const [updatedCourseBookEntry, setUpdatedCourseBookEntry] =
     useState<CourseBookEntry>(defaultCourseBookEntry);
 
-  const handleUpdateCourseBookEntry = (
-    updatedEntry: Partial<CourseBookEntry>,
-  ) => {
-    setUpdatedCourseBookEntry((prevEntry) => ({
-      ...prevEntry,
-      ...updatedEntry,
-    }));
-  };
+  const handleUpdateCourseBookEntry = useCallback(
+    (updatedEntry: Partial<CourseBookEntry>) => {
+      setUpdatedCourseBookEntry((prevEntry) => ({
+        ...prevEntry,
+        ...updatedEntry,
+      }));
+    },
+    [],
+  );
 
   // This is a weird behavior from react query. Is loading is true if query is disabled. Checkout the following git hub issue:
   // https://github.com/TanStack/query/issues/3584
   const isLoadingCourseBookEntryActive =
     isLoadingCourseBookEntry && courseBookEntryFetchStatus !== 'idle';
 
+  const isLoadingDueHomeworksActive =
+    isLoadingDueHomeworks && dueHomeworksFetchStatus !== 'idle';
+
   useEffect(() => {
-    if (
-      !isLoadingCourseBookEntryActive &&
-      !isLoadingStudents &&
-      !errorLoadingCourseBookEntry &&
-      !errorLoadingStudents
-    ) {
+    if (!isLoadingCourseBookEntryActive && !errorLoadingCourseBookEntry) {
       if (courseBookEntry) {
         setUpdatedCourseBookEntry(courseBookEntry);
       }
@@ -108,10 +143,20 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
   }, [
     courseBookEntry,
     errorLoadingCourseBookEntry,
-    errorLoadingStudents,
     isLoadingCourseBookEntryActive,
-    isLoadingStudents,
-    students,
+  ]);
+
+  useEffect(() => {
+    if (!isLoadingDueHomeworksActive && !errorLoadingDueHomeworks) {
+      if (loadedDueHomeworks) {
+        handleUpdateCourseBookEntry({ dueHomeworks: loadedDueHomeworks });
+      }
+    }
+  }, [
+    handleUpdateCourseBookEntry,
+    loadedDueHomeworks,
+    errorLoadingDueHomeworks,
+    isLoadingDueHomeworksActive,
   ]);
 
   const onSubmit = handleSubmit((data) => {
@@ -139,14 +184,23 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
     }
   });
 
-  if (errorLoadingCourseBookEntry || errorLoadingStudents) {
+  if (
+    errorLoadingCourseBookEntry ||
+    errorLoadingStudents ||
+    errorLoadingDueHomeworks
+  ) {
     return (
       // This doesn't work quite good, since we are not replacing any root content --> Find a better way
       <ContentLoadingError errorMessage="Something went wrong while loading the course book entry" />
     );
   }
 
-  if (isLoadingStudents || isLoadingCourseBookEntryActive) {
+  if (
+    isLoadingStudents ||
+    isLoadingCourseBookEntryActive ||
+    isLoadingDueHomeworksActive ||
+    isDeletingCourseBookEntry
+  ) {
     return <BackdropLoadingSpinner isLoading />;
   }
 
@@ -173,6 +227,21 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
       onClose={closeDialog}
       onSubmit={onSubmit}
     >
+      {!isCreating && (
+        <Box sx={{ display: 'flex', flexDirection: 'row-reverse' }}>
+          <IconButton
+            color="error"
+            onClick={() =>
+              deleteCourseBookEntry({
+                courseId: currentCourse.id,
+                courseBookEntryId: updatedCourseBookEntry.id,
+              })
+            }
+          >
+            <DeleteIcon />
+          </IconButton>
+        </Box>
+      )}
       <Stack direction="column" spacing={2}>
         <TextField
           defaultValue={courseBookEntry?.title}
@@ -205,11 +274,13 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
           students={students}
         />
 
-        <DueHomeworkItemsSection
-          dueHomeworks={updatedCourseBookEntry.dueHomeworks}
-          handleUpdateCourseBookEntry={handleUpdateCourseBookEntry}
-          students={students}
-        />
+        {updatedCourseBookEntry.dueHomeworks?.length > 0 && (
+          <DueHomeworkItemsSection
+            dueHomeworks={updatedCourseBookEntry.dueHomeworks}
+            handleUpdateCourseBookEntry={handleUpdateCourseBookEntry}
+            students={students}
+          />
+        )}
 
         <PlannedHomeworksSection
           courseId={currentCourse.id}

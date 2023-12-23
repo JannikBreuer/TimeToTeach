@@ -34,11 +34,11 @@ export const useDeleteCourse = (props?: UseDeleteCourseProps) => {
       });
 
       // Todo: Just invalidate the one query and not all queries with that key
-      queryClient.invalidateQueries({
+      queryClient.removeQueries({
         queryKey: ['courseByClassAndSubject'],
       });
 
-      queryClient.invalidateQueries({
+      queryClient.removeQueries({
         queryKey: ['courseById', { courseId: request.courseId }],
       });
 

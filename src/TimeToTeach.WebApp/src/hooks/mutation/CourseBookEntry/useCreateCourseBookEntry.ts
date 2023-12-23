@@ -23,12 +23,22 @@ const createCourseBookEntry = async (props: CreateCourseBookEntryProps) => {
   return (await courseBookEntryApi.createCourseBookEntry(props)).data;
 };
 
-export const useCreateCourseBookEntry = () => {
+type UseCreateCourseBookEntryProps = {
+  onSuccessCallback?: () => void;
+};
+
+export const useCreateCourseBookEntry = (
+  props?: UseCreateCourseBookEntryProps,
+) => {
   const queryClient = useQueryClient();
 
   return useMutation<CourseBookEntry, string, CreateCourseBookEntryProps>({
     mutationFn: createCourseBookEntry,
     onSuccess: (newCourseBookEntry, request) => {
+      if (props?.onSuccessCallback) {
+        props.onSuccessCallback();
+      }
+
       queryClient.setQueryData<CourseBookEntryInfo[]>(
         ['courseBookEntries', { courseId: request.courseId }],
         (oldData) => {

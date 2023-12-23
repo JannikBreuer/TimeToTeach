@@ -65,7 +65,7 @@ public static class DependencyInjectionConfiguration
     {
         services.AddScoped<IAuthenticationService, AuthenticationService>();
 
-        services.AddScoped<ISchoolHourService, SchoolHourService>();
+        services.AddScoped<IHomeworkService, HomeworkService>();
 
         services.AddScoped<ISubjectService, SubjectService>();
 

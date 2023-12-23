@@ -1,16 +1,12 @@
 import {
-  Backdrop,
   Box,
   Breakpoint,
   Button,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
-  DialogProps,
   DialogTitle,
-  SxProps,
 } from '@mui/material';
 import { FunctionComponent, PropsWithChildren } from 'react';
 

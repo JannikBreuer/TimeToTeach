@@ -30,10 +30,10 @@ const DueHomeworkItem: FunctionComponent<DueHomeworkItemProps> = ({
   handleUpdateDueHomework,
 }) => {
   const handleDueItemChange = useCallback(
-    (completionStatus: string, studentId: string) => {
+    (completionStatus: any, studentId: string) => {
       const updatedDueHomework = dueHomework;
 
-      updatedDueHomework.studentHomework = dueHomework.studentHomework.map(
+      updatedDueHomework.studentHomeworks = dueHomework.studentHomeworks.map(
         (item) => {
           if (item.studentId == studentId) {
             return {
@@ -53,16 +53,18 @@ const DueHomeworkItem: FunctionComponent<DueHomeworkItemProps> = ({
 
   const toggleListItems: ToggleListItem<typeof HomeWorkStatus>[] =
     useMemo(() => {
-      return dueHomework.studentHomework.map((x) => {
-        return {
-          value: x.completionStatus,
-          displayText: getStudentNameLabel(
-            students.find((s) => s.id == x.studentId)!,
-          ),
-          id: x.studentId,
-        };
-      });
-    }, [dueHomework.studentHomework, students]);
+      return dueHomework.studentHomeworks
+        ? dueHomework.studentHomeworks.map((x) => {
+            return {
+              value: x.completionStatus,
+              displayText: getStudentNameLabel(
+                students.find((s) => s.id == x.studentId)!,
+              ),
+              id: x.studentId,
+            };
+          })
+        : [];
+    }, [dueHomework.studentHomeworks, students]);
 
   return (
     <Accordion elevation={0}>
@@ -116,14 +118,21 @@ export const DueHomeworkItemsSection: FunctionComponent<
 
   return (
     <Box>
-      {dueHomeworks.map((dueHomework) => (
-        <DueHomeworkItem
-          key={dueHomework.homeworkId}
-          dueHomework={dueHomework}
-          handleUpdateDueHomework={handleDueHomeworksChange}
-          students={students}
-        />
-      ))}
+      <Accordion elevation={0}>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Typography variant="h6">Due Homeworks</Typography>
+        </AccordionSummary>
+        <AccordionDetails>
+          {dueHomeworks.map((dueHomework) => (
+            <DueHomeworkItem
+              key={dueHomework.homeworkId}
+              dueHomework={dueHomework}
+              handleUpdateDueHomework={handleDueHomeworksChange}
+              students={students}
+            />
+          ))}
+        </AccordionDetails>
+      </Accordion>
     </Box>
   );
 };

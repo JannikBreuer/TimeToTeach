@@ -10,7 +10,7 @@ import {
   SxProps,
 } from '@mui/material';
 
-import { EnumObject, getEnumKeys } from '../../../helpers/enumHelper';
+import { EnumObject, getEnumValues } from '../../../helpers/enumHelper';
 
 export type ToggleListItem<T extends EnumObject> = {
   value: T[keyof T];
@@ -38,7 +38,7 @@ export function RadioGroupList<T extends EnumObject>({
   maxHeight,
   handleChange,
 }: ToggleListProps<T>) {
-  const availableValues = getEnumKeys(availableOptionEnum);
+  const availableValues = getEnumValues(availableOptionEnum);
 
   const onChange = (event: React.ChangeEvent<HTMLInputElement>, id: string) => {
     const newValue = (event.target as HTMLInputElement).value;

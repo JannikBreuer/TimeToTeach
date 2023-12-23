@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as classApi from '../../../services/classService';
 import { ClassDetail } from '../../../types/my/class/class';
 import { StudentWithClassNames } from '../../../types/my/student/studentWithClassNames';
+import { Course } from '../../../types/my/course/course';
 
 export type DeleteClassProps = {
   name: string;
@@ -36,8 +37,16 @@ export const useDeleteClass = (props?: useDeleteClassProps) => {
         return oldData.filter((x) => x.name !== request.name);
       });
 
-      queryClient.invalidateQueries({
+      queryClient.removeQueries({
         queryKey: ['classByName', { className: request.name }],
+      });
+
+      queryClient.setQueriesData<Course[]>(['courses'], (oldData) => {
+        if (!oldData) {
+          return;
+        }
+
+        return oldData.filter((x) => x.class.name != request.name);
       });
 
       queryClient.setQueriesData<StudentWithClassNames[]>(

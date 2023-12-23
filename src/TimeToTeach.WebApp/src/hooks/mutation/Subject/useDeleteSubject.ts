@@ -25,7 +25,7 @@ export const useDeleteSubject = (props?: useDeleteSubjectProps) => {
         props.onSuccessCallback();
       }
 
-      queryClient.invalidateQueries({
+      queryClient.removeQueries({
         queryKey: ['subjectByName', { subjectName: request.subjectName }],
       });
 

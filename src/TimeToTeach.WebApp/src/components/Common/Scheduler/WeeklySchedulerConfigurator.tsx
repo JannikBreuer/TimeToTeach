@@ -32,7 +32,7 @@ export const WeeklySchedulerConfigurator: FunctionComponent<
       <Typography variant="h6">Configured Days:</Typography>
       <Box sx={{ my: 2 }}>
         {schedule.scheduleEntries.length === 0 && !isAddingNewDay ? (
-          <Box>Todo: Show No days added yet message</Box>
+          <Box>No dasy configured yet</Box>
         ) : (
           <Box>
             {schedule.scheduleEntries.map((scheduleEntry) => (
