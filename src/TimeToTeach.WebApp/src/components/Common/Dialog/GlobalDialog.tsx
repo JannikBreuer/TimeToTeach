@@ -7,7 +7,7 @@ export const GlobalDialog = () => {
   const { dialog } = useDialog();
 
   return (
-    <Box>
+    <Box id="dialog-container">
       {dialog && createElement(dialog.dialogComponent, dialog.params, null)}
     </Box>
   );

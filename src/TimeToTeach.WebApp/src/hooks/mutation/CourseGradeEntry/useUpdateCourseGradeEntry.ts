@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import * as courseGradeEntryService from '../../../services/courseGradeEntryService';
-import { CourseGradeEntry } from '../../../types/my/courseGradeEntry';
+import { CourseGradeEntry } from '../../../types/my/grade/courseGradeEntry';
 
 import { CreateOrUpdateCourseGradeEntryProps } from './createOrUpdateCourseGradeEntryDto';
 

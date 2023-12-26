@@ -8,6 +8,6 @@ public class CourseScheduleConfiguration : IEntityTypeConfiguration<CourseSchedu
 {
     public void Configure(EntityTypeBuilder<CourseSchedule> builder)
     {
-        builder.HasOne(x => x.Course).WithOne(x => x.CourseSchedule);
+        builder.HasOne(x => x.Course).WithMany(x => x.CourseSchedules);
     }
 }

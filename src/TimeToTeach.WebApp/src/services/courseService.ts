@@ -1,5 +1,5 @@
 import { httpClient } from '../httpClient';
-import { Course } from '../types/my/course';
+import { Course } from '../types/my/course/course';
 
 const courseBaseUrl = '/courses';
 

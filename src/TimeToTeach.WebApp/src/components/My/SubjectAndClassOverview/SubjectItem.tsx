@@ -16,11 +16,11 @@ import AddIcon from '@mui/icons-material/Add';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
 import EditIcon from '@mui/icons-material/Edit';
 
-import { Subject } from '../../../types/my/subject';
+import { Subject } from '../../../types/my/subject/subject';
 import { useDialog } from '../../../providers/DialogContext';
 import { useCourses } from '../../../hooks/queries/Course/useCourses';
-import { Course } from '../../../types/my/course';
-import { ClassGeneralInfo } from '../../../types/my/classGeneralInfo';
+import { Course } from '../../../types/my/course/course';
+import { ClassGeneralInfo } from '../../../types/my/class/classGeneralInfo';
 
 import { CourseItem } from './CourseItem';
 import { RenameSubjectDialog } from './Dialogs/RenameSubjectDialog';

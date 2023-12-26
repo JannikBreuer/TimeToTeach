@@ -10,11 +10,11 @@ import {
 import { FunctionComponent, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { CreateOrUpdateStudent } from '../../../types/my/createOrUpdateStudent';
-import { StudentWithClassNames } from '../../../types/my/studentWithClassNames';
+import { CreateOrUpdateStudent } from '../../../types/my/student/createOrUpdateStudent';
+import { StudentWithClassNames } from '../../../types/my/student/studentWithClassNames';
 import { MultiAutoComplete } from '../../Common/Autocomplete/MultiAutoComplete';
 import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
-import { ClassGeneralInfo } from '../../../types/my/classGeneralInfo';
+import { ClassGeneralInfo } from '../../../types/my/class/classGeneralInfo';
 
 type CreateEditStudentDialogProps = {
   displayedValidationErrorMessage: string | undefined;

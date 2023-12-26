@@ -6,7 +6,7 @@ import { FunctionComponent } from 'react';
 import { DatePicker } from '../../Common/Picker/DatePicker';
 import { CreateOrUpdateCourseGradeEntryProps } from '../../../hooks/mutation/CourseGradeEntry/createOrUpdateCourseGradeEntryDto';
 import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
-import { GradeType } from '../../../types/my/gradeType';
+import { GradeType } from '../../../types/my/grade/gradeType';
 
 type CreateOrEditCourseGradeEntryProps = {
   isLoading: boolean;

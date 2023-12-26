@@ -79,6 +79,11 @@ public class ClassService : IClassService
             Type = x.Type
         }).ToList();
 
+        await this.unitOfWork.ClassRepository.AddAsync(newClass);
+
+        // We have to save the class befor creating the course.
+        // Todo: Maybe do in a transaction and reverte the transaction if the result from 'CreateCourseAsnyc' wasn't successfull
+        await this.unitOfWork.SaveChangesAsync();
 
         if (subjectNames.Count > 0)
         {
@@ -88,10 +93,6 @@ public class ClassService : IClassService
             }
         }
         
-        await this.unitOfWork.ClassRepository.AddAsync(newClass);
-
-        await this.unitOfWork.SaveChangesAsync();
-
         return new Result<Class>(newClass);
     }
 
@@ -176,11 +177,12 @@ public class ClassService : IClassService
     {
         var existingRelatedStudents = await this.unitOfWork.StudentRepository.FindMultipleAsync(x => studentIds.Any(s => s == x.Id) && x.TeacherId == teacherId, true);
 
-        if (existingRelatedStudents.Count() != studentIds.Count())
+        if (existingRelatedStudents.Count != studentIds.Count)
         {
             return new Result<Class>(ResultStatus.Invalid, "Some of the provided student IDs are not present database.");
         }
 
+        // Todo: I am not sure if this will work. Reason: If we remove a student from the class, we also have to remove the related course/student data or?
         classToUpdate.Students = existingRelatedStudents;
 
         return new Result<Class>(classToUpdate);

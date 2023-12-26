@@ -26,7 +26,12 @@ export const Footer = () => {
           }}
           disableGutters
         >
-          <Box component="img" gridArea="logo" loading="lazy" src="/Logo.png" />
+          <Box
+            component="img"
+            gridArea="logo"
+            loading="lazy"
+            src="/TeacherLogo.png"
+          />
           <Box gridArea="legal" sx={{ mt: 3 }}>
             <Stack spacing={{ xs: 3 }}>
               <FooterHeadLine text="Legal" />

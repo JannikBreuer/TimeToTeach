@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import * as courseApi from '../../../services/courseService';
-import { Course } from '../../../types/my/course';
+import { Course } from '../../../types/my/course/course';
 
 export type DeleteCourseProps = {
   courseId: string;
@@ -34,11 +34,11 @@ export const useDeleteCourse = (props?: UseDeleteCourseProps) => {
       });
 
       // Todo: Just invalidate the one query and not all queries with that key
-      queryClient.invalidateQueries({
+      queryClient.removeQueries({
         queryKey: ['courseByClassAndSubject'],
       });
 
-      queryClient.invalidateQueries({
+      queryClient.removeQueries({
         queryKey: ['courseById', { courseId: request.courseId }],
       });
 

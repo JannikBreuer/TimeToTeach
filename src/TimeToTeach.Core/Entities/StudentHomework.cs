@@ -1,4 +1,5 @@
 ﻿using TimeToTeach.Core.Models;
+using TimeToTeach.Core.Models.Homework;
 
 namespace TimeToTeach.Core.Entities;
 

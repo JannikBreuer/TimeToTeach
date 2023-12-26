@@ -1,0 +1,176 @@
+import {
+  Box,
+  TextField,
+  FormControl,
+  InputLabel,
+  Select,
+  Alert,
+  IconButton,
+  Stack,
+} from '@mui/material';
+import { FunctionComponent, useMemo, useState } from 'react';
+import dayjs, { Dayjs } from 'dayjs';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import CheckIcon from '@mui/icons-material/Check';
+import CancelIcon from '@mui/icons-material/Cancel';
+import AddIcon from '@mui/icons-material/Add';
+
+import { SchoolHours } from '../../../constants/SchoolHours';
+import { CourseSchedule } from '../../../types/my/schedule/schedule';
+import { PlannedHomework } from '../../../types/my/homework/plannedHomework';
+import { DatePicker } from '../../Common/Picker/DatePicker';
+
+import { StyledDay } from './StyledDaySelection';
+import { StyledSchoolHourMenuItem } from './StyledSchoolHourMenuItem';
+
+type NewPlannedHomeworkEntryProps = {
+  onSubmit: (newPlannedHomework: PlannedHomework) => void;
+  activeSchedule: CourseSchedule;
+};
+
+type NewPlannedHomework = {
+  title: string;
+  hour: number;
+  date: Dayjs;
+};
+
+export const NewPlannedHomeworkEntry: FunctionComponent<
+  NewPlannedHomeworkEntryProps
+> = ({ onSubmit, activeSchedule }) => {
+  const [isAddingNewPlannedHomework, setIsAddingNewPlannedHomework] =
+    useState<boolean>(false);
+
+  const highlightedWeekDays = useMemo(() => {
+    return activeSchedule.scheduleEntries.map((x) => x.dayOfWeek);
+  }, [activeSchedule]);
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors },
+  } = useForm<NewPlannedHomework>({
+    defaultValues: {
+      date: dayjs(),
+      hour: 1,
+    },
+  });
+
+  const dateInputValue = useWatch({
+    control,
+    name: 'date',
+  });
+
+  const saveNewPlannedHomeworkEntry = handleSubmit((data) => {
+    onSubmit({
+      ...data,
+      // just generate a rndom uuid so you can edit the homework later on befor saving it
+      homeworkId: crypto.randomUUID(),
+    });
+  });
+
+  return (
+    <Box>
+      {isAddingNewPlannedHomework && (
+        <Box>
+          <Stack spacing={1}>
+            <TextField
+              label="Title"
+              {...register('title', {
+                required: {
+                  value: true,
+                  message: 'Enter a title!',
+                },
+              })}
+            />
+            {errors.title && (
+              <Alert severity="error">{errors.title.message}</Alert>
+            )}
+            <Box>
+              <Stack direction="row" spacing={1}>
+                <Controller
+                  control={control}
+                  name="date"
+                  render={({ field: { value, onChange } }) => (
+                    <DatePicker
+                      slotProps={{
+                        day: {
+                          highlightedWeekDays,
+                        } as any,
+                      }}
+                      slots={{
+                        day: StyledDay,
+                      }}
+                      value={value}
+                      onChange={onChange}
+                    />
+                  )}
+                />
+                {errors.date && (
+                  <Alert severity="error">{errors.date.message}</Alert>
+                )}
+                <FormControl fullWidth>
+                  <InputLabel id="hour-select-label">Hour</InputLabel>
+                  <Controller
+                    control={control}
+                    name="hour"
+                    render={({ field: { value, onChange } }) => (
+                      <Select
+                        disabled={!dateInputValue}
+                        id="hour-select"
+                        label="Hour"
+                        labelId="hour-select-label"
+                        value={value}
+                        fullWidth
+                        onChange={onChange}
+                      >
+                        {SchoolHours.map((hour) =>
+                          StyledSchoolHourMenuItem(
+                            activeSchedule,
+                            hour,
+                            dateInputValue,
+                          ),
+                        )}
+                      </Select>
+                    )}
+                  />
+                  {errors.hour && (
+                    <Alert severity="error">{errors.hour.message}</Alert>
+                  )}
+                </FormControl>
+              </Stack>
+            </Box>
+          </Stack>
+        </Box>
+      )}
+      <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+        {isAddingNewPlannedHomework ? (
+          <Box>
+            <IconButton
+              color="success"
+              onClick={() => {
+                saveNewPlannedHomeworkEntry();
+                setIsAddingNewPlannedHomework(false);
+              }}
+            >
+              <CheckIcon />
+            </IconButton>
+            <IconButton
+              color="error"
+              onClick={() => setIsAddingNewPlannedHomework(false)}
+            >
+              <CancelIcon />
+            </IconButton>
+          </Box>
+        ) : (
+          <IconButton
+            disabled={isAddingNewPlannedHomework}
+            onClick={() => setIsAddingNewPlannedHomework(true)}
+          >
+            <AddIcon />
+          </IconButton>
+        )}
+      </Box>
+    </Box>
+  );
+};

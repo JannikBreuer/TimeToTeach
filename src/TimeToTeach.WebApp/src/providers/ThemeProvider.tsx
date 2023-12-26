@@ -1,5 +1,5 @@
 import { createTheme, LinkProps } from '@mui/material';
-import { blue } from '@mui/material/colors';
+import { blue, grey } from '@mui/material/colors';
 import { FunctionComponent, PropsWithChildren, useMemo } from 'react';
 import { ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
 
@@ -12,6 +12,9 @@ export const ThemeProvider: FunctionComponent<PropsWithChildren> = ({
     () =>
       createTheme({
         palette: {
+          background: {
+            default: grey[100],
+          },
           primary: {
             main: blue[700],
           },

@@ -1,45 +1,48 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Mvc;
-using TimeToTeach.Core.Entities;
+﻿using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
-using TimeToTeach.WebApi.Models.Dtos.Course;
+using TimeToTeach.Core.Services;
 using TimeToTeach.WebApi.Models.Requests;
+using TimeToTeach.WebApi.Models.Requests.Schedule;
 
 namespace TimeToTeach.WebApi.Controllers;
 
-[Route("api/courses/{courseId}/schedule/{scheduleId}/entries")]
+[Route("api/courses/{courseId}/schedules/{scheduleId}/entries")]
 public class CourseScheduleEntryController : ApiControllerBase
 {
-    private readonly IMapper mapper;
     private readonly ICourseScheduleService courseScheduleService;
 
-    public CourseScheduleEntryController(IMapper mapper, ICourseScheduleService courseScheduleService)
+    public CourseScheduleEntryController(ICourseScheduleService courseScheduleService)
     {
-        this.mapper = mapper;
         this.courseScheduleService = courseScheduleService;
     }
 
-    [HttpGet]
-    public async Task<ActionResult> GetList(Guid scheduleId)
-    {
-        var courseScheduleEntries = await this.courseScheduleService.GetCourseScheduleEntriesAsync(scheduleId);
-
-        return this.Ok(this.mapper.Map<List<CourseScheduleEntryDto>>(courseScheduleEntries));
-    }
-
     [HttpPost]
-    public async Task<ActionResult> Create(Guid scheduleId,  CreateCourseScheduleEntryRequest request)
+    public async Task<ActionResult> Create(Guid scheduleId, [FromBody] CreateCourseScheduleEntriesRequest request)
     {
-        var result = await this.courseScheduleService.CreateCourseScheduleEntryAsync(new CreateCourseScheduleEntry(request.DayOfWeek, request.Hour, request.Cycle, scheduleId));
 
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<CourseScheduleEntry, CourseScheduleEntryDto>));
+        var successParsingDay = Enum.TryParse(request.DayOfWeek, out DayOfWeek dayOfWeek);
+
+        if (!successParsingDay)
+        {
+            return this.BadRequest("Provide a valid day name!");
+        }
+
+        var result = await this.courseScheduleService.CreateCourseScheduleEntriesAsync(new CreateCourseScheduleEntries(dayOfWeek, request.Hours, request.Cycle, scheduleId));
+
+        if (!result.IsSuccess) return this.GetActionResultFromResult(result);
+        
+        // Since you can only create one day per request just return the first entry
+        var scheduleDays = CourseScheduleService.ConvertScheduleEntries(result.Value!);
+
+        return this.Ok(scheduleDays.First());
+
     }
 
-    [HttpDelete("{id:guid}")]
-    public async Task<ActionResult> Delete(Guid id)
+    [HttpDelete]
+    public async Task<ActionResult> Delete(Guid scheduleId, DeleteCourseScheduleDayRequest request)
     {
-        await this.courseScheduleService.DeleteCourseScheduleEntryAsync(this.TeacherUser.Id, id);
+        await this.courseScheduleService.DeleteCourseScheduleDayAsync(this.TeacherUser.Id, scheduleId, request.DayOfWeek, request.Cycle);
 
         return this.NoContent();
     }

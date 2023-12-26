@@ -58,8 +58,8 @@ export const CourseSideBar = () => {
         icon: <BallotIcon />,
       },
       {
-        text: 'Class book',
-        href: `${routes.my.course.classBook}`,
+        text: 'Course book',
+        href: `${routes.my.course.courseBook}`,
         icon: <BookIcon />,
       },
       {

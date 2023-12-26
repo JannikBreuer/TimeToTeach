@@ -4,6 +4,8 @@ using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.WebApi.Models.Dtos.Course;
 using TimeToTeach.WebApi.Models.Requests;
+using TimeToTeach.WebApi.Models.Requests.Course;
+using TimeToTeach.WebApi.Models.Requests.Subject;
 
 namespace TimeToTeach.WebApi.Controllers;
 

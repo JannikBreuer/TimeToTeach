@@ -1,8 +1,7 @@
 import {
-  Backdrop,
   Box,
+  Breakpoint,
   Button,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -11,6 +10,8 @@ import {
 } from '@mui/material';
 import { FunctionComponent, PropsWithChildren } from 'react';
 
+import { BackdropLoadingSpinner } from '../Loading/BackdropLoadingSpinner';
+
 export type SimpleFormDialogProps = {
   onClose: () => void;
   isLoading: boolean;
@@ -18,6 +19,7 @@ export type SimpleFormDialogProps = {
   dialogContentText?: string;
   dialogTitle: string;
   disableSubmitButton?: boolean;
+  maxWidth?: Breakpoint;
 };
 
 export const SimpleFormDialog: FunctionComponent<
@@ -30,10 +32,11 @@ export const SimpleFormDialog: FunctionComponent<
   dialogContentText,
   dialogTitle,
   disableSubmitButton,
+  maxWidth,
 }) => {
   return (
     <>
-      <Dialog fullWidth open onClose={onClose}>
+      <Dialog maxWidth={maxWidth} fullWidth open onClose={onClose}>
         <DialogTitle sx={{ textAlign: 'center' }}>{dialogTitle}</DialogTitle>
         <Box component="form">
           <Box>
@@ -58,9 +61,7 @@ export const SimpleFormDialog: FunctionComponent<
             </DialogActions>
           </Box>
         </Box>
-        <Backdrop open={isLoading}>
-          <CircularProgress />
-        </Backdrop>
+        <BackdropLoadingSpinner isLoading={isLoading} />
       </Dialog>
     </>
   );

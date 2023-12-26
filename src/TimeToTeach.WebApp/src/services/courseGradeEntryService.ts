@@ -1,12 +1,11 @@
-import dayjs, { Dayjs } from 'dayjs';
+import { Dayjs } from 'dayjs';
 
-import { CreateOrUpdateCourseGradeEntryProps } from '../hooks/mutation/CourseGradeEntry/createOrUpdateCourseGradeEntryDto';
 import { UseCourseGradeEntriesProps } from '../hooks/queries/CourseGradeEntry/useCourseGradeEntries';
 import { httpClient } from '../httpClient';
-import { CalculatedGrade } from '../types/my/averageGrade';
-import { CourseGradeEntry } from '../types/my/courseGradeEntry';
-import { GradeSummary } from '../types/my/gradeSummary';
-import { GradeType } from '../types/my/gradeType';
+import { CalculatedGrade } from '../types/my/grade/averageGrade';
+import { CourseGradeEntry } from '../types/my/grade/courseGradeEntry';
+import { GradeSummary } from '../types/my/grade/gradeSummary';
+import { GradeType } from '../types/my/grade/gradeType';
 
 export function getCourseGradeEntries(request: UseCourseGradeEntriesProps) {
   return httpClient.get<CourseGradeEntry[]>(

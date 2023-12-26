@@ -2,7 +2,7 @@ import { QueryFunction, useQuery } from '@tanstack/react-query';
 import { Dayjs } from 'dayjs';
 
 import * as courseGradeEntryService from '../../../services/courseGradeEntryService';
-import { GradeSummary } from '../../../types/my/gradeSummary';
+import { GradeSummary } from '../../../types/my/grade/gradeSummary';
 
 export type UseGradeSummariesProps = {
   courseId: string;

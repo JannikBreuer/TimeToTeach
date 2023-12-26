@@ -5,10 +5,10 @@ import {
   NOTIFICATION_TYPE,
   useNotification,
 } from '../../../providers/NotificationContext';
-import { StudentWithClassNames } from '../../../types/my/studentWithClassNames';
-import { CreateOrUpdateStudent } from '../../../types/my/createOrUpdateStudent';
+import { StudentWithClassNames } from '../../../types/my/student/studentWithClassNames';
+import { CreateOrUpdateStudent } from '../../../types/my/student/createOrUpdateStudent';
 import { useUpdateStudent } from '../../../hooks/mutation/Student/useUpdateStudent';
-import { ClassGeneralInfo } from '../../../types/my/classGeneralInfo';
+import { ClassGeneralInfo } from '../../../types/my/class/classGeneralInfo';
 
 import { CreateEditStudentDialog } from './CreateEditStudentDialog';
 

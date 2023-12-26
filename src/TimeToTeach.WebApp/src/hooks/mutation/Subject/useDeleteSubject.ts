@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import * as subjectApi from '../../../services/subjectService';
-import { Subject } from '../../../types/my/subject';
+import { Subject } from '../../../types/my/subject/subject';
 
 type DeleteSubjectProps = {
   subjectName: string;
@@ -25,7 +25,7 @@ export const useDeleteSubject = (props?: useDeleteSubjectProps) => {
         props.onSuccessCallback();
       }
 
-      queryClient.invalidateQueries({
+      queryClient.removeQueries({
         queryKey: ['subjectByName', { subjectName: request.subjectName }],
       });
 

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import * as subjectApi from '../../../services/subjectService';
-import { Subject } from '../../../types/my/subject';
+import { Subject } from '../../../types/my/subject/subject';
 
 export type CreateSubjectProps = {
   name: string;

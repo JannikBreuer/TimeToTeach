@@ -12,7 +12,7 @@ public interface IUnitOfWork
     ISubjectRepository SubjectRepository { get; }
     IStudentRepository StudentRepository { get; }
     ICourseRepository CourseRepository { get; }
-    ISchoolHourRepository SchoolHourRepository { get; }
+    ICourseBookEntryRepository CourseBookEntryRepository { get; }
     IHomeworkRepository HomeworkRepository { get; }
     ICourseScheduleEntryRepository CourseScheduleEntryRepository { get; }
     ICourseScheduleRepository CourseScheduleRepository { get; }

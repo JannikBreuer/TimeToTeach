@@ -2,9 +2,9 @@ import { CreateClassProps } from '../hooks/mutation/Class/useCreateClass';
 import { DeleteClassProps } from '../hooks/mutation/Class/useDeleteClass';
 import { UpdateClassProps } from '../hooks/mutation/Class/useUpdateClass';
 import { httpClient } from '../httpClient';
-import { ClassDetail } from '../types/my/class';
-import { ClassWithStudents } from '../types/my/classWithStudents';
-import { Student } from '../types/my/student';
+import { ClassDetail } from '../types/my/class/class';
+import { ClassWithStudents } from '../types/my/class/classWithStudents';
+import { Student } from '../types/my/student/student';
 
 const classBaseUrl = '/classes';
 

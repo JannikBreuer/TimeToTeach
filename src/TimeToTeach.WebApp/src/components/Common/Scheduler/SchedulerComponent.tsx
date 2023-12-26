@@ -6,33 +6,32 @@ import {
   TableHead,
   TableRow,
   Typography,
-  alpha,
   useTheme,
 } from '@mui/material';
 import { grey } from '@mui/material/colors';
-import dayjs, { Dayjs } from 'dayjs';
-import { useEffect } from 'react';
+import { Dayjs } from 'dayjs';
 
-import { getWeekDays } from './DateHelper';
+import { SchoolHoursCount as SchoolHoursCount } from '../../../constants/SchoolHours';
+
 import { Navigation } from './Navigation';
 import { useScheduler } from './SchedulerContext';
+import { ContentCell } from './ContentCell';
+
+export const cellStyles = {
+  borderBottom: '1px solid',
+  borderLeft: '1px solid',
+  borderColor: grey[300],
+};
 
 export const SchedulerComponent = () => {
-  const { schoolHourRowCount, weekDays } = useScheduler();
+  const { weekDays, scheduleEvents } = useScheduler();
 
   const theme = useTheme();
 
-  const cellStyles = {
-    borderBottom: '1px solid',
-    borderLeft: '1px solid',
-    borderColor: grey[300],
-  };
-
-  const contentCellStyles = {
-    cursor: 'pointer',
-    '&:hover': {
-      background: alpha(theme.palette.primary.main, 0.1),
-    },
+  const getCellEvent = (day: Dayjs, hour: number) => {
+    // This is not performant if the list is big. We maybe should load a range of events in the background so
+    // that we don't have to load all events
+    return scheduleEvents.find((x) => x.day.isSame(day) && x.hour === hour);
   };
 
   const renderHeader = () => {
@@ -57,32 +56,27 @@ export const SchedulerComponent = () => {
     );
   };
 
-  const rowCells = (day: Dayjs) => {
-    const cells = [];
-
-    for (let index = 0; index < schoolHourRowCount; index++) {
-      cells.push(
-        <TableCell
-          key={`${day}-${index}-cell`}
-          sx={{ ...cellStyles, ...contentCellStyles }}
-        >
-          {/* Todo: Render the entered event */}
-        </TableCell>,
-      );
-    }
-
-    return cells;
+  const rowCells = (hour: number) => {
+    return weekDays.map((day) => (
+      <ContentCell
+        key={`${day}-${hour}-cell`}
+        cellEvent={getCellEvent(day, hour)}
+        day={day}
+        hour={hour}
+      />
+    ));
   };
 
   const renderRows = () => {
+    // Render hour and week rows.
     return (
       <TableBody>
-        {weekDays.map((day) => (
-          <TableRow key={`${day.day()}-row`}>
+        {[...Array(SchoolHoursCount)].map((_, index) => (
+          <TableRow key={`${index + 1}-row`}>
             <TableCell>
-              <Typography variant="subtitle2">{day.day()}</Typography>
+              <Typography variant="subtitle2">{index + 1}</Typography>
             </TableCell>
-            {rowCells(day)}
+            {rowCells(index + 1)}
           </TableRow>
         ))}
       </TableBody>

@@ -10,6 +10,7 @@ import {
 import { routes } from '../../../routes';
 import { useAuthentication } from '../../../providers/AuthenticationContext';
 import { useSignOut } from '../../../hooks/mutation/useSignOut';
+import { BackdropLoadingSpinner } from '../Loading/BackdropLoadingSpinner';
 
 export const Header = () => {
   const { userProfile } = useAuthentication();
@@ -59,9 +60,7 @@ export const Header = () => {
           </Box>
         </Toolbar>
       </AppBar>
-      <Backdrop open={isLoading}>
-        <CircularProgress />
-      </Backdrop>
+      <BackdropLoadingSpinner isLoading={isLoading} />
     </>
   );
 };

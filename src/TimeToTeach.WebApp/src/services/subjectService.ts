@@ -1,6 +1,6 @@
 import { RenameSubjectProps } from '../hooks/mutation/Subject/useRenameSubject';
 import { httpClient } from '../httpClient';
-import { Subject } from '../types/my/subject';
+import { Subject } from '../types/my/subject/subject';
 
 const subjectBaseUrl = '/subjects';
 

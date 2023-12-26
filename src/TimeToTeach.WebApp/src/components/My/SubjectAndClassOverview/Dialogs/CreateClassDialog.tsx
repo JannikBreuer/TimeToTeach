@@ -6,12 +6,13 @@ import { MultiAutoComplete } from '../../../Common/Autocomplete/MultiAutoComplet
 import { SimpleFormDialog } from '../../../Common/Dialog/SimpleFormDialog';
 import { useCreateClass } from '../../../../hooks/mutation/Class/useCreateClass';
 import { useDialog } from '../../../../providers/DialogContext';
-import { GradeWeight } from '../../../../types/my/gradeWeight';
+import { GradeWeight } from '../../../../types/my/grade/gradeWeight';
 import { CreateOrEditClassFormProps } from '../CreateOrEditClassFormProps';
 import { GradeWeightSliders } from '../GradeWeightSliders';
-import { Student } from '../../../../types/my/student';
-import { StudentWithClassNames } from '../../../../types/my/studentWithClassNames';
-import { GradeType } from '../../../../types/my/gradeType';
+import { Student } from '../../../../types/my/student/student';
+import { StudentWithClassNames } from '../../../../types/my/student/studentWithClassNames';
+import { GradeType } from '../../../../types/my/grade/gradeType';
+import { getStudentNameLabel } from '../../../../helpers/studentHelper';
 
 type CreateClassDialogProps = {
   existingClassNames: string[];
@@ -119,7 +120,7 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
           )}
         </Box>
         <MultiAutoComplete
-          getLabel={(student) => `${student.lastName}, ${student.firstName}`}
+          getLabel={(student) => getStudentNameLabel(student)}
           items={existingStudents}
           labelText="Students"
           placeholderText="Select students"

@@ -9,10 +9,10 @@ public class StudentAttendanceConfiguration : IEntityTypeConfiguration<StudentAt
 
     public void Configure(EntityTypeBuilder<StudentAttendance> builder)
     {
-        builder.HasKey(x => new { x.StudentId, x.SchoolHourId });
+        builder.HasKey(x => new { x.StudentId, SchoolHourId = x.CourseBookEntryId });
 
         builder.HasOne<Student>(x => x.Student).WithMany(x => x.StudentAttendances);
 
-        builder.HasOne<SchoolHour>(x => x.SchoolHour).WithMany(x => x.StudentAttendances);
+        builder.HasOne<CourseBookEntry>(x => x.CourseBookEntry).WithMany(x => x.StudentAttendances);
     }
 }

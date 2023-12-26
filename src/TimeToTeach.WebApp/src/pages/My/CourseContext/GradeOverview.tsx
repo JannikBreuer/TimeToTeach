@@ -4,7 +4,7 @@ import dayjs, { Dayjs } from 'dayjs';
 
 import { useStudentsByClass } from '../../../hooks/queries/Student/useStudentsByClass';
 import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
-import { GradeType } from '../../../types/my/gradeType';
+import { GradeType } from '../../../types/my/grade/gradeType';
 import { useCourse } from '../../../providers/CourseContext';
 import { GradeGrid } from '../../../components/My/GradeOverview/GradeGrid';
 import {

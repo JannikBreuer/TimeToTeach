@@ -12,4 +12,6 @@ public interface ICourseRepository : IBaseRepository<Course>
     Task<Course?> FindIncludeClassAndSubjectAsync(Expression<Func<Course, bool>> expression, bool asNoTracking);
 
     Task<Course?> FindIncludeScheduleAsync(Expression<Func<Course, bool>> expression, bool asNoTracking);
+
+    Task<Course?> FindIncludeClassWithStudents(Expression<Func<Course, bool>> expression);
 }

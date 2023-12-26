@@ -36,7 +36,7 @@ public static class DependencyInjectionConfiguration
 
         services.AddScoped<IHomeworkRepository, HomeworkRepository>();
 
-        services.AddScoped<ISchoolHourRepository, SchoolHourRepository>();
+        services.AddScoped<ICourseBookEntryRepository, CourseBookEntryRepository>();
 
         services.AddScoped<ITeacherRepository, TeacherRepository>();
 
@@ -65,13 +65,15 @@ public static class DependencyInjectionConfiguration
     {
         services.AddScoped<IAuthenticationService, AuthenticationService>();
 
-        services.AddScoped<ISchoolHourService, SchoolHourService>();
+        services.AddScoped<IHomeworkService, HomeworkService>();
 
         services.AddScoped<ISubjectService, SubjectService>();
 
         services.AddScoped<ITeacherService, TeacherService>();
 
         services.AddScoped<IClassService, ClassService>();
+
+        services.AddScoped<ICourseBookEntryService, CourseBookEntryService>();
 
         services.AddScoped<IStudentService, StudentService>();
 

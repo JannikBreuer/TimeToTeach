@@ -1,7 +1,7 @@
 import { QueryFunction, useQuery } from '@tanstack/react-query';
 
 import * as subjectApi from '../../../services/subjectService';
-import { Subject } from '../../../types/my/subject';
+import { Subject } from '../../../types/my/subject/subject';
 
 const fetchSubjects: QueryFunction<Subject[]> = async () => {
   const { data } = await subjectApi.getSubjects();

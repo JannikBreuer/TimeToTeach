@@ -5,6 +5,7 @@ using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
 using TimeToTeach.WebApi.Models.Dtos.Grade;
 using TimeToTeach.WebApi.Models.Requests;
+using TimeToTeach.WebApi.Models.Requests.Grade;
 
 namespace TimeToTeach.WebApi.Controllers;
 

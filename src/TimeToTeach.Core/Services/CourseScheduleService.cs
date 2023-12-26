@@ -14,20 +14,28 @@ public class CourseScheduleService : ICourseScheduleService
         this.unitOfWork = unitOfWork;
     }
     
-    public async Task<List<CourseScheduleEntry>> GetCourseScheduleEntriesAsync(Guid courseScheduleId)
-    {
-        // Todo: Maybe add teacher Id to filter --> Have to join two or three tables to get it...
-        return await this.unitOfWork.CourseScheduleEntryRepository
-            .FindMultipleAsync(x =>  x.CourseScheduleId == courseScheduleId, asNoTracking: true);
-    }
-
-    public async Task<CourseSchedule?> FindCourseScheduleAsync(Guid teacherId, Guid courseId)
+    public async Task<CourseSchedule?> FindCourseScheduleAsync(Guid teacherId, Guid scheduleId)
     {
         return await this.unitOfWork.CourseScheduleRepository
-            .FindIncludeCourseScheduleEntriesAsync(x => x.Course.TeacherId == teacherId && x.CourseId == courseId, asNoTracking: true);
+            .FindIncludeCourseScheduleEntriesAsync(x => x.Course.TeacherId == teacherId && x.Id == scheduleId, asNoTracking: true);
     }
 
-    public async Task<Result<CourseSchedule>> CreateCourseSchedule(Guid teacherId, Guid courseId, DateOnly startDate)
+    public async Task<CourseSchedule> GetOrCreateCoursesScheduleAsync(Guid teacherId, Guid courseId, bool multiWeekSchedule)
+    {
+        var courseSchedule = await this.unitOfWork.CourseScheduleRepository.FindIncludeCourseScheduleEntriesAsync(x => x.Course.TeacherId == teacherId && x.CourseId == courseId && x.IsMultiWeek == multiWeekSchedule, true);
+
+        return courseSchedule ?? (await this.CreateCourseScheduleAsync(teacherId, courseId, DateOnly.FromDateTime(DateTime.UtcNow), multiWeekSchedule, false)).Value!;
+    }
+
+    public async Task<CourseSchedule> GetActiveCourseScheduleOrCreateAsync(Guid teacherId, Guid courseId)
+    {
+        var activeCourseSchedule = await this.unitOfWork.CourseScheduleRepository.FindIncludeCourseScheduleEntriesAsync(
+            x => x.CourseId == courseId &&x.Course.TeacherId == teacherId && x.IsActive, true);
+
+        return activeCourseSchedule ?? (await this.CreateCourseScheduleAsync(teacherId, courseId, DateOnly.FromDateTime(DateTime.UtcNow), false, true)).Value!;
+    }
+
+    public async Task<Result<CourseSchedule>> CreateCourseScheduleAsync(Guid teacherId, Guid courseId, DateOnly startDate, bool multiWeekSchedule, bool isActive)
     {
         var existingCourse = await this.unitOfWork.CourseRepository.FindIncludeScheduleAsync(x => x.TeacherId == teacherId && x.Id == courseId, asNoTracking: true);
         
@@ -36,7 +44,7 @@ public class CourseScheduleService : ICourseScheduleService
             return new Result<CourseSchedule>(ResultStatus.Invalid, $"Couldn't find the course with the id '{courseId}'.");
         }
 
-        if (existingCourse.CourseSchedule != null)
+        if (existingCourse.CourseSchedules != null)
         {
             return new Result<CourseSchedule>(ResultStatus.Conflict,
                 $"A course schedule for the course with the id '{courseId}' already exist.");  
@@ -45,7 +53,9 @@ public class CourseScheduleService : ICourseScheduleService
         var newCourseSchedule = new CourseSchedule
         {
             StartDate = startDate,
-            CourseId = courseId
+            CourseId = courseId,
+            IsActive = isActive,
+            IsMultiWeek = multiWeekSchedule
         };
 
         var newEntry = await this.unitOfWork.CourseScheduleRepository.AddAsync(newCourseSchedule);
@@ -55,48 +65,109 @@ public class CourseScheduleService : ICourseScheduleService
         return new Result<CourseSchedule>(newEntry);
     }
 
-    public async Task<Result<CourseScheduleEntry>> CreateCourseScheduleEntryAsync(CreateCourseScheduleEntry request)
+    public async Task<Result<List<CourseScheduleEntry>>> CreateCourseScheduleEntriesAsync(CreateCourseScheduleEntries request)
     {
-        var existingCourseSchedule = await this.unitOfWork.CourseScheduleRepository.FindAsync(x => x.Id == request.CourseScheduleId, true);
+        var existingCourseSchedule = await this.unitOfWork.CourseScheduleRepository.FindAsync(x => x.Id == request.ScheduleId, true);
 
         if (existingCourseSchedule == null)
         {
-            return new Result<CourseScheduleEntry>(ResultStatus.Invalid, $"Couldn't find the course schedule entry with the id '{request.CourseScheduleId}'.");
+            return new Result<List<CourseScheduleEntry>>(ResultStatus.Invalid, $"Couldn't find the course schedule with the id '{request.ScheduleId}'.");
         }
         
-        var existingScheduleEntry = await this.unitOfWork.CourseScheduleEntryRepository
-            .FindAsync(x => x.CourseScheduleId == request.CourseScheduleId && x.Cycle == request.Cycle && x.Hour == request.Hour && x.DayOfWeek == request.DayOfWeek, asNoTracking: true);
+        var existingScheduleEntries = await this.unitOfWork.CourseScheduleEntryRepository
+            .FindMultipleAsync(x => x.CourseScheduleId == request.ScheduleId && x.Cycle == request.Cycle && x.DayOfWeek == request.DayOfWeek && request.Hours.Contains(x.Hour), asNoTracking: true);
 
-        if (existingScheduleEntry != null)
+        if (existingScheduleEntries.Any())
         {
-            return new Result<CourseScheduleEntry>(ResultStatus.Conflict,
-                $"A course schedule entry  for the day '{existingScheduleEntry.DayOfWeek.ToString()}', the hour '{existingScheduleEntry.Hour}' and the cycle '{existingScheduleEntry.Cycle}' already exist.");
+            return new Result<List<CourseScheduleEntry>>(ResultStatus.Conflict,
+                $"A course schedule entry  for the day '{request.DayOfWeek}', the cycle '{request.Cycle}' already exist.");
         }
 
-        var newCourseScheduleEntry = new CourseScheduleEntry
-        {
-            CourseScheduleId = request.CourseScheduleId,
-            DayOfWeek = request.DayOfWeek,
-            Hour = request.Hour,
-            Cycle = request.Cycle
-        };
+        var newCourseScheduleEntries = request.Hours.Select(x => 
+            new CourseScheduleEntry
+            {
+                CourseScheduleId = existingCourseSchedule.Id,
+                DayOfWeek = request.DayOfWeek,
+                Hour = x,
+                Cycle = request.Cycle
+            }).ToList();
 
-        var newEntry = await this.unitOfWork.CourseScheduleEntryRepository.AddAsync(newCourseScheduleEntry);
+        var newEntries = await this.unitOfWork.CourseScheduleEntryRepository.AddRangeAsync(newCourseScheduleEntries);
 
         await this.unitOfWork.SaveChangesAsync();
         
-        return new Result<CourseScheduleEntry>(newEntry);
+        return new Result<List<CourseScheduleEntry>>(newEntries);
     }
 
-    public async Task DeleteCourseScheduleEntryAsync(Guid teacherId, Guid courseScheduleEntryId)
+    public async Task DeleteCourseScheduleDayAsync(Guid teacherId, Guid scheduleId, DayOfWeek dayOfWeek, int? cycle)
     {
-        await this.unitOfWork.CourseScheduleEntryRepository.DeleteWhereAsync(x => x.Id == courseScheduleEntryId && x.CourseSchedule.Course.TeacherId == teacherId);
+        await this.unitOfWork.CourseScheduleEntryRepository.DeleteWhereAsync(x => x.CourseSchedule.Course.TeacherId == teacherId && x.CourseScheduleId == scheduleId && x.DayOfWeek == dayOfWeek && x.Cycle == cycle);
 
         await this.unitOfWork.SaveChangesAsync();
     }
 
-    public async Task DeleteCourseScheduleAsync(Guid teacherId, Guid courseId)
+    public async Task<Result<CourseSchedule>> UpdateCourseScheduleStartDateAsync(Guid teacherId, Guid scheduleId, DateOnly updatedDate)
     {
-        await this.unitOfWork.CourseScheduleRepository.DeleteWhereAsync(x => x.Course.TeacherId == teacherId && x.CourseId == courseId);
+        var existingCourseSchedule = await this.unitOfWork.CourseScheduleRepository.FindAsync(x => x.Id == scheduleId && x.Course.TeacherId == teacherId, false);
+
+        if(existingCourseSchedule is null)
+        {
+            return new Result<CourseSchedule>(ResultStatus.NotFound, $"Couldn't find a schedule with the id '{scheduleId}'.");
+        }
+
+        existingCourseSchedule.StartDate = updatedDate;
+
+        await this.unitOfWork.SaveChangesAsync();
+
+        return new Result<CourseSchedule>(existingCourseSchedule);
+    }
+
+    public async Task<Result<CourseSchedule>> UpdateCourseScheduleStatusAsync(Guid teacherId, Guid scheduleId, bool newStatus)
+    {
+        var existingCourseSchedules = await this.unitOfWork.CourseScheduleRepository.FindMultipleAsync(x => x.Id == scheduleId && x.Course.TeacherId == teacherId, false);
+
+        var courseScheduleToUpdate = existingCourseSchedules.SingleOrDefault(x => x.Id == scheduleId);
+        
+        if(courseScheduleToUpdate is null)
+        {
+            return new Result<CourseSchedule>(ResultStatus.NotFound, $"Couldn't find a schedule with the id '{scheduleId}'.");
+        }
+        
+        courseScheduleToUpdate.IsActive = newStatus;
+
+        var otherSchedule = existingCourseSchedules.SingleOrDefault(x => x.Id != scheduleId);
+
+        if (otherSchedule is not null)
+        {
+            otherSchedule.IsActive = !newStatus;
+        }
+        
+        await this.unitOfWork.SaveChangesAsync();
+
+        return new Result<CourseSchedule>(courseScheduleToUpdate);
+    }
+
+    public async Task DeleteCourseScheduleAsync(Guid teacherId, Guid scheduleId)
+    {
+        await this.unitOfWork.CourseScheduleRepository.DeleteWhereAsync(x => x.Course.TeacherId == teacherId && x.Id == scheduleId);
+    }
+
+    public static List<ScheduleDay> ConvertScheduleEntries(List<CourseScheduleEntry> scheduleEntries) 
+    {
+        if (scheduleEntries is null || scheduleEntries.Count == 0)
+        {
+            return new List<ScheduleDay>();
+        }
+        
+        var groupedEntries = scheduleEntries
+            .GroupBy(entry => new { entry.DayOfWeek, entry.Cycle })
+            .Select(group => new
+            {
+                group.Key.DayOfWeek,
+                group.Key.Cycle,
+                Hours = group.Select(entry => entry.Hour).ToArray(),
+            });
+
+        return groupedEntries.Select(group => new ScheduleDay(group.Hours, group.DayOfWeek, group.Cycle)).ToList();
     }
 }

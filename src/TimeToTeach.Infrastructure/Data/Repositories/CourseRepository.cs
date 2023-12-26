@@ -30,4 +30,12 @@ public class CourseRepository : BaseRepository<Course>, ICourseRepository
     {
         return await this.GetQueryable(asNoTracking).Include(x => x.Class).FirstOrDefaultAsync(expression);
     }
+
+    public async Task<Course?> FindIncludeClassWithStudents(Expression<Func<Course, bool>> expression)
+    {
+        return await this.GetQueryable(true)
+            .Include(x => x.Class)
+            .ThenInclude(c => c.Students)
+            .FirstOrDefaultAsync();
+    }
 }

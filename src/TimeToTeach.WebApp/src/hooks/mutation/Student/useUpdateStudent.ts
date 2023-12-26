@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import * as studentApi from '../../../services/studentService';
-import { StudentWithClassNames } from '../../../types/my/studentWithClassNames';
+import { StudentWithClassNames } from '../../../types/my/student/studentWithClassNames';
 
 export type UpdateStudentProps = {
   id: string;

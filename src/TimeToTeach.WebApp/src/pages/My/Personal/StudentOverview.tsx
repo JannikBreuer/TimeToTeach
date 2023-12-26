@@ -1,11 +1,11 @@
-import { Box, Button, Skeleton, Typography } from '@mui/material';
+import { Box, Button, IconButton, Skeleton, Typography } from '@mui/material';
 import {
   GridColDef,
-  GridRowParams,
   GridRowSelectionModel,
   GridValueGetterParams,
 } from '@mui/x-data-grid';
 import AddIcon from '@mui/icons-material/Add';
+import EditIcon from '@mui/icons-material/Edit';
 import { useForm } from 'react-hook-form';
 import { Dayjs } from 'dayjs';
 
@@ -18,6 +18,7 @@ import { useStudents } from '../../../hooks/queries/Student/useStudents';
 import { EditStudentDialog } from '../../../components/My/StudentOverview/EditStudentDialog';
 import { useDeleteStudents } from '../../../hooks/mutation/Student/useDeleteStudents';
 import { SimpleFormDialog } from '../../../components/Common/Dialog/SimpleFormDialog';
+import { BackdropLoadingSpinner } from '../../../components/Common/Loading/BackdropLoadingSpinner';
 
 export const StudentOverview = () => {
   const {
@@ -42,6 +43,18 @@ export const StudentOverview = () => {
         closeDialog();
       },
     });
+
+  const openEditDialog = (studentId: string) => {
+    // open modal
+    setDialog({
+      dialogComponent: EditStudentDialog,
+      params: {
+        existingClasses: classes,
+        existingStudents: students,
+        currentEditStudent: students?.filter((s) => s.id == studentId)[0],
+      },
+    });
+  };
 
   const columns: GridColDef[] = [
     {
@@ -81,25 +94,30 @@ export const StudentOverview = () => {
         params.row.classes.join(', '),
       minWidth: 200,
     },
-  ];
-
-  const handleRowClicked = (params: GridRowParams) => {
-    // open modal
-    setDialog({
-      dialogComponent: EditStudentDialog,
-      params: {
-        existingClasses: classes,
-        existingStudents: students,
-        currentEditStudent: students?.filter((s) => s.id == params.row.id)[0],
+    {
+      field: 'edit',
+      headerName: '',
+      sortable: false,
+      renderCell: (params) => {
+        return (
+          <IconButton
+            onClick={(e) => {
+              e.stopPropagation();
+              openEditDialog(params.row.id);
+            }}
+          >
+            <EditIcon />
+          </IconButton>
+        );
       },
-    });
-  };
+    },
+  ];
 
   const handleDeleteClicked = (selectedRows: GridRowSelectionModel) => {
     setDialog({
       dialogComponent: SimpleFormDialog,
       params: {
-        isLoading: isDeletingStudents,
+        isLoading: false,
         onSubmit: handleSubmit(() => {
           deleteStudents({ studentIds: selectedRows as string[] });
         }),
@@ -142,10 +160,10 @@ export const StudentOverview = () => {
             columns={columns}
             rows={students}
             onDelete={handleDeleteClicked}
-            onRowDoubleClick={handleRowClicked}
           />
         </Box>
       )}
+      <BackdropLoadingSpinner isLoading={isDeletingStudents} />
     </PersonalContainer>
   );
 };

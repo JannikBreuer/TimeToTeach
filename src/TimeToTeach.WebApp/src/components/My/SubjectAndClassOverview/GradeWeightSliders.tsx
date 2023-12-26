@@ -3,7 +3,7 @@ import { Control, Controller, UseFormWatch } from 'react-hook-form';
 import { FunctionComponent } from 'react';
 
 import { getEnumValues } from '../../../helpers/enumHelper';
-import { GradeType } from '../../../types/my/gradeType';
+import { GradeType } from '../../../types/my/grade/gradeType';
 import { validateGradeWeights } from '../../../helpers/gradeWeightValidator';
 
 import { CreateOrEditClassFormProps } from './CreateOrEditClassFormProps';

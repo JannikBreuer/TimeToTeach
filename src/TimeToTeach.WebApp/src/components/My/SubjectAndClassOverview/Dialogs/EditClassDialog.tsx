@@ -6,13 +6,13 @@ import { useUpdateClass } from '../../../../hooks/mutation/Class/useUpdateClass'
 import { useDialog } from '../../../../providers/DialogContext';
 import { SimpleFormDialog } from '../../../Common/Dialog/SimpleFormDialog';
 import { MultiAutoComplete } from '../../../Common/Autocomplete/MultiAutoComplete';
-import { GradeWeight } from '../../../../types/my/gradeWeight';
-import { ClassDetail } from '../../../../types/my/class';
+import { GradeWeight } from '../../../../types/my/grade/gradeWeight';
+import { ClassDetail } from '../../../../types/my/class/class';
 import { CreateOrEditClassFormProps } from '../CreateOrEditClassFormProps';
 import { GradeWeightSliders } from '../GradeWeightSliders';
-import { StudentWithClassNames } from '../../../../types/my/studentWithClassNames';
-import { ClassGeneralInfo } from '../../../../types/my/classGeneralInfo';
-import { GradeType } from '../../../../types/my/gradeType';
+import { StudentWithClassNames } from '../../../../types/my/student/studentWithClassNames';
+import { ClassGeneralInfo } from '../../../../types/my/class/classGeneralInfo';
+import { GradeType } from '../../../../types/my/grade/gradeType';
 
 type EditClassDialogProps = {
   editClass: ClassDetail;
