@@ -6,5 +6,5 @@ public class ClassGeneralInfoDto
 
     public DateTime CreatedAt { get; set; }
 
-    public Guid Id { get; set; }
+    public int Id { get; set; }
 }

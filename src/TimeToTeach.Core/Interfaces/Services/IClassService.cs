@@ -1,19 +1,20 @@
 ﻿using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Models;
+using TimeToTeach.Core.Models.Class;
 
 namespace TimeToTeach.Core.Interfaces.Services;
 
 public interface IClassService
 {
-    Task<Result<IList<Class>>> GetList(Guid teacherId);
+    Task<Result<IList<Class>>> GetList(int teacherId);
 
-    Task<Result<Class>> GetByNameAsync(string className, Guid teacherId);
+    Task<Result<Class>> GetByNameAsync(string className, int teacherId);
 
-    Task<Result<Class>> CreateAsync(string name, Guid teacherId, IList<string> subjectNames, IList<GradeWeightModel> gradeWeights, IList<Guid> studentIds);
+    Task<Result<Class>> CreateAsync(string name, int teacherId, IList<string> subjectNames, IList<GradeWeightModel> gradeWeights, IList<int> studentIds);
 
-    Task DeleteAsync(string name, Guid teacherId);
+    Task DeleteAsync(string name, int teacherId);
     
     Task<Result<Class>> UpdateClassAsync(UpdateClass request);
 
-    Task<Result<IList<Student>>> GetStudentsFromClass(string className, Guid teacherId);
+    Task<Result<IList<Student>>> GetStudentsFromClass(string className, int teacherId);
 }

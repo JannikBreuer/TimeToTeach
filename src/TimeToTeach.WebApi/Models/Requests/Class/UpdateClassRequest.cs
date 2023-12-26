@@ -7,7 +7,7 @@ public record UpdateClassRequest
 {
     [Required] public string NewName { get; set; } = null!;
 
-    public IList<Guid> StudentIds { get; set; } = new List<Guid>();
+    public IList<int> StudentIds { get; set; } = new List<int>();
 
     [Required] public IList<GradeWeightDto> GradeWeights { get; set; } = null!;
 }

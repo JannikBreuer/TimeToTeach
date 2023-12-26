@@ -6,7 +6,7 @@ public class Class : BaseEntity
 
     public IList<Student> Students { get; set; } = null!;
     
-    public Guid TeacherId { get; set; }
+    public int TeacherId { get; set; }
 
     public Teacher Teacher { get; set; } = null!;
     

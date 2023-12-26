@@ -9,7 +9,7 @@ namespace TimeToTeach.WebApi.Controllers
         private readonly IHomeworkService homeworkService = homeworkService;
 
         [HttpGet("duehomeworks")]
-        public async Task<ActionResult> GetDueHomeworks(Guid courseId, int hour, DateOnly date)
+        public async Task<ActionResult> GetDueHomeworks(int courseId, int hour, DateOnly date)
         {   
             return this.Ok(await homeworkService.GetDueHomeworksAsync(courseId, date, hour, true));
         }

@@ -2,6 +2,7 @@
 using TimeToTeach.Core.Interfaces;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
+using TimeToTeach.Core.Models.Schedule;
 
 namespace TimeToTeach.Core.Services;
 
@@ -14,20 +15,20 @@ public class CourseScheduleService : ICourseScheduleService
         this.unitOfWork = unitOfWork;
     }
     
-    public async Task<CourseSchedule?> FindCourseScheduleAsync(Guid teacherId, Guid scheduleId)
+    public async Task<CourseSchedule?> FindCourseScheduleAsync(int teacherId, int scheduleId)
     {
         return await this.unitOfWork.CourseScheduleRepository
             .FindIncludeCourseScheduleEntriesAsync(x => x.Course.TeacherId == teacherId && x.Id == scheduleId, asNoTracking: true);
     }
 
-    public async Task<CourseSchedule> GetOrCreateCoursesScheduleAsync(Guid teacherId, Guid courseId, bool multiWeekSchedule)
+    public async Task<CourseSchedule> GetOrCreateCoursesScheduleAsync(int teacherId, int courseId, bool multiWeekSchedule)
     {
         var courseSchedule = await this.unitOfWork.CourseScheduleRepository.FindIncludeCourseScheduleEntriesAsync(x => x.Course.TeacherId == teacherId && x.CourseId == courseId && x.IsMultiWeek == multiWeekSchedule, true);
 
         return courseSchedule ?? (await this.CreateCourseScheduleAsync(teacherId, courseId, DateOnly.FromDateTime(DateTime.UtcNow), multiWeekSchedule, false)).Value!;
     }
 
-    public async Task<CourseSchedule> GetActiveCourseScheduleOrCreateAsync(Guid teacherId, Guid courseId)
+    public async Task<CourseSchedule> GetActiveCourseScheduleOrCreateAsync(int teacherId, int courseId)
     {
         var activeCourseSchedule = await this.unitOfWork.CourseScheduleRepository.FindIncludeCourseScheduleEntriesAsync(
             x => x.CourseId == courseId &&x.Course.TeacherId == teacherId && x.IsActive, true);
@@ -35,7 +36,7 @@ public class CourseScheduleService : ICourseScheduleService
         return activeCourseSchedule ?? (await this.CreateCourseScheduleAsync(teacherId, courseId, DateOnly.FromDateTime(DateTime.UtcNow), false, true)).Value!;
     }
 
-    public async Task<Result<CourseSchedule>> CreateCourseScheduleAsync(Guid teacherId, Guid courseId, DateOnly startDate, bool multiWeekSchedule, bool isActive)
+    public async Task<Result<CourseSchedule>> CreateCourseScheduleAsync(int teacherId, int courseId, DateOnly startDate, bool multiWeekSchedule, bool isActive)
     {
         var existingCourse = await this.unitOfWork.CourseRepository.FindIncludeScheduleAsync(x => x.TeacherId == teacherId && x.Id == courseId, asNoTracking: true);
         
@@ -99,14 +100,14 @@ public class CourseScheduleService : ICourseScheduleService
         return new Result<List<CourseScheduleEntry>>(newEntries);
     }
 
-    public async Task DeleteCourseScheduleDayAsync(Guid teacherId, Guid scheduleId, DayOfWeek dayOfWeek, int? cycle)
+    public async Task DeleteCourseScheduleDayAsync(int teacherId, int scheduleId, DayOfWeek dayOfWeek, int? cycle)
     {
         await this.unitOfWork.CourseScheduleEntryRepository.DeleteWhereAsync(x => x.CourseSchedule.Course.TeacherId == teacherId && x.CourseScheduleId == scheduleId && x.DayOfWeek == dayOfWeek && x.Cycle == cycle);
 
         await this.unitOfWork.SaveChangesAsync();
     }
 
-    public async Task<Result<CourseSchedule>> UpdateCourseScheduleStartDateAsync(Guid teacherId, Guid scheduleId, DateOnly updatedDate)
+    public async Task<Result<CourseSchedule>> UpdateCourseScheduleStartDateAsync(int teacherId, int scheduleId, DateOnly updatedDate)
     {
         var existingCourseSchedule = await this.unitOfWork.CourseScheduleRepository.FindAsync(x => x.Id == scheduleId && x.Course.TeacherId == teacherId, false);
 
@@ -122,7 +123,7 @@ public class CourseScheduleService : ICourseScheduleService
         return new Result<CourseSchedule>(existingCourseSchedule);
     }
 
-    public async Task<Result<CourseSchedule>> UpdateCourseScheduleStatusAsync(Guid teacherId, Guid scheduleId, bool newStatus)
+    public async Task<Result<CourseSchedule>> UpdateCourseScheduleStatusAsync(int teacherId, int scheduleId, bool newStatus)
     {
         var existingCourseSchedules = await this.unitOfWork.CourseScheduleRepository.FindMultipleAsync(x => x.Id == scheduleId && x.Course.TeacherId == teacherId, false);
 
@@ -147,7 +148,7 @@ public class CourseScheduleService : ICourseScheduleService
         return new Result<CourseSchedule>(courseScheduleToUpdate);
     }
 
-    public async Task DeleteCourseScheduleAsync(Guid teacherId, Guid scheduleId)
+    public async Task DeleteCourseScheduleAsync(int teacherId, int scheduleId)
     {
         await this.unitOfWork.CourseScheduleRepository.DeleteWhereAsync(x => x.Course.TeacherId == teacherId && x.Id == scheduleId);
     }

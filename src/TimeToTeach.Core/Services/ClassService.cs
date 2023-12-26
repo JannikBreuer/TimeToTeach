@@ -2,6 +2,7 @@
 using TimeToTeach.Core.Interfaces;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
+using TimeToTeach.Core.Models.Class;
 
 namespace TimeToTeach.Core.Services;
 
@@ -18,14 +19,14 @@ public class ClassService : IClassService
         this.courseService = courseService;
     }
 
-    public async Task<Result<IList<Class>>> GetList(Guid teacherId)
+    public async Task<Result<IList<Class>>> GetList(int teacherId)
     {
         var classes = await this.unitOfWork.ClassRepository.FindMultipleIncludeGradeWeightsAsync(x => x.TeacherId == teacherId, true);
 
         return new Result<IList<Class>>(classes);
     }
 
-    public async Task<Result<Class>> GetByNameAsync(string className, Guid teacherId)
+    public async Task<Result<Class>> GetByNameAsync(string className, int teacherId)
     {
         var existingClass = await this.unitOfWork.ClassRepository.FindIncludeGradeWeights(x => x.TeacherId == teacherId && x.Name == className, true);
 
@@ -37,7 +38,7 @@ public class ClassService : IClassService
         return new Result<Class>(existingClass);
     }
 
-    public async Task<Result<Class>> CreateAsync(string name, Guid teacherId, IList<string> subjectNames, IList<GradeWeightModel> gradeWeights, IList<Guid> studentIds)
+    public async Task<Result<Class>> CreateAsync(string name, int teacherId, IList<string> subjectNames, IList<GradeWeightModel> gradeWeights, IList<int> studentIds)
     {
         var existingSubjects = await this.unitOfWork.SubjectRepository.FindMultipleAsync(x => x.TeacherId == teacherId && subjectNames.Contains(x.Name), false);
 
@@ -56,7 +57,6 @@ public class ClassService : IClassService
         {
             Name = name,
             TeacherId = teacherId,
-            Id = Guid.NewGuid()
         };
 
         var result = await this.UpdateStudentsFromClassAsync(teacherId, studentIds, newClass);
@@ -79,7 +79,7 @@ public class ClassService : IClassService
             Type = x.Type
         }).ToList();
 
-        await this.unitOfWork.ClassRepository.AddAsync(newClass);
+        var newDbClass = await this.unitOfWork.ClassRepository.AddAsync(newClass);
 
         // We have to save the class befor creating the course.
         // Todo: Maybe do in a transaction and reverte the transaction if the result from 'CreateCourseAsnyc' wasn't successfull
@@ -89,14 +89,14 @@ public class ClassService : IClassService
         {
             foreach (var subject in existingSubjects)
             {
-                await this.courseService.CreateCourseAsync(newClass.Id, subject.Id, teacherId);
+                await this.courseService.CreateCourseAsync(newDbClass.Id, subject.Id, teacherId);
             }
         }
         
-        return new Result<Class>(newClass);
+        return new Result<Class>(newDbClass);
     }
 
-    public async Task DeleteAsync(string name, Guid teacherId)
+    public async Task DeleteAsync(string name, int teacherId)
     {
         var classToDelete = await this.unitOfWork.ClassRepository.FindAsync(x => x.Name == name, false);
 
@@ -112,7 +112,7 @@ public class ClassService : IClassService
         await this.unitOfWork.SaveChangesAsync();
     }
 
-    public async Task<Result<IList<Student>>> GetStudentsFromClass(string className, Guid teacherId)
+    public async Task<Result<IList<Student>>> GetStudentsFromClass(string className, int teacherId)
     {
         var requestedClass = await this.unitOfWork.ClassRepository.FindIncludeStudents(x => x.TeacherId == teacherId && x.Name == className, false);
 
@@ -173,7 +173,7 @@ public class ClassService : IClassService
         return new Result<Class>(classToUpdate);
     }
 
-    private async Task<Result<Class>> UpdateStudentsFromClassAsync(Guid teacherId, IList<Guid> studentIds, Class classToUpdate)
+    private async Task<Result<Class>> UpdateStudentsFromClassAsync(int teacherId, IList<int> studentIds, Class classToUpdate)
     {
         var existingRelatedStudents = await this.unitOfWork.StudentRepository.FindMultipleAsync(x => studentIds.Any(s => s == x.Id) && x.TeacherId == teacherId, true);
 

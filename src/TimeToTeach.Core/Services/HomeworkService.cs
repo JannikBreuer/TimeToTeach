@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using TimeToTeach.Core.Entities;
+﻿using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
@@ -16,7 +11,7 @@ namespace TimeToTeach.Core.Services
         private readonly IUnitOfWork unitOfWork = unitOfWork;
 
 
-        public async Task<List<DueHomework>> GetDueHomeworksAsync(Guid courseId, DateOnly date, int hour, bool asNoTracking)
+        public async Task<List<DueHomework>> GetDueHomeworksAsync(int courseId, DateOnly date, int hour, bool asNoTracking)
         {
             var dueHomeworks = await this.unitOfWork.HomeworkRepository.GetDueHomeworksAsync(courseId,hour, date, asNoTracking);
 

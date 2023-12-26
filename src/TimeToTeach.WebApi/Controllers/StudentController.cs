@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
+using TimeToTeach.Core.Models.Student;
 using TimeToTeach.WebApi.Models.Dtos.Student;
-using TimeToTeach.WebApi.Models.Requests;
 using TimeToTeach.WebApi.Models.Requests.Student;
 
 namespace TimeToTeach.WebApi.Controllers;
@@ -33,8 +33,8 @@ public class StudentController : ApiControllerBase
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentWithClassNamesDto>));
     }
 
-    [HttpPatch("{id:guid}")]
-    public async Task<ActionResult> Update([FromRoute] Guid id, CreateOrUpdateStudentRequest request)
+    [HttpPatch("{id}")]
+    public async Task<ActionResult> Update([FromRoute] int id, CreateOrUpdateStudentRequest request)
     {
         var result = await this.studentService.UpdateStudentAsync(new UpdateStudent(request.FirstName, request.LastName, request.RelatedClassNames, id, this.TeacherUser.Id));
 
@@ -49,8 +49,8 @@ public class StudentController : ApiControllerBase
         return this.Ok(this.mapper.Map<IList<StudentWithClassNamesDto>>(students));
     }
 
-    [HttpDelete("{id:guid}")]
-    public async Task<ActionResult> Delete([FromRoute] Guid id)
+    [HttpDelete("{id}")]
+    public async Task<ActionResult> Delete([FromRoute] int id)
     {
         await this.studentService.DeleteAsync(id, this.TeacherUser.Id);
 
@@ -58,23 +58,23 @@ public class StudentController : ApiControllerBase
     }
 
     [HttpDelete]
-    public async Task<ActionResult> DeleteRange(List<Guid> ids)
+    public async Task<ActionResult> DeleteRange(List<int> ids)
     {
         var result = await this.studentService.DeleteRangeAsync(ids, this.TeacherUser.Id);
 
         return this.GetActionResultFromResult(result);
     }
 
-    [HttpPut("{id:guid}")]
-    public async Task<ActionResult> AddClass([FromRoute] Guid id, string className)
+    [HttpPut("{id}")]
+    public async Task<ActionResult> AddClass([FromRoute] int id, string className)
     {
         var result = await this.studentService.AddClassToStudentAsync(className, id, this.TeacherUser.Id);
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentWithClassNamesDto>));
     }
 
-    [HttpDelete("{id:guid}/classes/{className}")]
-    public async Task<ActionResult> RemoveClass([FromRoute] Guid id, string className)
+    [HttpDelete("{id}/classes/{className}")]
+    public async Task<ActionResult> RemoveClass([FromRoute] int id, string className)
     {
         var result = await this.studentService.RemoveClassFromStudentAsync(className, id, this.TeacherUser.Id);
 

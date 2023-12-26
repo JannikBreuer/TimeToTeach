@@ -2,7 +2,7 @@
 
 public class Homework : BaseEntity
 {
-    public Guid CourseBookEntryId { get; set; }
+    public int CourseBookEntryId { get; set; }
 
     /// <summary>
     /// The CourseBookEntry where the homework was created

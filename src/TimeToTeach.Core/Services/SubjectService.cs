@@ -14,7 +14,7 @@ public class SubjectService : ISubjectService
         this.unitOfWork = unitOfWork;
     }
 
-    public async Task<Result<Subject>> CreateSubjectAsync(string name, Guid teacherId)
+    public async Task<Result<Subject>> CreateSubjectAsync(string name, int teacherId)
     {
         if (await this.unitOfWork.SubjectRepository.AnyAsync(x => x.Name == name && x.TeacherId == teacherId))
         {
@@ -34,7 +34,7 @@ public class SubjectService : ISubjectService
         return new Result<Subject>(subject);
     }
 
-    public async Task<Result<Subject>> GetByNameAsync(string subjectName, Guid teacherId)
+    public async Task<Result<Subject>> GetByNameAsync(string subjectName, int teacherId)
     {
         var subject = await this.unitOfWork.SubjectRepository
             .FindAsync(x => x.Name == subjectName && x.TeacherId == teacherId, true);
@@ -47,13 +47,13 @@ public class SubjectService : ISubjectService
         return new Result<Subject>(subject);
     }
 
-    public async Task<IList<Subject>> GetListAsync(Guid teacherId)
+    public async Task<IList<Subject>> GetListAsync(int teacherId)
     {
         return await this.unitOfWork.SubjectRepository
             .FindMultipleAsync(x => x.TeacherId == teacherId, true);
     }
     
-    public async Task DeleteAsync(string name, Guid teacherId)
+    public async Task DeleteAsync(string name, int teacherId)
     {
         await this.unitOfWork.SubjectRepository.DeleteWhereAsync(x => x.Name == name && x.TeacherId == teacherId);
 
@@ -62,7 +62,7 @@ public class SubjectService : ISubjectService
         await this.unitOfWork.SaveChangesAsync();
     }
     
-    public async Task<Result<Subject>> RenameSubjectAsync(string oldSubjectName, string newSubjectName, Guid teacherId)
+    public async Task<Result<Subject>> RenameSubjectAsync(string oldSubjectName, string newSubjectName, int teacherId)
     {
         var subjectToUpdate = await this.unitOfWork.SubjectRepository
             .FindAsync(x => x.Name == oldSubjectName && x.TeacherId == teacherId, false);

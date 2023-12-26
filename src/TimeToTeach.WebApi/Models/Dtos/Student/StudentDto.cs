@@ -2,7 +2,7 @@
 
 public class StudentDto
 {
-    public Guid Id { get; set; }
+    public int Id { get; set; }
 
     public string FirstName { get; set; } = null!;
 

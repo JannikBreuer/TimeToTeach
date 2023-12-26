@@ -9,7 +9,7 @@ public class CourseScheduleEntry : BaseEntity
     // Is used to define different schedules for different "weeks/Cycles"
     public int? Cycle { get; set; }
     
-    public Guid CourseScheduleId { get; set; }
+    public int CourseScheduleId { get; set; }
 
     public CourseSchedule CourseSchedule { get; set; } = null!;
 }

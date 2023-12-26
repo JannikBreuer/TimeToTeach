@@ -1,3 +1,3 @@
-﻿namespace TimeToTeach.Core.Models;
+﻿namespace TimeToTeach.Core.Models.Grade;
 
-public record CalculatedGradeModel(Guid StudentId, int GradePoints);
+public record CalculatedGradeModel(int StudentId, int GradePoints);

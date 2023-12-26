@@ -1,3 +1,3 @@
-﻿namespace TimeToTeach.Core.Models;
+﻿namespace TimeToTeach.Core.Models.Class;
 
-public record  UpdateClass(string NewName, string Name, IList<Guid> StudentIds, Guid TeacherId, IList<GradeWeightModel> GradeWeights);
+public record  UpdateClass(string NewName, string Name, IList<int> StudentIds, int TeacherId, IList<GradeWeightModel> GradeWeights);

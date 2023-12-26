@@ -1,3 +1,3 @@
-﻿namespace TimeToTeach.Core.Models;
+﻿namespace TimeToTeach.Core.Models.Grade;
 
-public record CreateOrUpdateGrade(int GradePoints, Guid RelatedCourseGradeEntryId, Guid RelatedStudentId, Guid TeacherId, string? Comment);
+public record CreateOrUpdateGrade(int GradePoints, int RelatedCourseGradeEntryId, int RelatedStudentId, int TeacherId, string? Comment);

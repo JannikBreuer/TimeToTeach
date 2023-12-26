@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
+using TimeToTeach.Core.Models.Schedule;
 using TimeToTeach.Core.Services;
 using TimeToTeach.WebApi.Models.Requests;
 using TimeToTeach.WebApi.Models.Requests.Schedule;
@@ -18,7 +19,7 @@ public class CourseScheduleEntryController : ApiControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult> Create(Guid scheduleId, [FromBody] CreateCourseScheduleEntriesRequest request)
+    public async Task<ActionResult> Create(int scheduleId, [FromBody] CreateCourseScheduleEntriesRequest request)
     {
 
         var successParsingDay = Enum.TryParse(request.DayOfWeek, out DayOfWeek dayOfWeek);
@@ -40,7 +41,7 @@ public class CourseScheduleEntryController : ApiControllerBase
     }
 
     [HttpDelete]
-    public async Task<ActionResult> Delete(Guid scheduleId, DeleteCourseScheduleDayRequest request)
+    public async Task<ActionResult> Delete(int scheduleId, DeleteCourseScheduleDayRequest request)
     {
         await this.courseScheduleService.DeleteCourseScheduleDayAsync(this.TeacherUser.Id, scheduleId, request.DayOfWeek, request.Cycle);
 

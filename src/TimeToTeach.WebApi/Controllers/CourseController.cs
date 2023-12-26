@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.WebApi.Models.Dtos.Course;
-using TimeToTeach.WebApi.Models.Requests;
 using TimeToTeach.WebApi.Models.Requests.Course;
 using TimeToTeach.WebApi.Models.Requests.Subject;
 
@@ -23,7 +22,7 @@ public class CourseController : ApiControllerBase
     }
 
     [HttpGet("{courseId}")]
-    public async Task<ActionResult> Get(Guid courseId)
+    public async Task<ActionResult> Get(int courseId)
     {
         var result = await this.courseService.GetCourseAsync(courseId, this.TeacherUser.Id);
         
@@ -47,7 +46,7 @@ public class CourseController : ApiControllerBase
     }
 
     [HttpDelete("{courseId}")]
-    public async Task<ActionResult> Delete(Guid courseId)
+    public async Task<ActionResult> Delete(int courseId)
     {
         await this.courseService.DeleteCourseAsync(this.TeacherUser.Id, courseId);
 

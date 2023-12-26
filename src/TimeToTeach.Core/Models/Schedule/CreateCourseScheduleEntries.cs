@@ -1,3 +1,3 @@
-﻿namespace TimeToTeach.Core.Models;
+﻿namespace TimeToTeach.Core.Models.Schedule;
 
-public record CreateCourseScheduleEntries(DayOfWeek DayOfWeek, int[] Hours, int? Cycle, Guid ScheduleId);
+public record CreateCourseScheduleEntries(DayOfWeek DayOfWeek, int[] Hours, int? Cycle, int ScheduleId);

@@ -3,4 +3,4 @@
 /// <summary>
 /// Is used for adding new homeworks in a schedule
 /// </summary>
-public record PlannedHomeworks(Guid? HomeworkId, string Title, DateOnly Date, int Hour);
+public record PlannedHomeworks(int? HomeworkId, string Title, DateOnly Date, int Hour);

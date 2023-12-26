@@ -7,7 +7,7 @@ public class Teacher : BaseEntity
 {
     public string Email { get; set; } = null!;
 
-    public Guid IdentityUserId { get; set; }
+    public int IdentityUserId { get; set; }
 
     public IdentityUser IdentityUser { get; set; } = null!;
 

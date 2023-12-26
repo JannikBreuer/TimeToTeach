@@ -10,7 +10,7 @@ public abstract class ApiControllerBase : ControllerBase
 {
     protected HttpUser TeacherUser => new(
         HttpContext.User.Claims.First(x => x.Type == ClaimTypes.Email).Value,
-        HttpContext.User.Claims.First(x => x.Type == ClaimTypes.Sid).Value);
+        Convert.ToInt32(HttpContext.User.Claims.First(x => x.Type == ClaimTypes.Sid).Value));
 
     protected ActionResult GetActionResultFromResult<T>(Result<T> result)
     {

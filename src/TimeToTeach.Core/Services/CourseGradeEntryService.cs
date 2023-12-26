@@ -2,6 +2,7 @@
 using TimeToTeach.Core.Interfaces;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
+using TimeToTeach.Core.Models.Grade;
 
 namespace TimeToTeach.Core.Services;
 
@@ -14,7 +15,7 @@ public class CourseGradeEntryService : ICourseGradeEntryService
         this.unitOfWork = unitOfWork;
     }
     
-    public async Task<Result<List<CalculatedGradeModel>>> GetAverageGradesFromStudentsAsync(Guid teacherId, Guid courseId, GradeType gradeType, DateOnly from, DateOnly to)
+    public async Task<Result<List<CalculatedGradeModel>>> GetAverageGradesFromStudentsAsync(int teacherId, int courseId, GradeType gradeType, DateOnly from, DateOnly to)
     {
         var grades  = await this.unitOfWork.CourseGradeEntryRepository.GetGradesWithType(teacherId, gradeType, courseId, from, to, true);
         
@@ -24,7 +25,7 @@ public class CourseGradeEntryService : ICourseGradeEntryService
             .Select(g => new CalculatedGradeModel(g.Key,  (int)Math.Round(g.Average(x => x.GradePoints)))).ToList());
     }
 
-    public async Task<Result<List<GradeSummary>>> GetGradeSummaries(Guid teacherId, Guid courseId, DateOnly from, DateOnly to)
+    public async Task<Result<List<GradeSummary>>> GetGradeSummaries(int teacherId, int courseId, DateOnly from, DateOnly to)
     {
         var course = await this.unitOfWork.CourseRepository.FindIncludeClassAndGradeWeightsAsync(x => x.Id == courseId, true);
 
@@ -73,7 +74,7 @@ public class CourseGradeEntryService : ICourseGradeEntryService
             var averageWrittenGrade = writtenAverageGrades.Value.SingleOrDefault(x => x.StudentId == studentId);
             var averageDeliveryGrade = deliveryAverageGrades.Value.SingleOrDefault(x => x.StudentId == studentId);
             
-            var endGrade = this.CalculateEndGrade(averageOralGrade?.GradePoints, averageWrittenGrade?.GradePoints, averageDeliveryGrade?.GradePoints, averageDeliveryWeight.Percent, oralGradeWeight.Percent, writtenGradeWeight.Percent);
+            var endGrade = CalculateEndGrade(averageOralGrade?.GradePoints, averageWrittenGrade?.GradePoints, averageDeliveryGrade?.GradePoints, averageDeliveryWeight.Percent, oralGradeWeight.Percent, writtenGradeWeight.Percent);
             
             gradeSummaries.Add(new GradeSummary(studentId, averageOralGrade?.GradePoints, averageWrittenGrade?.GradePoints, averageDeliveryGrade?.GradePoints, endGrade));
         }
@@ -81,7 +82,7 @@ public class CourseGradeEntryService : ICourseGradeEntryService
         return new Result<List<GradeSummary>>(gradeSummaries);
     }
 
-    public async Task<Result<CourseGradeEntry>> CreateAsync(Guid courseId, Guid teacherId, string displayName, GradeType type, DateOnly createdAt)
+    public async Task<Result<CourseGradeEntry>> CreateAsync(int courseId, int teacherId, string displayName, GradeType type, DateOnly createdAt)
     {
         var existingCourse = await this.unitOfWork.CourseRepository.FindAsync(x => x.Id == courseId && x.TeacherId == teacherId, true);
         
@@ -104,12 +105,12 @@ public class CourseGradeEntryService : ICourseGradeEntryService
         return new Result<CourseGradeEntry>(newCourseGradeEntry);
     }
 
-    public async Task DeleteAsync(Guid teacherId, Guid courseGradeEntryId)
+    public async Task DeleteAsync(int teacherId, int courseGradeEntryId)
     {
         await this.unitOfWork.CourseGradeEntryRepository.DeleteWhereAsync(x => x.Id == courseGradeEntryId && x.Course.TeacherId == teacherId);
     }
 
-    public async Task<Result<CourseGradeEntry>> UpdateAsync(Guid teacherId, UpdateCourseGradeEntryModel request)
+    public async Task<Result<CourseGradeEntry>> UpdateAsync(int teacherId, UpdateCourseGradeEntryModel request)
     {
         var existingCourseGradeEntry = await this.unitOfWork.CourseGradeEntryRepository.FindIncludeGradesAndCourseAsync(x => x.Id == request.CourseGradeEntryId && x.Course.TeacherId == teacherId, false);
 
@@ -126,7 +127,7 @@ public class CourseGradeEntryService : ICourseGradeEntryService
         return new Result<CourseGradeEntry>(existingCourseGradeEntry);
     }
 
-    public async Task<IList<CourseGradeEntry>> GetListWithGradesByTypeAsync(Guid courseId, Guid teacherId, GradeType type)
+    public async Task<IList<CourseGradeEntry>> GetListWithGradesByTypeAsync(int courseId, int teacherId, GradeType type)
     {
         var fromFilter = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(-12));
 
@@ -138,7 +139,7 @@ public class CourseGradeEntryService : ICourseGradeEntryService
 
     }
     
-    private int? CalculateEndGrade(int? avgOralGrade, int? avgWrittenGrade, int? avgDeliveryGrade, double deliveryGradeWeightPercent, double oralGradeWeightPercent, double writtenGradeWeightPercent)
+    private static int? CalculateEndGrade(int? avgOralGrade, int? avgWrittenGrade, int? avgDeliveryGrade, double deliveryGradeWeightPercent, double oralGradeWeightPercent, double writtenGradeWeightPercent)
     {
         double totalWeight = 0;
 
@@ -152,7 +153,6 @@ public class CourseGradeEntryService : ICourseGradeEntryService
 
         var deliveryGradeWithWeight = avgDeliveryGrade == null ? 0 : (avgDeliveryGrade.Value * deliveryGradeWeightPercent) / totalWeight;
         
-        return (int) Math.Round(oralGradeWithWeight + writtenGradeWithWeight + deliveryGradeWeightPercent);
-    
+        return (int) Math.Round(oralGradeWithWeight + writtenGradeWithWeight + deliveryGradeWithWeight);
     }
 }

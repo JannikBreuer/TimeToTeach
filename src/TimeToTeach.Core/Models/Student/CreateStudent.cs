@@ -1,3 +1,3 @@
 ﻿namespace TimeToTeach.Core.Models;
 
-public record CreateStudent(string FirstName, string LastName, Guid TeacherId, List<string> ClassNames);
+public record CreateStudent(string FirstName, string LastName, int TeacherId, List<string> ClassNames);

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
+using TimeToTeach.Core.Models.Grade;
 using TimeToTeach.WebApi.Models.Dtos.CourseGradeEntry;
 using TimeToTeach.WebApi.Models.Requests;
 using TimeToTeach.WebApi.Models.Requests.Grade;
@@ -25,7 +26,7 @@ public class CourseGradeEntryController : ApiControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult> GetList(Guid courseId, [FromQuery]GetCourseGradesRequest request)
+    public async Task<ActionResult> GetList(int courseId, [FromQuery]GetCourseGradesRequest request)
     {
         var courseGrades =
             await this.courseGradeEntryService.GetListWithGradesByTypeAsync(courseId, this.TeacherUser.Id, request.Type);
@@ -34,7 +35,7 @@ public class CourseGradeEntryController : ApiControllerBase
     }
 
     [HttpGet("average-grades")]
-    public async Task<ActionResult> GetAverageGrades(Guid courseId, [FromQuery]GetAverageGradeRequest request)
+    public async Task<ActionResult> GetAverageGrades(int courseId, [FromQuery]GetAverageGradeRequest request)
     {
         var result = await this.courseGradeEntryService.GetAverageGradesFromStudentsAsync(this.TeacherUser.Id, courseId, request.Type, request.From, request.To);
 
@@ -42,7 +43,7 @@ public class CourseGradeEntryController : ApiControllerBase
     }
 
     [HttpGet("end-grades")]
-    public async Task<ActionResult> GetEndGrades(Guid courseId, [FromQuery]GetEndGradeRequest request)
+    public async Task<ActionResult> GetEndGrades(int courseId, [FromQuery]GetEndGradeRequest request)
     {
         var result = await this.courseGradeEntryService.GetGradeSummaries(this.TeacherUser.Id, courseId, request.From, request.To);
     
@@ -50,7 +51,7 @@ public class CourseGradeEntryController : ApiControllerBase
     }
 
     [HttpGet("summary")]
-    public async Task<ActionResult> GetCourseGradeSummary(Guid courseId, [FromQuery]GetGradeSummaryRequest request)
+    public async Task<ActionResult> GetCourseGradeSummary(int courseId, [FromQuery]GetGradeSummaryRequest request)
     {
         var endGradesResult = await this.courseGradeEntryService.GetGradeSummaries(this.TeacherUser.Id, courseId, request.From, request.To);
 
@@ -58,7 +59,7 @@ public class CourseGradeEntryController : ApiControllerBase
     }
     
     [HttpPost]
-    public async Task<ActionResult> Create(Guid courseId, [FromBody]CreateCourseGradeEntryRequest request)
+    public async Task<ActionResult> Create(int courseId, [FromBody]CreateCourseGradeEntryRequest request)
     {
         var result = await this.courseGradeEntryService
             .CreateAsync(courseId, this.TeacherUser.Id, request.DisplayName, request.Type, request.CreatedAt);
@@ -67,7 +68,7 @@ public class CourseGradeEntryController : ApiControllerBase
     }
 
     [HttpDelete("{courseGradeEntryId}")]
-    public async Task<ActionResult> Delete(Guid courseGradeEntryId)
+    public async Task<ActionResult> Delete(int courseGradeEntryId)
     {
         await this.courseGradeEntryService.DeleteAsync(courseGradeEntryId, this.TeacherUser.Id);
         
@@ -75,7 +76,7 @@ public class CourseGradeEntryController : ApiControllerBase
     }
 
     [HttpPatch("{courseGradeEntryId}")]
-    public async Task<ActionResult> Update(Guid courseGradeEntryId, UpdateCourseGradeEntryRequest request)
+    public async Task<ActionResult> Update(int courseGradeEntryId, UpdateCourseGradeEntryRequest request)
     {
         var result = await this.courseGradeEntryService.UpdateAsync(this.TeacherUser.Id,
             new UpdateCourseGradeEntryModel(request.CreatedAtFilterDate, courseGradeEntryId, request.DisplayName));

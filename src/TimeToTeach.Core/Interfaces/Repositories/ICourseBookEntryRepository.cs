@@ -6,7 +6,7 @@ namespace TimeToTeach.Core.Interfaces.Repositories;
 
 public interface ICourseBookEntryRepository : IBaseRepository<CourseBookEntry>
 {
-    Task<List<CourseBookEntryInfo>> GetAllFromCourseAsync(Guid courseId);
+    Task<List<CourseBookEntryInfo>> GetAllFromCourseAsync(int courseId);
     
     Task<CourseBookEntry?> FindIncludeHomeworksAndStudentAttendancesAsync(Expression<Func<CourseBookEntry, bool>> expression, bool asNoTracking);
 }

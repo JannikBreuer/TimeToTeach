@@ -22,7 +22,7 @@ public interface IBaseRepository<TEntity> where TEntity : IBaseEntity
 
     public Task<IList<TEntity>> GetAllAsync(bool asNoTracking);
 
-    public Task<TEntity> GetByIdAsync(Guid id, bool asNoTracking);
+    public Task<TEntity> GetByIdAsync(int id, bool asNoTracking);
 
     TEntity Update(TEntity entity);
 }

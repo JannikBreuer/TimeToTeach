@@ -12,7 +12,7 @@ public class CourseGradeEntryRepository : BaseRepository<CourseGradeEntry>, ICou
     {
     }
 
-    public async Task<List<Grade>> GetGradesWithType(Guid teacherId, GradeType gradeType, Guid courseId, DateOnly from, DateOnly to, bool asNoTracking)
+    public async Task<List<Grade>> GetGradesWithType(int teacherId, GradeType gradeType, int courseId, DateOnly from, DateOnly to, bool asNoTracking)
     {   
         return await this.GetQueryable(asNoTracking)
             .Include(x => x.Grades)

@@ -7,7 +7,7 @@ public class CourseBookEntry : BaseEntity
     
     public int Hour { get; set; }
     
-    public Guid CourseId { get; set; }
+    public int CourseId { get; set; }
 
     public Course Course { get; set; } = null!;
         

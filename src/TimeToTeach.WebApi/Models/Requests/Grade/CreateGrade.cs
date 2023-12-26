@@ -8,7 +8,7 @@ public class CreateGrade
     public float GradeNumber { get; set; }
 
     [Required]
-    public Guid RelatedStudentId { get; set; }
+    public int RelatedStudentId { get; set; }
 
     [Required]
     public int GradeFieldId { get; set; }

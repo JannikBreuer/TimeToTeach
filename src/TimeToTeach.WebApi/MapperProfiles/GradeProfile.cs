@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Models;
+using TimeToTeach.Core.Models.Grade;
 using TimeToTeach.WebApi.Models.Dtos.Grade;
 
 namespace TimeToTeach.WebApi.MapperProfiles;

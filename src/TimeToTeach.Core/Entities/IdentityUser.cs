@@ -8,6 +8,6 @@ public class IdentityUser : BaseEntity
 
     public byte[] PasswordSalt { get; set; } = null!;
 
-    public Guid TeacherId { get; set; }
+    public int TeacherId { get; set; }
     public Teacher Teacher { get; set; } = null!;
 }

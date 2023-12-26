@@ -8,7 +8,7 @@ public class Student : BaseEntity
 
     public List<Class> Classes { get; set; } = null!;
 
-    public Guid TeacherId { get; set; }
+    public int TeacherId { get; set; }
 
     public Teacher Teacher { get; set; } = null!;
 

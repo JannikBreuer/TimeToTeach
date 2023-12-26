@@ -2,13 +2,13 @@
 
 public class HttpUser
 {
-    public HttpUser(string email, string id)
+    public HttpUser(string email, int id)
     {
         this.Email = email;
-        this.Id = new Guid(id);
+        this.Id = id;
     }
 
     public readonly string Email;
 
-    public readonly Guid Id;
+    public readonly int Id;
 }

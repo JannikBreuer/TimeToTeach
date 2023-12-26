@@ -8,9 +8,9 @@ public class Grade : BaseEntity
     
     public Student Student { get; set; } = null!;
 
-    public Guid StudentId { get; set; }
+    public int StudentId { get; set; }
 
     public CourseGradeEntry CourseGradeEntry { get; set; } = null!;
     
-    public Guid CourseGradeEntryId { get; set; }
+    public int CourseGradeEntryId { get; set; }
 }

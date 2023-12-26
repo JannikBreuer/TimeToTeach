@@ -35,7 +35,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             {
                 c.Response.StatusCode = StatusCodes.Status401Unauthorized;
                 // Todo: Fix this one.
-                return Task.FromResult<object>(null);
+                return Task.FromResult<object>(null!);
             };
     });
 

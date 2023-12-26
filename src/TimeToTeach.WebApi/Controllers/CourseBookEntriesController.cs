@@ -16,7 +16,7 @@ public class CourseBookEntriesController : ApiControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult> GetAllCourseBookEntries(Guid courseId)
+    public async Task<ActionResult> GetAllCourseBookEntries(int courseId)
     {
         var allCourseBookEntries = await this.courseBookEntryService.GetAllCourseBookEntriesAsync(courseId);
 
@@ -24,7 +24,7 @@ public class CourseBookEntriesController : ApiControllerBase
     }
     
     [HttpGet("{id}")]
-    public async Task<ActionResult> GetCourseBookEntry(Guid id)
+    public async Task<ActionResult> GetCourseBookEntry(int id)
     {
         var courseBookEntry = await this.courseBookEntryService.FindAsync(this.TeacherUser.Id, id);
 
@@ -37,7 +37,7 @@ public class CourseBookEntriesController : ApiControllerBase
     }
 
     [HttpPatch("{id}")]
-    public async Task<ActionResult> UpdateCourseBookEntry(Guid id, UpdateCourseBookEntryRequest request)
+    public async Task<ActionResult> UpdateCourseBookEntry(int id, UpdateCourseBookEntryRequest request)
     {
         var result = await this.courseBookEntryService
             .UpdateAsync(new UpdateCourseBookEntry(id, request.Title, this.TeacherUser.Id, request.Notes,
@@ -47,7 +47,7 @@ public class CourseBookEntriesController : ApiControllerBase
     }
 
     [HttpDelete("{id}")]
-    public async Task<ActionResult> DeleteCourseBookEntry(Guid id)
+    public async Task<ActionResult> DeleteCourseBookEntry(int id)
     {
         await this.courseBookEntryService.DeleteAsync(id, this.TeacherUser.Id);
 
@@ -55,7 +55,7 @@ public class CourseBookEntriesController : ApiControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult> CreateCourseBookEntry(Guid courseId, CreateCourseBookEntryRequest request)
+    public async Task<ActionResult> CreateCourseBookEntry(int courseId, CreateCourseBookEntryRequest request)
     {
         var result = await this.courseBookEntryService
             .CreateAsync(new CreateCourseBookEntry(this.TeacherUser.Id, courseId, request.Date, request.Hour,

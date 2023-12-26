@@ -6,7 +6,7 @@ public class CourseSchedule : BaseEntity
 
     public List<CourseScheduleEntry> ScheduleEntries { get; set; } = null!;
     
-    public Guid CourseId { get; set; }
+    public int CourseId { get; set; }
 
     public Course Course { get; set; } = null!;
 

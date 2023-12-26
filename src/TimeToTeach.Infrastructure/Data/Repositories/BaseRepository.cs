@@ -62,7 +62,7 @@ public class BaseRepository<TEntity> : IBaseRepository<TEntity>
         return await this.GetQueryable(asNoTracking).ToListAsync();
     }
 
-    public async Task<TEntity> GetByIdAsync(Guid id, bool asNoTracking)
+    public async Task<TEntity> GetByIdAsync(int id, bool asNoTracking)
     {
         return await this.GetQueryable(asNoTracking).FirstAsync(x => x.Id == id);
     }

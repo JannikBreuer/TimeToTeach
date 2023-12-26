@@ -2,6 +2,7 @@
 using TimeToTeach.Core.Interfaces;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
+using TimeToTeach.Core.Models.Grade;
 
 namespace TimeToTeach.Core.Services;
 
@@ -54,16 +55,15 @@ public class GradeService : IGradeService
             });
         }
 
-        var newGrade = new Grade
+        var grade = new Grade
         {
             CourseGradeEntry = courseGradeEntry,
             StudentId = request.RelatedStudentId,
             GradePoints = request.GradePoints,
-            Id = Guid.NewGuid(),
             Comment = request.Comment
         };
 
-        await this.unitOfWork.GradeRepository.AddAsync(newGrade);
+        var newGrade = await this.unitOfWork.GradeRepository.AddAsync(grade);
 
         await this.unitOfWork.SaveChangesAsync();
 
@@ -77,7 +77,7 @@ public class GradeService : IGradeService
         });
     }
 
-    public async Task DeleteGradeAsync(Guid gradeId, Guid teacherId)
+    public async Task DeleteGradeAsync(int gradeId, int teacherId)
     {
         await this.unitOfWork.GradeRepository.DeleteWhereAsync(x => x.Id == gradeId && x.Student.TeacherId == teacherId);
 

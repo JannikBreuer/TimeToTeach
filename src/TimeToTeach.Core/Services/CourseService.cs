@@ -15,19 +15,19 @@ public class CourseService : ICourseService
 
     }
 
-    public async Task<List<Course>> GetCoursesAsync(Guid teacherId)
+    public async Task<List<Course>> GetCoursesAsync(int teacherId)
     {
         return await this.unitOfWork.CourseRepository
             .FindMultipleIncludeClassAndSubjectAsync(x => x.TeacherId == teacherId, true);
     }
     
-    public async Task<List<Course>> GetCoursesBySubjectAsync(Guid teacherId, string subjectName)
+    public async Task<List<Course>> GetCoursesBySubjectAsync(int teacherId, string subjectName)
     {
         return (await this.unitOfWork.CourseRepository
             .FindMultipleAsync(x => x.TeacherId == teacherId && x.Subject.Name == subjectName, true));
     }
     
-    public async Task<Result<Course>> GetCourseAsync(Guid courseId, Guid teacherId)
+    public async Task<Result<Course>> GetCourseAsync(int courseId, int teacherId)
     {
         var existingCourse = await this.unitOfWork.CourseRepository.FindIncludeClassAndSubjectAsync(x => x.Id == courseId && x.TeacherId == teacherId, true);
 
@@ -39,7 +39,7 @@ public class CourseService : ICourseService
         return new Result<Course>(existingCourse);
     }
 
-    public async Task<Result<Course>> GetCourseByClassAndSubjectAsync(Guid classId, Guid subjectId)
+    public async Task<Result<Course>> GetCourseByClassAndSubjectAsync(int classId, int subjectId)
     {
         var existingCourse = await this.unitOfWork.CourseRepository.FindAsync(x => x.ClassId == classId && x.SubjectId == subjectId, true);
 
@@ -51,7 +51,7 @@ public class CourseService : ICourseService
         return new Result<Course>(existingCourse);
     }
 
-    public async Task<Result<Course>> CreateCourseAsync(Guid classId, Guid subjectId, Guid teacherId)
+    public async Task<Result<Course>> CreateCourseAsync(int classId, int subjectId, int teacherId)
     {
         var existingCourse = await this.unitOfWork.CourseRepository.FindAsync(x => x.TeacherId == teacherId && x.ClassId == classId && x.SubjectId == subjectId, true);
 
@@ -88,7 +88,7 @@ public class CourseService : ICourseService
         return new Result<Course>(newCourse);
     }
 
-    public async Task<Result<List<Course>>> CreateCoursesForOneSubjectAsync(Guid subjectId, List<Guid> classIds, Guid teacherId)
+    public async Task<Result<List<Course>>> CreateCoursesForOneSubjectAsync(int subjectId, List<int> classIds, int teacherId)
     {
         var subject = await this.unitOfWork.SubjectRepository.FindAsync(x => x.TeacherId == teacherId && x.Id == subjectId, false);
 
@@ -126,7 +126,7 @@ public class CourseService : ICourseService
         return new Result<List<Course>>(addedCourses);
     }
 
-    public async Task DeleteCourseAsync(Guid teacherId, Guid courseId)
+    public async Task DeleteCourseAsync(int teacherId, int courseId)
     {
         var existingCourse = await this.unitOfWork.CourseRepository.FindAsync(x => x.TeacherId == teacherId && x.Id == courseId, false);
 
@@ -140,7 +140,7 @@ public class CourseService : ICourseService
         await this.unitOfWork.SaveChangesAsync();
     }
     
-    public async Task DeleteCourseAsync(Guid teacherId, string className, string subjectName)
+    public async Task DeleteCourseAsync(int teacherId, string className, string subjectName)
     {
         var existingCourse = await this.unitOfWork.CourseRepository.FindAsync(x => x.TeacherId == teacherId && x.Subject.Name == subjectName && x.Class.Name == className, false);
 

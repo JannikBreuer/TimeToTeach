@@ -2,6 +2,7 @@
 using TimeToTeach.Core.Interfaces;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
+using TimeToTeach.Core.Models.Student;
 
 namespace TimeToTeach.Core.Services;
 
@@ -21,7 +22,6 @@ public class StudentService : IStudentService
             FirstName = request.FirstName,
             LastName = request.LastName,
             TeacherId = request.TeacherId,
-            Id = Guid.NewGuid()
         };
 
         if(request.ClassNames.Count != 0)
@@ -30,11 +30,11 @@ public class StudentService : IStudentService
                 .FindMultipleAsync(x => x.TeacherId == request.TeacherId && request.ClassNames.Contains(x.Name), true));
         }
 
-        await this.unitOfWork.StudentRepository.AddAsync(newStudent);
+        var student = await this.unitOfWork.StudentRepository.AddAsync(newStudent);
 
         await this.unitOfWork.SaveChangesAsync();
 
-        return new Result<Student>(newStudent);
+        return new Result<Student>(student);
     }
 
     public async Task<Result<Student>> UpdateStudentAsync(UpdateStudent request)
@@ -60,12 +60,12 @@ public class StudentService : IStudentService
         return new Result<Student>(studentToEdit);
     }
 
-    public async Task<IList<Student>> GetListIncludeClassesAsync(Guid teacherId)
+    public async Task<IList<Student>> GetListIncludeClassesAsync(int teacherId)
     {
         return await this.unitOfWork.StudentRepository.FindMultipleIncludeClassesAsync(x => x.TeacherId == teacherId, true);
     }
 
-    public async Task DeleteAsync(Guid studentId, Guid teacherId)
+    public async Task DeleteAsync(int studentId, int teacherId)
     {
         var existingStudent =
             await this.unitOfWork.StudentRepository.FindAsync(x => x.Id == studentId && x.TeacherId == teacherId, false);
@@ -82,7 +82,7 @@ public class StudentService : IStudentService
         await this.unitOfWork.SaveChangesAsync();
     }
 
-    public async Task<Result> DeleteRangeAsync(List<Guid> studentIds, Guid teacherId)
+    public async Task<Result> DeleteRangeAsync(List<int> studentIds, int teacherId)
     {
         var studentsToDelete = await this.unitOfWork.StudentRepository
             .FindMultipleAsync(x => x.TeacherId == teacherId && studentIds.Contains(x.Id), true);
@@ -101,7 +101,7 @@ public class StudentService : IStudentService
         return Result.Success();
     }
 
-    public async Task<Result<Student>> AddClassToStudentAsync(string className, Guid studentId, Guid teacherId)
+    public async Task<Result<Student>> AddClassToStudentAsync(string className, int studentId, int teacherId)
     {
         var studentToUpdate = await this.unitOfWork.StudentRepository.FindIncludeClassesAsync(x => x.Id == studentId && x.TeacherId == teacherId, false);
 
@@ -130,7 +130,7 @@ public class StudentService : IStudentService
         return new Result<Student>(studentToUpdate);
     }
 
-    public async Task<Result<Student>> RemoveClassFromStudentAsync(string className, Guid studentId, Guid teacherId)
+    public async Task<Result<Student>> RemoveClassFromStudentAsync(string className, int studentId, int teacherId)
     {
         var studentToUpdate = await this.unitOfWork.StudentRepository.FindIncludeClassesAsync(x => x.Id == studentId && x.TeacherId == teacherId, false);
 

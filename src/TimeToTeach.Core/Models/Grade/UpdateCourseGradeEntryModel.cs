@@ -1,3 +1,3 @@
-﻿namespace TimeToTeach.Core.Models;
+﻿namespace TimeToTeach.Core.Models.Grade;
 
-public record UpdateCourseGradeEntryModel(DateOnly CreatedAtFilterDate, Guid CourseGradeEntryId, string DisplayName);
+public record UpdateCourseGradeEntryModel(DateOnly CreatedAtFilterDate, int CourseGradeEntryId, string DisplayName);

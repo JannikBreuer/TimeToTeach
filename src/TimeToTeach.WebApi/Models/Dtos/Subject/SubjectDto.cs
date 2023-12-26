@@ -6,5 +6,5 @@ public class SubjectDto
 
     public DateTime CreatedAt { get; set; }
 
-    public Guid Id { get; set; }
+    public int Id { get; set; }
 }

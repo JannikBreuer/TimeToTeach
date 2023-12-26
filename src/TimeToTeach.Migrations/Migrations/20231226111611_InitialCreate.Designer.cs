@@ -12,26 +12,26 @@ using TimeToTeach.Infrastructure.Data;
 namespace TimeToTeach.Migrations.Migrations
 {
     [DbContext(typeof(TimeToTeachContext))]
-    [Migration("20231016165738_AddScheduleTables")]
-    partial class AddScheduleTables
+    [Migration("20231226111611_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "7.0.10")
+                .HasAnnotation("ProductVersion", "8.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("ClassStudent", b =>
                 {
-                    b.Property<Guid>("ClassesId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("ClassesId")
+                        .HasColumnType("int");
 
-                    b.Property<Guid>("StudentsId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("StudentsId")
+                        .HasColumnType("int");
 
                     b.HasKey("ClassesId", "StudentsId");
 
@@ -42,9 +42,11 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Class", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -53,8 +55,8 @@ namespace TimeToTeach.Migrations.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid>("TeacherId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("TeacherId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -65,21 +67,23 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Course", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("int");
 
-                    b.Property<Guid>("ClassId")
-                        .HasColumnType("uniqueidentifier");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("SubjectId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("SubjectId")
+                        .HasColumnType("int");
 
-                    b.Property<Guid>("TeacherId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("TeacherId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -93,14 +97,51 @@ namespace TimeToTeach.Migrations.Migrations
                     b.ToTable("Course");
                 });
 
+            modelBuilder.Entity("TimeToTeach.Core.Entities.CourseBookEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Hour")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId", "Date", "Hour")
+                        .IsUnique();
+
+                    b.ToTable("CourseBookEntry");
+                });
+
             modelBuilder.Entity("TimeToTeach.Core.Entities.CourseGradeEntry", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("int");
 
-                    b.Property<Guid>("CourseId")
-                        .HasColumnType("uniqueidentifier");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -125,40 +166,49 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.CourseSchedule", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("int");
 
-                    b.Property<Guid>("CourseId")
-                        .HasColumnType("uniqueidentifier");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsMultiWeek")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("date");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CourseId")
-                        .IsUnique();
+                    b.HasIndex("CourseId");
 
                     b.ToTable("CourseSchedule");
                 });
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.CourseScheduleEntry", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("int");
 
-                    b.Property<Guid>("CourseScheduleId")
-                        .HasColumnType("uniqueidentifier");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseScheduleId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("Cycle")
+                    b.Property<int?>("Cycle")
                         .HasColumnType("int");
 
                     b.Property<string>("DayOfWeek")
@@ -177,15 +227,17 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Grade", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Comment")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid>("CourseGradeEntryId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("CourseGradeEntryId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -193,8 +245,8 @@ namespace TimeToTeach.Migrations.Migrations
                     b.Property<int>("GradePoints")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("StudentId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -207,12 +259,14 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.GradeWeight", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("int");
 
-                    b.Property<Guid>("ClassId")
-                        .HasColumnType("uniqueidentifier");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -234,15 +288,23 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Homework", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseBookEntryId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("SchoolHourId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<DateTime>("PlannedDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("PlannedHour")
+                        .HasColumnType("int");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -250,17 +312,18 @@ namespace TimeToTeach.Migrations.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("SchoolHourId")
-                        .IsUnique();
+                    b.HasIndex("CourseBookEntryId");
 
                     b.ToTable("Homework");
                 });
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.IdentityUser", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -278,8 +341,8 @@ namespace TimeToTeach.Migrations.Migrations
                         .IsRequired()
                         .HasColumnType("varbinary(max)");
 
-                    b.Property<Guid>("TeacherId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("TeacherId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -292,41 +355,13 @@ namespace TimeToTeach.Migrations.Migrations
                     b.ToTable("IdentityUser");
                 });
 
-            modelBuilder.Entity("TimeToTeach.Core.Entities.SchoolHour", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("CourseId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("Date")
-                        .HasColumnType("date");
-
-                    b.Property<int>("Hour")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CourseId", "Date", "Hour")
-                        .IsUnique();
-
-                    b.ToTable("SchoolHour");
-                });
-
             modelBuilder.Entity("TimeToTeach.Core.Entities.Student", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -341,8 +376,8 @@ namespace TimeToTeach.Migrations.Migrations
                         .HasMaxLength(25)
                         .HasColumnType("nvarchar(25)");
 
-                    b.Property<Guid>("TeacherId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("TeacherId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -353,39 +388,42 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.StudentAttendance", b =>
                 {
-                    b.Property<Guid>("StudentId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
 
-                    b.Property<Guid>("SchoolHourId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("CourseBookEntryId")
+                        .HasColumnType("int");
 
                     b.Property<bool>("IsPresent")
                         .HasColumnType("bit");
 
-                    b.HasKey("StudentId", "SchoolHourId");
+                    b.HasKey("StudentId", "CourseBookEntryId");
 
-                    b.HasIndex("SchoolHourId");
+                    b.HasIndex("CourseBookEntryId");
 
                     b.ToTable("StudentAttendance");
                 });
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.StudentHomework", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("CompletionStatus")
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CompletionStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("HomeworkId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("HomeworkId")
+                        .HasColumnType("int");
 
-                    b.Property<Guid>("StudentId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -398,9 +436,11 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Subject", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -410,8 +450,8 @@ namespace TimeToTeach.Migrations.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<Guid>("TeacherId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("TeacherId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -422,9 +462,11 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Teacher", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -434,8 +476,8 @@ namespace TimeToTeach.Migrations.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
-                    b.Property<Guid>("IdentityUserId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("IdentityUserId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -498,6 +540,17 @@ namespace TimeToTeach.Migrations.Migrations
                     b.Navigation("Teacher");
                 });
 
+            modelBuilder.Entity("TimeToTeach.Core.Entities.CourseBookEntry", b =>
+                {
+                    b.HasOne("TimeToTeach.Core.Entities.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+                });
+
             modelBuilder.Entity("TimeToTeach.Core.Entities.CourseGradeEntry", b =>
                 {
                     b.HasOne("TimeToTeach.Core.Entities.Course", "Course")
@@ -512,8 +565,8 @@ namespace TimeToTeach.Migrations.Migrations
             modelBuilder.Entity("TimeToTeach.Core.Entities.CourseSchedule", b =>
                 {
                     b.HasOne("TimeToTeach.Core.Entities.Course", "Course")
-                        .WithOne("CourseSchedule")
-                        .HasForeignKey("TimeToTeach.Core.Entities.CourseSchedule", "CourseId")
+                        .WithMany("CourseSchedules")
+                        .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -523,7 +576,7 @@ namespace TimeToTeach.Migrations.Migrations
             modelBuilder.Entity("TimeToTeach.Core.Entities.CourseScheduleEntry", b =>
                 {
                     b.HasOne("TimeToTeach.Core.Entities.CourseSchedule", "CourseSchedule")
-                        .WithMany("CourseScheduleEntries")
+                        .WithMany("ScheduleEntries")
                         .HasForeignKey("CourseScheduleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -563,13 +616,13 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Homework", b =>
                 {
-                    b.HasOne("TimeToTeach.Core.Entities.SchoolHour", "SchoolHour")
-                        .WithOne("Homework")
-                        .HasForeignKey("TimeToTeach.Core.Entities.Homework", "SchoolHourId")
+                    b.HasOne("TimeToTeach.Core.Entities.CourseBookEntry", "CourseBookEntry")
+                        .WithMany("PlannedHomeworks")
+                        .HasForeignKey("CourseBookEntryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("SchoolHour");
+                    b.Navigation("CourseBookEntry");
                 });
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.IdentityUser", b =>
@@ -581,17 +634,6 @@ namespace TimeToTeach.Migrations.Migrations
                         .IsRequired();
 
                     b.Navigation("Teacher");
-                });
-
-            modelBuilder.Entity("TimeToTeach.Core.Entities.SchoolHour", b =>
-                {
-                    b.HasOne("TimeToTeach.Core.Entities.Course", "Course")
-                        .WithMany()
-                        .HasForeignKey("CourseId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Course");
                 });
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Student", b =>
@@ -607,9 +649,9 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.StudentAttendance", b =>
                 {
-                    b.HasOne("TimeToTeach.Core.Entities.SchoolHour", "SchoolHour")
+                    b.HasOne("TimeToTeach.Core.Entities.CourseBookEntry", "CourseBookEntry")
                         .WithMany("StudentAttendances")
-                        .HasForeignKey("SchoolHourId")
+                        .HasForeignKey("CourseBookEntryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -619,7 +661,7 @@ namespace TimeToTeach.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("SchoolHour");
+                    b.Navigation("CourseBookEntry");
 
                     b.Navigation("Student");
                 });
@@ -661,7 +703,14 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Course", b =>
                 {
-                    b.Navigation("CourseSchedule");
+                    b.Navigation("CourseSchedules");
+                });
+
+            modelBuilder.Entity("TimeToTeach.Core.Entities.CourseBookEntry", b =>
+                {
+                    b.Navigation("PlannedHomeworks");
+
+                    b.Navigation("StudentAttendances");
                 });
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.CourseGradeEntry", b =>
@@ -671,19 +720,12 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.CourseSchedule", b =>
                 {
-                    b.Navigation("CourseScheduleEntries");
+                    b.Navigation("ScheduleEntries");
                 });
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Homework", b =>
                 {
                     b.Navigation("StudentHomeworks");
-                });
-
-            modelBuilder.Entity("TimeToTeach.Core.Entities.SchoolHour", b =>
-                {
-                    b.Navigation("Homework");
-
-                    b.Navigation("StudentAttendances");
                 });
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Student", b =>

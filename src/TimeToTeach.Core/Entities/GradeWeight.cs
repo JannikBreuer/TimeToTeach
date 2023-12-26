@@ -10,5 +10,5 @@ public class GradeWeight : BaseEntity
     
     public Class Class { get; set; } = null!;
     
-    public Guid ClassId { get; set; }
+    public int ClassId { get; set; }
 }
