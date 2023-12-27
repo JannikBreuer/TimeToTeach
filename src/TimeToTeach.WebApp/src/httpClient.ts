@@ -24,8 +24,10 @@ export function handleDates(body: any) {
   for (const key of Object.keys(body)) {
     const value = body[key];
 
-    if (isIsoDateString(value)) body[key] = dayjs(value);
-    else if (typeof value === 'object') handleDates(value);
+    // Not sure if this is the best way to identify a date
+    if (key.includes('Date') && isIsoDateString(value)) {
+      body[key] = dayjs(value);
+    } else if (typeof value === 'object') handleDates(value);
   }
 }
 
