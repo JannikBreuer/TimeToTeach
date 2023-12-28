@@ -67,7 +67,7 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
         existingCourseBookEntry.Title = request.Title;
         existingCourseBookEntry.Notes = request.Notes;
 
-        var plannedHomeworksToRemove = existingCourseBookEntry.PlannedHomeworks.Where(x => request.PlannedHomeworks.Any(h => h.HomeworkId == x.Id)).ToList();
+        var plannedHomeworksToRemove = existingCourseBookEntry.PlannedHomeworks.Where(x => request.PlannedHomeworks.All(h => h.HomeworkId != x.Id)).ToList();
 
         // Remove homeworks which got deleted
         plannedHomeworksToRemove.ForEach(x => existingCourseBookEntry.PlannedHomeworks.Remove(x));
@@ -78,6 +78,8 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
             var updatedPlannedHomework = request.PlannedHomeworks.Single(x => x.HomeworkId == plannedHomework.Id);
 
             plannedHomework.Title = updatedPlannedHomework.Title;
+            plannedHomework.PlannedDate = updatedPlannedHomework.Date;
+            plannedHomework.PlannedHour = updatedPlannedHomework.Hour;
         }
 
         var relatedCourse = await this.unitOfWork.CourseRepository.FindIncludeClassWithStudents(x => x.Id == existingCourseBookEntry.CourseId && x.TeacherId == request.TeacherId);
@@ -88,7 +90,7 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
         }
 
         // add new planned homeworks
-        AddNewPlannedHomeworksAsync(existingCourseBookEntry, request.PlannedHomeworks, relatedCourse);
+        AddNewPlannedHomeworksAsync(existingCourseBookEntry, request.NewPlannedHomeworks, relatedCourse);
 
         await this.unitOfWork.SaveChangesAsync();
 
@@ -130,8 +132,6 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
             Title = request.Title
         };
 
-        // We just add planned homeworks, because you cant see the dueHomeworks. You can only see dueHomeworks when you create a class book entry
-        // When do we add the related students for the homework and what is the default status value? Done?
         AddNewPlannedHomeworksAsync(newCourseBookEntry, request.PlannedHomeworks, relatedCourse);
 
         AddStudentAttendances(relatedCourse, newCourseBookEntry, request.StudentAttendances);
@@ -183,12 +183,10 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
         }
     }
 
-    private static void AddNewPlannedHomeworksAsync(CourseBookEntry courseBookEntry, List<PlannedHomeworks> newPlannedHomeworks, Course course)
+    private static void AddNewPlannedHomeworksAsync(CourseBookEntry courseBookEntry, List<NewPlannedHomework> newPlannedHomeworks, Course course)
     {
         if (newPlannedHomeworks.Count == 0)
         {
-            courseBookEntry.PlannedHomeworks = new List<Homework>();
-
             return;
         }
 
@@ -215,7 +213,7 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
             courseBookEntry.Hour,
             courseBookEntry.Date,
             courseBookEntry.PlannedHomeworks.Count > 0
-                ? courseBookEntry.PlannedHomeworks.Select(x => new PlannedHomeworks(x.Id, x.Title, x.PlannedDate, x.PlannedHour)).ToList()
+                ? courseBookEntry.PlannedHomeworks.Select(x => new PlannedHomework(x.Id, x.Title, x.PlannedDate, x.PlannedHour)).ToList()
                 : [],
             dueHomeworks,
             courseBookEntry.StudentAttendances.Count > 0

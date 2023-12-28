@@ -10,7 +10,7 @@ public class Grade : BaseEntity
 
     public int StudentId { get; set; }
 
-    public CourseGradeEntry CourseGradeEntry { get; set; } = null!;
+    public Performance Performance { get; set; } = null!;
     
-    public int CourseGradeEntryId { get; set; }
+    public int PerformanceId { get; set; }
 }

@@ -15,18 +15,29 @@ export type UpdateCourseBookEntryProps = {
   plannedHomeworks: PlannedHomework[];
   dueHomeworks: DueHomework[];
   studentAttendances: StudentAttendance[];
+  newPlannedHomeworks: PlannedHomework[];
 };
 
 const updateCourseBookEntry = async (props: UpdateCourseBookEntryProps) => {
   return (await courseBookEntryApi.updateCourseBookEntry(props)).data;
 };
 
-export const useUpdateCourseBookEntry = () => {
+type UseUpdateCourseBookEntryProps = {
+  onSuccessCallback?: () => void;
+};
+
+export const useUpdateCourseBookEntry = (
+  props?: UseUpdateCourseBookEntryProps,
+) => {
   const queryClient = useQueryClient();
 
   return useMutation<CourseBookEntry, string, UpdateCourseBookEntryProps>({
     mutationFn: updateCourseBookEntry,
     onSuccess: (updatedCourseBookEntry, request) => {
+      if (props?.onSuccessCallback) {
+        props.onSuccessCallback();
+      }
+
       queryClient.setQueryData<CourseBookEntryInfo[]>(
         ['courseBookEntries', { courseId: request.courseId }],
         (oldData) => {

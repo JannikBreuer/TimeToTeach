@@ -1,7 +1,7 @@
 import { QueryFunction, useQuery } from '@tanstack/react-query';
 import { Dayjs } from 'dayjs';
 
-import * as courseGradeEntryService from '../../../services/courseGradeEntryService';
+import * as performanceService from '../../../services/performanceService';
 import { GradeType } from '../../../types/my/grade/gradeType';
 import { CalculatedGrade } from '../../../types/my/grade/averageGrade';
 
@@ -28,7 +28,7 @@ const fetchAverageGrades: QueryFunction<
 > = async ({ queryKey }) => {
   const [, { courseId, type, from, to }] = queryKey;
 
-  const { data } = await courseGradeEntryService.getAverageGrades({
+  const { data } = await performanceService.getAverageGrades({
     courseId,
     type,
     from,

@@ -86,7 +86,7 @@ export const SchedulerComponent = () => {
   return (
     <Box>
       <Navigation />
-      <Table stickyHeader>
+      <Table sx={{ tableLayout: 'fixed' }} stickyHeader>
         {renderHeader()}
         {renderRows()}
       </Table>

@@ -4,7 +4,7 @@ namespace TimeToTeach.Core.Interfaces;
 
 public interface IUnitOfWork
 {
-    ICourseGradeEntryRepository CourseGradeEntryRepository { get; }
+    IPerformanceRepository PerformanceRepository { get; }
     IIdentityUserRepository IdentityUserRepository { get; }
     ITeacherRepository TeacherRepository { get; }
     IGradeRepository GradeRepository { get; }

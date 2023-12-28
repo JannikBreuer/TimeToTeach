@@ -7,10 +7,10 @@ import { ColumnMenuPropsOverrides } from '@mui/x-data-grid/models';
 import { CustomHeaderColumnMenuItem } from '../../Common/DataGrid/CustomHeaderColumnMenuItem';
 import { useDialog } from '../../../providers/DialogContext';
 import { GradeType } from '../../../types/my/grade/gradeType';
-import { useDeleteCourseGradeEntry } from '../../../hooks/mutation/CourseGradeEntry/useDeleteCourseGradeEntry';
+import { useDeletePerformanceEntry } from '../../../hooks/mutation/Performance/useDeletePerformanceEntry';
 import { useCourse } from '../../../providers/CourseContext';
 
-import { EditCourseGradeEntryDialog } from './EditCourseGradeEntryDialog';
+import { EditPerformanceEntryDialog } from './EditPerformanceEntryDialog';
 
 declare module '@mui/x-data-grid' {
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
@@ -24,16 +24,16 @@ export const GradeGridColumnHeader: FunctionComponent<
 > = (props) => {
   const { colDef, gradeType } = props;
 
-  const courseGradeEntryId = colDef.field;
+  const performanceId = colDef.field;
 
   const { setDialog } = useDialog();
 
   const { currentCourse } = useCourse();
 
   const {
-    mutate: deleteCourseGradeEntry,
-    isLoading: isDeletingCourseGradeEntry,
-  } = useDeleteCourseGradeEntry();
+    mutate: deletePerformanceEntry,
+    isLoading: isDeletingPerformanceEntry,
+  } = useDeletePerformanceEntry();
 
   if (colDef.field != 'name' && colDef.field != 'avgGrade') {
     return (
@@ -42,8 +42,8 @@ export const GradeGridColumnHeader: FunctionComponent<
         slotProps={{
           deleteMenuItem: {
             clickHandler: () =>
-              deleteCourseGradeEntry({
-                courseGradeEntryId,
+              deletePerformanceEntry({
+                performanceId,
                 courseId: currentCourse.id,
                 gradeType,
               }),
@@ -56,11 +56,11 @@ export const GradeGridColumnHeader: FunctionComponent<
             displayText: 'Edit',
             clickHandler: () =>
               setDialog({
-                dialogComponent: EditCourseGradeEntryDialog,
+                dialogComponent: EditPerformanceEntryDialog,
                 params: {
                   courseId: currentCourse.id,
                   gradeType,
-                  courseGradeEntryId,
+                  performanceId,
                 },
               }),
             icon: <EditIcon />,

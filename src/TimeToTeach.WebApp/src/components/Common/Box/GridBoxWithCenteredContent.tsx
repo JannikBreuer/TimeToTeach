@@ -1,13 +1,13 @@
 import { Box } from '@mui/material';
 import { FunctionComponent } from 'react';
 
-type GridNumberBoxProps = {
+type GridBoxWithCenteredContentProps = {
   text?: string;
   isClickable: boolean;
 };
 
 export const GridBoxWithCenteredContent: FunctionComponent<
-  GridNumberBoxProps
+  GridBoxWithCenteredContentProps
 > = ({ text, isClickable }) => {
   return (
     <Box

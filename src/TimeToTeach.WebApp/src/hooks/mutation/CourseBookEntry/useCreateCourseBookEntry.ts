@@ -17,6 +17,7 @@ export type CreateCourseBookEntryProps = {
   plannedHomeworks: PlannedHomework[];
   dueHomeworks: DueHomework[];
   studentAttendances: StudentAttendance[];
+  newPlannedHomeworks: PlannedHomework[];
 };
 
 const createCourseBookEntry = async (props: CreateCourseBookEntryProps) => {

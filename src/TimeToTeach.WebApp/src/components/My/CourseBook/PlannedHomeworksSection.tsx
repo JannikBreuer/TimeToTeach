@@ -1,5 +1,4 @@
 import {
-  Box,
   Typography,
   Skeleton,
   AccordionSummary,
@@ -22,6 +21,7 @@ import { NewPlannedHomeworkEntry } from './NewPlannedHomeworkEntry';
 type PlannedHomeworksSectionProps = {
   courseId: string;
   plannedHomeworks: PlannedHomework[];
+  newPlannedHomeworks: PlannedHomework[];
   handleUpdateCourseBookEntry: (
     updatedEntry: Partial<CourseBookEntry>,
     prevEntry?: CourseBookEntry,
@@ -30,7 +30,12 @@ type PlannedHomeworksSectionProps = {
 
 export const PlannedHomeworksSection: FunctionComponent<
   PlannedHomeworksSectionProps
-> = ({ plannedHomeworks, courseId, handleUpdateCourseBookEntry }) => {
+> = ({
+  plannedHomeworks,
+  newPlannedHomeworks,
+  courseId,
+  handleUpdateCourseBookEntry,
+}) => {
   const {
     isLoading: isLoadingActiveSchedule,
     isError: errorLoadingActiveSchedule,
@@ -40,10 +45,10 @@ export const PlannedHomeworksSection: FunctionComponent<
   const handleAddNewPlannedHomework = useCallback(
     (newPlannedHomework: PlannedHomework) => {
       handleUpdateCourseBookEntry({
-        plannedHomeworks: [...plannedHomeworks, newPlannedHomework],
+        newPlannedHomeworks: [...newPlannedHomeworks, newPlannedHomework],
       });
     },
-    [handleUpdateCourseBookEntry, plannedHomeworks],
+    [handleUpdateCourseBookEntry, newPlannedHomeworks],
   );
 
   const handlePlannedHomeworksChange = useCallback(
@@ -58,12 +63,30 @@ export const PlannedHomeworksSection: FunctionComponent<
       if (index !== -1) {
         newArray[index] = updatedPlannedHomework;
       } else {
-        // add new planned homework
-        newArray.push(updatedPlannedHomework);
+        throw new Error('Could not find the homework to update!');
       }
       handleUpdateCourseBookEntry({ plannedHomeworks: newArray });
     },
     [plannedHomeworks, handleUpdateCourseBookEntry],
+  );
+
+  const handleNewPlannedHomeworksChange = useCallback(
+    (updatedPlannedHomework: PlannedHomework) => {
+      const index = newPlannedHomeworks.findIndex(
+        (plannedHomework) =>
+          plannedHomework.homeworkId === updatedPlannedHomework.homeworkId,
+      );
+
+      const newArray = [...newPlannedHomeworks];
+
+      if (index !== -1) {
+        newArray[index] = updatedPlannedHomework;
+      } else {
+        throw new Error('Could not find the homework to update!');
+      }
+      handleUpdateCourseBookEntry({ newPlannedHomeworks: newArray });
+    },
+    [newPlannedHomeworks, handleUpdateCourseBookEntry],
   );
 
   const handlePlannedHomeworkDelete = useCallback(
@@ -75,6 +98,17 @@ export const PlannedHomeworksSection: FunctionComponent<
       });
     },
     [handleUpdateCourseBookEntry, plannedHomeworks],
+  );
+
+  const handleNewPlannedHomeworkDelete = useCallback(
+    (homeworkId: string) => {
+      handleUpdateCourseBookEntry({
+        newPlannedHomeworks: newPlannedHomeworks.filter(
+          (x) => x.homeworkId != homeworkId,
+        ),
+      });
+    },
+    [handleUpdateCourseBookEntry, newPlannedHomeworks],
   );
 
   if (errorLoadingActiveSchedule) {
@@ -101,6 +135,15 @@ export const PlannedHomeworksSection: FunctionComponent<
               handlePlannedHomeworkChanged={handlePlannedHomeworksChange}
               handlePlannedHomeworkDelete={handlePlannedHomeworkDelete}
               plannedHomework={plannedHomework}
+            />
+          ))}
+          {newPlannedHomeworks?.map((newPlannedHomework) => (
+            <PlannedHomeworkEntry
+              key={newPlannedHomework.homeworkId}
+              activeSchedule={activeSchedule}
+              handlePlannedHomeworkChanged={handleNewPlannedHomeworksChange}
+              handlePlannedHomeworkDelete={handleNewPlannedHomeworkDelete}
+              plannedHomework={newPlannedHomework}
             />
           ))}
           <Divider />

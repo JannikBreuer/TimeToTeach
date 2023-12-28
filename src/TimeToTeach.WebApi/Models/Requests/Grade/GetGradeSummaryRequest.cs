@@ -1,3 +1,5 @@
-﻿namespace TimeToTeach.WebApi.Models.Requests.Grade;
+﻿using System.ComponentModel.DataAnnotations;
 
-public record GetGradeSummaryRequest(DateOnly From, DateOnly To);
+namespace TimeToTeach.WebApi.Models.Requests.Grade;
+
+public record GetGradeSummaryRequest([Required] DateOnly From, [Required] DateOnly To);

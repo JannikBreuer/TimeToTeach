@@ -1,3 +1,5 @@
-﻿namespace TimeToTeach.WebApi.Models.Requests;
+﻿using System.ComponentModel.DataAnnotations;
 
-public record GetSchoolHoursRequest(DateOnly from, DateOnly to);
+namespace TimeToTeach.WebApi.Models.Requests;
+
+public record GetSchoolHoursRequest([Required] DateOnly From, [Required] DateOnly To);

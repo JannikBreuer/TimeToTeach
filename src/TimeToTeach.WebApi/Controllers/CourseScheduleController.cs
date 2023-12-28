@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Services;
+using TimeToTeach.WebApi.ModelBinder;
 using TimeToTeach.WebApi.Models.Dtos.Course;
 using TimeToTeach.WebApi.Models.Requests.Schedule;
 
@@ -21,22 +22,37 @@ public class CourseScheduleController : ApiControllerBase
     }
     
     [HttpGet]
-    public async Task<ActionResult> Get(int courseId, [FromQuery] bool multiWeekSchedule)
+    public async Task<ActionResult> Get([ModelBinder(typeof(ShortIdModelBinder))] int courseId, [FromQuery] bool multiWeekSchedule)
     {
         var courseSchedule = await this.courseScheduleService.GetOrCreateCoursesScheduleAsync(this.TeacherUser.Id, courseId, multiWeekSchedule);
-        
-        return this.Ok(new CourseScheduleDto(courseSchedule.IsActive, courseSchedule.IsMultiWeek, courseSchedule.StartDate, CourseScheduleService.ConvertScheduleEntries(courseSchedule.ScheduleEntries), courseSchedule.Id));
+
+        return this.Ok(new CourseScheduleDto
+        {
+            IsActive = courseSchedule.IsActive,
+            IsMultiWeek = courseSchedule.IsMultiWeek,
+            StartDate = courseSchedule.StartDate,
+            ScheduleEntries = CourseScheduleService.ConvertScheduleEntries(courseSchedule.ScheduleEntries),
+            Id = courseSchedule.Id
+        });
     }
 
     [HttpGet("active")]
-    public async Task<ActionResult> GetActiveSchedule(int courseId)
+    public async Task<ActionResult> GetActiveSchedule([ModelBinder(typeof(ShortIdModelBinder))] int courseId)
     {
         var courseSchedule = await this.courseScheduleService.GetActiveCourseScheduleOrCreateAsync(this.TeacherUser.Id, courseId);
         
-        return this.Ok(new CourseScheduleDto(courseSchedule.IsActive, courseSchedule.IsMultiWeek, courseSchedule.StartDate, CourseScheduleService.ConvertScheduleEntries(courseSchedule.ScheduleEntries), courseSchedule.Id));    }
+        return this.Ok(new CourseScheduleDto
+        {
+            IsActive = courseSchedule.IsActive, 
+            IsMultiWeek = courseSchedule.IsMultiWeek, 
+            StartDate = courseSchedule.StartDate, 
+            ScheduleEntries = CourseScheduleService.ConvertScheduleEntries(courseSchedule.ScheduleEntries), 
+            Id = courseSchedule.Id
+        });    
+    }
 
     [HttpPost]
-    public async Task<ActionResult> Create(int courseId, CreateCourseScheduleRequest request)
+    public async Task<ActionResult> Create([ModelBinder(typeof(ShortIdModelBinder))] int courseId, CreateCourseScheduleRequest request)
     {
         var result = await this.courseScheduleService.CreateCourseScheduleAsync(this.TeacherUser.Id, courseId, request.StartDate, request.MultiWeekSchedule, false);
 
@@ -44,7 +60,7 @@ public class CourseScheduleController : ApiControllerBase
     }
 
     [HttpDelete("{scheduleId}")]
-    public async Task<ActionResult> Delete(int scheduleId)
+    public async Task<ActionResult> Delete([ModelBinder(typeof(ShortIdModelBinder))] int scheduleId)
     {
         await this.courseScheduleService.DeleteCourseScheduleAsync(this.TeacherUser.Id, scheduleId);
 
@@ -52,7 +68,7 @@ public class CourseScheduleController : ApiControllerBase
     }
 
     [HttpPatch("{scheduleId}/startDate")]
-    public async Task<ActionResult> UpdateStartDate(int scheduleId, UpdateCourseScheduleStartDateRequest startDateRequest)
+    public async Task<ActionResult> UpdateStartDate([ModelBinder(typeof(ShortIdModelBinder))] int scheduleId, UpdateCourseScheduleStartDateRequest startDateRequest)
     {
         var result = await this.courseScheduleService.UpdateCourseScheduleStartDateAsync(this.TeacherUser.Id, scheduleId, startDateRequest.NewStartDate);
 
@@ -61,7 +77,7 @@ public class CourseScheduleController : ApiControllerBase
     }
 
     [HttpPatch("{scheduleId}/status")]
-    public async Task<ActionResult> UpdateActiveStatus(int scheduleId, UpdateCourseScheduleStatusRequest request)
+    public async Task<ActionResult> UpdateActiveStatus([ModelBinder(typeof(ShortIdModelBinder))] int scheduleId, UpdateCourseScheduleStatusRequest request)
     {
         var result = await this.courseScheduleService.UpdateCourseScheduleStatusAsync(this.TeacherUser.Id, scheduleId, request.NewStatus);
         

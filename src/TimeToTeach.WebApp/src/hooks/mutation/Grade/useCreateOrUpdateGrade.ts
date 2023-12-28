@@ -3,14 +3,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { GradeType } from '../../../types/my/grade/gradeType';
 import * as gradeApi from '../../../services/gradeService';
 import { Grade } from '../../../types/my/grade/grade';
-import { CourseGradeEntry } from '../../../types/my/grade/courseGradeEntry';
+import { Performance } from '../../../types/my/grade/performance';
 
 export type CreateGradeProps = {
   relatedCourseId: string;
   gradeType: GradeType;
   gradePoints: number;
   relatedStudentId: string;
-  relatedCourseGradeEntryId: string;
+  relatedPerformanceId: string;
   comment: string;
 };
 
@@ -42,9 +42,9 @@ export const useCreateOrUpdateGrade = () => {
         ],
       });
 
-      queryClient.setQueryData<CourseGradeEntry[]>(
+      queryClient.setQueryData<Performance[]>(
         [
-          'courseGradeEntries',
+          'performances',
           {
             courseId: request.relatedCourseId,
             type: request.gradeType,
@@ -55,29 +55,23 @@ export const useCreateOrUpdateGrade = () => {
             return;
           }
 
-          const courseGradeEntryToUpdate = oldData.filter(
-            (x) => x.id == newGrade.relatedCourseGradeEntryId,
+          const performanceToUpdate = oldData.filter(
+            (x) => x.id == newGrade.relatedPerformanceId,
           )[0];
 
           // https://github.com/TanStack/query/issues/1535
-          const updatedCourseGradeEntry = {
-            ...courseGradeEntryToUpdate,
+          const updatedPerformanceEntry = {
+            ...performanceToUpdate,
             grades: [
-              ...courseGradeEntryToUpdate.grades.filter(
-                (x) => x.id != newGrade.id,
-              ),
+              ...performanceToUpdate.grades.filter((x) => x.id != newGrade.id),
               newGrade,
             ],
           };
 
-          const newData = [
-            ...oldData.filter(
-              (x) => x.id != newGrade.relatedCourseGradeEntryId,
-            ),
-            updatedCourseGradeEntry,
+          return [
+            ...oldData.filter((x) => x.id != newGrade.relatedPerformanceId),
+            updatedPerformanceEntry,
           ].sort((a, b) => (a.createdAt.isAfter(b.createdAt) ? 1 : -1));
-
-          return newData;
         },
       );
     },

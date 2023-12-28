@@ -5,6 +5,7 @@ using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
 using TimeToTeach.Core.Models.Student;
+using TimeToTeach.WebApi.ModelBinder;
 using TimeToTeach.WebApi.Models.Dtos.Student;
 using TimeToTeach.WebApi.Models.Requests.Student;
 
@@ -34,7 +35,7 @@ public class StudentController : ApiControllerBase
     }
 
     [HttpPatch("{id}")]
-    public async Task<ActionResult> Update([FromRoute] int id, CreateOrUpdateStudentRequest request)
+    public async Task<ActionResult> Update([ModelBinder(typeof(ShortIdModelBinder))] [FromRoute] int id, CreateOrUpdateStudentRequest request)
     {
         var result = await this.studentService.UpdateStudentAsync(new UpdateStudent(request.FirstName, request.LastName, request.RelatedClassNames, id, this.TeacherUser.Id));
 
@@ -50,7 +51,7 @@ public class StudentController : ApiControllerBase
     }
 
     [HttpDelete("{id}")]
-    public async Task<ActionResult> Delete([FromRoute] int id)
+    public async Task<ActionResult> Delete([ModelBinder(typeof(ShortIdModelBinder))] [FromRoute] int id)
     {
         await this.studentService.DeleteAsync(id, this.TeacherUser.Id);
 
@@ -66,7 +67,7 @@ public class StudentController : ApiControllerBase
     }
 
     [HttpPut("{id}")]
-    public async Task<ActionResult> AddClass([FromRoute] int id, string className)
+    public async Task<ActionResult> AddClass([ModelBinder(typeof(ShortIdModelBinder))] [FromRoute] int id, string className)
     {
         var result = await this.studentService.AddClassToStudentAsync(className, id, this.TeacherUser.Id);
 
@@ -74,7 +75,7 @@ public class StudentController : ApiControllerBase
     }
 
     [HttpDelete("{id}/classes/{className}")]
-    public async Task<ActionResult> RemoveClass([FromRoute] int id, string className)
+    public async Task<ActionResult> RemoveClass([ModelBinder(typeof(ShortIdModelBinder))] [FromRoute] int id, string className)
     {
         var result = await this.studentService.RemoveClassFromStudentAsync(className, id, this.TeacherUser.Id);
 

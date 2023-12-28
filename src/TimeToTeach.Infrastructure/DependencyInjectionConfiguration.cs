@@ -50,7 +50,7 @@ public static class DependencyInjectionConfiguration
 
         services.AddScoped<IStudentRepository, StudentRepository>();
 
-        services.AddScoped<ICourseGradeEntryRepository, CourseGradeEntryRepository>();
+        services.AddScoped<IPerformanceRepository, PerformanceRepository>();
 
         services.AddScoped<ICourseRepository, CourseRepository>();
 
@@ -81,7 +81,7 @@ public static class DependencyInjectionConfiguration
 
         services.AddScoped<IGradeWeightService, GradeWeightService>();
         
-        services.AddScoped<ICourseGradeEntryService, CourseGradeEntryService>();
+        services.AddScoped<IPerformanceService, PerformanceService>();
 
         services.AddScoped<ICourseService, CourseService>();
 

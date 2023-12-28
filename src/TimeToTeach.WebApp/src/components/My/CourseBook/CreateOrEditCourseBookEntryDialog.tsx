@@ -49,6 +49,7 @@ const defaultCourseBookEntry: CourseBookEntry = {
   plannedHomeworks: [],
   dueHomeworks: [],
   studentAttendances: [],
+  newPlannedHomeworks: [],
 };
 
 export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
@@ -78,7 +79,7 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
     data: students,
   } = useStudentsByClass(currentCourse.class.name);
 
-  const onSuccessfullyCreatedCourseBookEntry = () => {
+  const onSuccessFullyUpdatedOrCreatedCourseBookEntry = () => {
     // It would be good to not close the dialog after creating the course book entry but this comes with problems.
     // For example: we dont know the id of coursebookentry
     closeDialog();
@@ -88,7 +89,7 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
     mutate: createCourseBookEntry,
     isLoading: isCreatingCourseBookEntry,
   } = useCreateCourseBookEntry({
-    onSuccessCallback: onSuccessfullyCreatedCourseBookEntry,
+    onSuccessCallback: onSuccessFullyUpdatedOrCreatedCourseBookEntry,
   });
 
   const onSuccessfullyDeletedCourseBookEntry = () => {
@@ -105,7 +106,9 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
   const {
     mutate: updateCourseBookEntry,
     isLoading: isUpdatingCourseBookEntry,
-  } = useUpdateCourseBookEntry();
+  } = useUpdateCourseBookEntry({
+    onSuccessCallback: onSuccessFullyUpdatedOrCreatedCourseBookEntry,
+  });
 
   const {
     register,
@@ -137,7 +140,10 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
   useEffect(() => {
     if (!isLoadingCourseBookEntryActive && !errorLoadingCourseBookEntry) {
       if (courseBookEntry) {
-        setUpdatedCourseBookEntry(courseBookEntry);
+        setUpdatedCourseBookEntry({
+          ...courseBookEntry,
+          newPlannedHomeworks: [],
+        });
       }
     }
   }, [
@@ -168,6 +174,7 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
         notes: data.notes,
         title: data.title!,
         plannedHomeworks: updatedCourseBookEntry.plannedHomeworks,
+        newPlannedHomeworks: updatedCourseBookEntry.newPlannedHomeworks,
         studentAttendances: updatedCourseBookEntry.studentAttendances,
         dueHomeworks: updatedCourseBookEntry.dueHomeworks,
       });
@@ -177,6 +184,7 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
         notes: data.notes,
         studentAttendances: updatedCourseBookEntry.studentAttendances,
         plannedHomeworks: updatedCourseBookEntry.plannedHomeworks,
+        newPlannedHomeworks: updatedCourseBookEntry.newPlannedHomeworks,
         dueHomeworks: updatedCourseBookEntry.dueHomeworks,
         courseBookEntryId: courseBookEntry!.id,
         courseId: currentCourse.id,
@@ -250,7 +258,7 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
           {...register('title', {
             required: {
               value: true,
-              message: 'Please enter a title for the homework.',
+              message: 'Please enter a title for the lesson.',
             },
             maxLength: {
               value: 50,
@@ -285,6 +293,7 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
         <PlannedHomeworksSection
           courseId={currentCourse.id}
           handleUpdateCourseBookEntry={handleUpdateCourseBookEntry}
+          newPlannedHomeworks={updatedCourseBookEntry.newPlannedHomeworks}
           plannedHomeworks={updatedCourseBookEntry.plannedHomeworks}
         />
         <Divider />

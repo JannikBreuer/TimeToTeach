@@ -1,18 +1,36 @@
-using Microsoft.AspNetCore.Authentication.Cookies;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using TimeToTeach.Infrastructure;
 using TimeToTeach.WebApi.Models.Exceptions;
+using Sqids;
+using TimeToTeach.WebApi.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 
-builder.Services.AddControllers().AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddAutoMapper(typeof(Program).Assembly);
+
+var shortIdsEncoder = new SqidsEncoder<int>(new()
+{
+    MinLength = 8
+});
+
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.ConfigureOptions<ConfigureJsonOptions>();
+
+builder.Services.AddSingleton(shortIdsEncoder);
 
 var connectionString = builder.Configuration.GetConnectionString("TimeToLearn");
 

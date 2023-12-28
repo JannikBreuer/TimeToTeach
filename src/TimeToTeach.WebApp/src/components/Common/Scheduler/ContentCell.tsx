@@ -6,6 +6,7 @@ import { FunctionComponent } from 'react';
 import { CreateOrEditCourseBookEntryDialog } from '../../My/CourseBook/CreateOrEditCourseBookEntryDialog';
 import { useDialog } from '../../../providers/DialogContext';
 import { useCourse } from '../../../providers/CourseContext';
+import { DayOfWeek } from '../../../types/global/DayOfWeek';
 
 import { useScheduler } from './SchedulerContext';
 import { cellStyles } from './SchedulerComponent';
@@ -42,7 +43,7 @@ export const ContentCell: FunctionComponent<ContentCellProps> = ({
     },
   };
 
-  const isCellScheduled = (day: Dayjs, hour: number) => {
+  const isCellScheduled = () => {
     if (activeSchedule.startDate.isSameOrAfter(day)) {
       return false;
     }
@@ -62,9 +63,8 @@ export const ContentCell: FunctionComponent<ContentCellProps> = ({
     <TableCell
       sx={{
         ...cellStyles,
-        ...(isCellScheduled(day, hour)
-          ? scheduledCellStyles
-          : contentCellStyles),
+        ...(isCellScheduled() ? scheduledCellStyles : contentCellStyles),
+        overflowWrap: 'break-word',
       }}
       onClick={() =>
         // Todo: Provide Dialog component in scheduleContext, to make the schedule component generic

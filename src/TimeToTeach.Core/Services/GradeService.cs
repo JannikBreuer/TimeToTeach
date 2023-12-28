@@ -17,18 +17,18 @@ public class GradeService : IGradeService
     
     public async Task<Result<GradeModel>> CreateOrUpdateGradeAsync(CreateOrUpdateGrade request)
     {
-        var courseGradeEntry =
-            await this.unitOfWork.CourseGradeEntryRepository.FindIncludeGradesAndCourseAsync(x => x.Id == request.RelatedCourseGradeEntryId && x.Course.TeacherId == request.TeacherId, false);
+        var performanceEntry =
+            await this.unitOfWork.PerformanceRepository.FindIncludeGradesAndCourseAsync(x => x.Id == request.RelatedPerformanceId && x.Course.TeacherId == request.TeacherId, false);
 
-        if (courseGradeEntry == null)
+        if (performanceEntry == null)
         {
-            return new Result<GradeModel>(ResultStatus.Invalid, $"Couldn't find the course grade entry with the id '{request.RelatedCourseGradeEntryId}'.");
+            return new Result<GradeModel>(ResultStatus.Invalid, $"Couldn't find the course grade entry with the id '{request.RelatedPerformanceId}'.");
         }
         
         var student = await this.unitOfWork.StudentRepository
             .FindAsync(x => x.TeacherId == request.TeacherId &&
                             x.Id == request.RelatedStudentId &&
-                            x.Classes.Any(c => c.Id == courseGradeEntry.Course.ClassId), asNoTracking: true);
+                            x.Classes.Any(c => c.Id == performanceEntry.Course.ClassId), asNoTracking: true);
 
         if (student == null)
         {
@@ -36,7 +36,7 @@ public class GradeService : IGradeService
         }
 
         // Todo: Add unique index to database.
-        var existingGrade = courseGradeEntry.Grades.FirstOrDefault(x => x.StudentId == request.RelatedStudentId);
+        var existingGrade = performanceEntry.Grades.FirstOrDefault(x => x.StudentId == request.RelatedStudentId);
 
         if (existingGrade != null)
         {
@@ -51,13 +51,13 @@ public class GradeService : IGradeService
                 GradePoints = existingGrade.GradePoints,
                 RelatedStudentId = existingGrade.StudentId,
                 Comment = existingGrade.Comment,
-                RelatedCourseGradeEntryId = existingGrade.CourseGradeEntryId
+                RelatedPerformanceId = existingGrade.PerformanceId
             });
         }
 
         var grade = new Grade
         {
-            CourseGradeEntry = courseGradeEntry,
+            Performance = performanceEntry,
             StudentId = request.RelatedStudentId,
             GradePoints = request.GradePoints,
             Comment = request.Comment
@@ -73,7 +73,7 @@ public class GradeService : IGradeService
             GradePoints = newGrade.GradePoints,
             RelatedStudentId = newGrade.StudentId,
             Comment = newGrade.Comment,
-            RelatedCourseGradeEntryId = courseGradeEntry.Id
+            RelatedPerformanceId = performanceEntry.Id
         });
     }
 

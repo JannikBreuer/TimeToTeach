@@ -10,7 +10,7 @@ public class GradeModel
 
     public int RelatedStudentId { get; set; }
     
-    public int RelatedCourseGradeEntryId { get; set; }
+    public int RelatedPerformanceId { get; set; }
     
     public string? Comment { get; set; }
 }

@@ -1,0 +1,56 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+import * as performanceService from '../../../services/performanceService';
+import { Performance } from '../../../types/my/grade/performance';
+import { GradeType } from '../../../types/my/grade/gradeType';
+
+export type DeletePerformanceProps = {
+  performanceId: string;
+  courseId: string;
+  gradeType: GradeType;
+};
+
+const deletePerformance = async (props: DeletePerformanceProps) => {
+  return (
+    await performanceService.deletePerformanceEntry(
+      props.performanceId,
+      props.courseId,
+    )
+  ).data;
+};
+
+type useDeletePerformanceProps = {
+  onSuccessCallback?: () => void;
+};
+
+export const useDeletePerformanceEntry = (
+  props?: useDeletePerformanceProps,
+) => {
+  const queryClient = useQueryClient();
+
+  return useMutation<unknown, unknown, DeletePerformanceProps>({
+    mutationFn: deletePerformance,
+    onSuccess: (_, request) => {
+      if (props?.onSuccessCallback) {
+        props.onSuccessCallback();
+      }
+
+      queryClient.setQueryData<Performance[]>(
+        [
+          'performances',
+          {
+            courseId: request.courseId,
+            type: request.gradeType,
+          },
+        ],
+        (oldData) => {
+          if (!oldData) {
+            return;
+          }
+
+          return oldData.filter((x) => x.id !== request.performanceId);
+        },
+      );
+    },
+  });
+};

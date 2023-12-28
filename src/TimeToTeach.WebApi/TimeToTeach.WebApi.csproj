@@ -16,16 +16,13 @@
           <PrivateAssets>all</PrivateAssets>
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
+        <PackageReference Include="Sqids" Version="3.1.0" />
         <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
     </ItemGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\TimeToTeach.Infrastructure\TimeToTeach.Infrastructure.csproj" />
       <ProjectReference Include="..\TimeToTeach.Migrations\TimeToTeach.Migrations.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="Models\Dtos\CourseBook\" />
     </ItemGroup>
 
 </Project>

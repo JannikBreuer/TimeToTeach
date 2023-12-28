@@ -19,13 +19,13 @@ import { useDeleteGrade } from '../../../hooks/mutation/Grade/useDeleteGrade';
 import { GridBoxWithCenteredContent } from '../../Common/Box/GridBoxWithCenteredContent';
 import { CalculatedGrade } from '../../../types/my/grade/averageGrade';
 import { useAverageGrades } from '../../../hooks/queries/Grade/useAverageGrades';
-import { useCourseGradeEntries } from '../../../hooks/queries/CourseGradeEntry/useCourseGradeEntries';
+import { usePerformances } from '../../../hooks/queries/Performance/usePerformances';
 import { DateRange } from '../../Common/Date/DateRangePicker';
 import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
 import { getStudentNameLabel } from '../../../helpers/studentHelper';
 
 import { GradePicker } from './GradePicker';
-import { CreateCourseGradeEntryDialog } from './CreateCourseGradeEntryDialog';
+import { CreatePerformanceEntryDialog } from './CreatePerformanceEntryDialog';
 import { GradeGridColumnHeader } from './GradeGridColumnHeader';
 
 type GradeGridProps = {
@@ -59,17 +59,17 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
   });
 
   const {
-    isLoading: isLoadingCourseGradeEntries,
-    data: courseGradeEntries,
-    isError: isErrorLoadingCourseGradeEntries,
-  } = useCourseGradeEntries({
+    isLoading: isLoadingPerformances,
+    data: performances,
+    isError: isErrorLoadingPerformances,
+  } = usePerformances({
     courseId: currentCourse.id,
     type: selectedGradeType,
   });
 
-  const filteredCourseGradeEntries = useMemo(() => {
-    if (courseGradeEntries) {
-      return courseGradeEntries.filter(
+  const filteredPerformances = useMemo(() => {
+    if (performances) {
+      return performances.filter(
         (x) =>
           dayjs(x.createdAtFilterDate).isSameOrBefore(
             filterDateRange.endDate,
@@ -83,16 +83,16 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
     }
 
     return [];
-  }, [courseGradeEntries, filterDateRange.endDate, filterDateRange.startDate]);
+  }, [performances, filterDateRange.endDate, filterDateRange.startDate]);
 
   useEffect(() => {
     const gradeColumns: GridColDef[] = [];
 
     // render existing entries
-    filteredCourseGradeEntries.forEach((courseGradeEntry) => {
+    filteredPerformances.forEach((performanceEntry) => {
       gradeColumns.unshift({
-        field: courseGradeEntry.id,
-        headerName: courseGradeEntry.displayName,
+        field: performanceEntry.id,
+        headerName: performanceEntry.displayName,
         type: 'number',
         width: 90,
         renderCell: (params: GridRenderCellParams<Grade>) => {
@@ -150,31 +150,28 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
       },
       ...gradeColumns,
     ]);
-  }, [filteredCourseGradeEntries, existingStudents]);
+  }, [filteredPerformances, existingStudents]);
 
-  if (isLoadingAverageGrades || isLoadingCourseGradeEntries) {
+  if (isLoadingAverageGrades || isLoadingPerformances) {
     return <Skeleton />;
   }
 
-  if (isErrorLoadingAverageGrades || isErrorLoadingCourseGradeEntries) {
+  if (isErrorLoadingAverageGrades || isErrorLoadingPerformances) {
     return <ContentLoadingError errorMessage="Failed loading grades." />;
   }
 
-  const getGradeFromStudent = (
-    studentId: string,
-    courseGradeEntryId: string,
-  ) => {
-    const courseGradeEntry = filteredCourseGradeEntries.find(
-      (x) => x.id === courseGradeEntryId,
+  const getGradeFromStudent = (studentId: string, performanceId: string) => {
+    const performanceEntry = filteredPerformances.find(
+      (x) => x.id === performanceId,
     );
 
-    if (!courseGradeEntry) {
+    if (!performanceEntry) {
       throw new Error(
-        `Couldn't find a course entry with the id '${courseGradeEntryId}'!`,
+        `Couldn't find a performance with the id '${performanceId}'!`,
       );
     }
 
-    const existingGrade = courseGradeEntry.grades.find(
+    const existingGrade = performanceEntry.grades.find(
       (x) => x.relatedStudentId === studentId,
     );
 
@@ -201,7 +198,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
       params: {
         selectedGrade: {
           gradeType: selectedGradeType,
-          relatedCourseGradeEntryId: params.field,
+          relatedPerformanceId: params.field,
           relatedStudentId: params.id,
           currentGradeWithSign,
           relatedCourseId: currentCourse.id,
@@ -216,12 +213,12 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
     id: student.id,
     name: getStudentNameLabel(student),
     avgGrade: averageGrades?.find((x) => x.studentId == student.id),
-    ...filteredCourseGradeEntries.reduce(
-      (acc, courseGradeEntry) => ({
+    ...filteredPerformances.reduce(
+      (acc, performanceEntry) => ({
         ...acc,
-        [courseGradeEntry.id]: getGradeFromStudent(
+        [performanceEntry.id]: getGradeFromStudent(
           student.id,
-          courseGradeEntry.id,
+          performanceEntry.id,
         ),
       }),
       {},
@@ -230,7 +227,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
 
   const handleAddGradesColumn = () => {
     setDialog({
-      dialogComponent: CreateCourseGradeEntryDialog,
+      dialogComponent: CreatePerformanceEntryDialog,
       params: {
         courseId: currentCourse.id,
         gradeType: selectedGradeType,
@@ -266,6 +263,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
               deleteGrade({
                 gradeId: currentGrade.id,
                 relatedCourseId: currentCourse.id,
+                relatedPerformanceId: currentGrade.relatedPerformanceId,
                 gradeType: selectedGradeType,
               });
             }

@@ -10,15 +10,15 @@ import {
 } from '@mui/material';
 import { FunctionComponent, useMemo, useState } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Controller, DefaultValues, useForm, useWatch } from 'react-hook-form';
 import CheckIcon from '@mui/icons-material/Check';
 import CancelIcon from '@mui/icons-material/Cancel';
 import AddIcon from '@mui/icons-material/Add';
 
 import { SchoolHours } from '../../../constants/SchoolHours';
 import { CourseSchedule } from '../../../types/my/schedule/schedule';
-import { PlannedHomework } from '../../../types/my/homework/plannedHomework';
 import { DatePicker } from '../../Common/Picker/DatePicker';
+import { PlannedHomework } from '../../../types/my/homework/plannedHomework';
 
 import { StyledDay } from './StyledDaySelection';
 import { StyledSchoolHourMenuItem } from './StyledSchoolHourMenuItem';
@@ -29,7 +29,7 @@ type NewPlannedHomeworkEntryProps = {
 };
 
 type NewPlannedHomework = {
-  title: string;
+  newPlannedHomeworkTitle: string;
   hour: number;
   date: Dayjs;
 };
@@ -44,17 +44,19 @@ export const NewPlannedHomeworkEntry: FunctionComponent<
     return activeSchedule.scheduleEntries.map((x) => x.dayOfWeek);
   }, [activeSchedule]);
 
+  const defaultValues: DefaultValues<NewPlannedHomework> = {
+    date: dayjs(),
+    hour: 1,
+  };
+
   const {
     register,
     handleSubmit,
     control,
+    reset,
+    setValue,
     formState: { errors },
-  } = useForm<NewPlannedHomework>({
-    defaultValues: {
-      date: dayjs(),
-      hour: 1,
-    },
-  });
+  } = useForm<NewPlannedHomework>({ defaultValues });
 
   const dateInputValue = useWatch({
     control,
@@ -64,9 +66,14 @@ export const NewPlannedHomeworkEntry: FunctionComponent<
   const saveNewPlannedHomeworkEntry = handleSubmit((data) => {
     onSubmit({
       ...data,
+      title: data.newPlannedHomeworkTitle,
       // just generate a rndom uuid so you can edit the homework later on befor saving it
       homeworkId: crypto.randomUUID(),
     });
+
+    setIsAddingNewPlannedHomework(false);
+
+    reset({ ...defaultValues });
   });
 
   return (
@@ -76,15 +83,17 @@ export const NewPlannedHomeworkEntry: FunctionComponent<
           <Stack spacing={1}>
             <TextField
               label="Title"
-              {...register('title', {
+              {...register('newPlannedHomeworkTitle', {
                 required: {
                   value: true,
                   message: 'Enter a title!',
                 },
               })}
             />
-            {errors.title && (
-              <Alert severity="error">{errors.title.message}</Alert>
+            {errors.newPlannedHomeworkTitle && (
+              <Alert severity="error">
+                {errors.newPlannedHomeworkTitle.message}
+              </Alert>
             )}
             <Box>
               <Stack direction="row" spacing={1}>
@@ -150,7 +159,6 @@ export const NewPlannedHomeworkEntry: FunctionComponent<
               color="success"
               onClick={() => {
                 saveNewPlannedHomeworkEntry();
-                setIsAddingNewPlannedHomework(false);
               }}
             >
               <CheckIcon />

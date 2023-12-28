@@ -1,7 +1,7 @@
 import { QueryFunction, useQuery } from '@tanstack/react-query';
 import { Dayjs } from 'dayjs';
 
-import * as courseGradeEntryService from '../../../services/courseGradeEntryService';
+import * as performanceService from '../../../services/performanceService';
 import { GradeSummary } from '../../../types/my/grade/gradeSummary';
 
 export type UseGradeSummariesProps = {
@@ -25,7 +25,7 @@ const fetchGradeSummaries: QueryFunction<
 > = async ({ queryKey }) => {
   const [, { courseId, from, to }] = queryKey;
 
-  const { data } = await courseGradeEntryService.getGradeSummaries({
+  const { data } = await performanceService.getGradeSummaries({
     courseId,
     from,
     to,

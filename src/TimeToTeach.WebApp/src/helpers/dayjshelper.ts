@@ -35,7 +35,7 @@ export function getDayOfWeekfromDayId(dayJsId: number) {
     case 1:
       return DayOfWeek.Monday;
     case 2:
-      return DayOfWeek.Thursday;
+      return DayOfWeek.Tuesday;
     case 3:
       return DayOfWeek.Wednesday;
     case 4:

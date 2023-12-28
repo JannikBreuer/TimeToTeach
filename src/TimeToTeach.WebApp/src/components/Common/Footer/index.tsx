@@ -17,7 +17,6 @@ export const Footer = () => {
     <footer style={{ marginTop: 'auto' }}>
       <Box id="footer" sx={{ backgroundColor: 'primary.dark' }}>
         <Container
-          maxWidth="lg"
           sx={{
             display: 'grid',
             gap: 8,

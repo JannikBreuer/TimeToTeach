@@ -12,5 +12,9 @@ public class StudentProfile : Profile
 
         this.CreateMap<Student, StudentWithClassNamesDto>()
             .ForMember(x => x.Classes, o => o.MapFrom(x => x.Classes.Select(y => y.Name)));
+
+        this.CreateMap<Core.Models.CourseBook.StudentAttendance, StudentAttendanceDto>();
+        
+        this.CreateMap<StudentAttendanceDto, Core.Models.CourseBook.StudentAttendance>();
     }
 }

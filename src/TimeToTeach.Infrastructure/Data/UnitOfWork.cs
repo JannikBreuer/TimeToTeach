@@ -21,7 +21,7 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
 
     public IStudentRepository StudentRepository { get; }
     
-    public ICourseGradeEntryRepository CourseGradeEntryRepository { get; }
+    public IPerformanceRepository PerformanceRepository { get; }
 
     public IGradeWeightRepository GradeWeightRepository { get; }
 
@@ -41,7 +41,7 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
         IClassRepository classRepository,
         IStudentRepository studentRepository,
         IGradeWeightRepository gradeWeightRepository,
-        ICourseGradeEntryRepository courseGradeEntryRepository,
+        IPerformanceRepository performanceRepository,
         ICourseRepository courseRepository,
         IHomeworkRepository homeworkRepository,
         ICourseBookEntryRepository courseBookEntryRepository,
@@ -58,7 +58,7 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
         this.ClassRepository = classRepository;
         this.StudentRepository = studentRepository;
         this.GradeWeightRepository = gradeWeightRepository;
-        this.CourseGradeEntryRepository = courseGradeEntryRepository;
+        this.PerformanceRepository = performanceRepository;
         this.CourseRepository = courseRepository;
         this.CourseBookEntryRepository = courseBookEntryRepository;
         this.CourseScheduleEntryRepository = courseScheduleEntryRepository;

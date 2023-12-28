@@ -40,6 +40,11 @@ export function createCourseBookEntry(request: CreateCourseBookEntryProps) {
         ...x,
         date: x.date.formatDateOnly(),
       })),
+      newPlannedHomeworks: request.newPlannedHomeworks.map((x) => ({
+        title: x.title,
+        hour: x.hour,
+        date: x.date.formatDateOnly(),
+      })),
       dueHomeworks: request.dueHomeworks,
       studentAttendances: request.studentAttendances,
     },
@@ -56,6 +61,11 @@ export function updateCourseBookEntry(request: UpdateCourseBookEntryProps) {
       notes: request.notes,
       plannedHomeworks: request.plannedHomeworks.map((x) => ({
         ...x,
+        date: x.date.formatDateOnly(),
+      })),
+      newPlannedHomeworks: request.newPlannedHomeworks.map((x) => ({
+        title: x.title,
+        hour: x.hour,
         date: x.date.formatDateOnly(),
       })),
       dueHomeworks: request.dueHomeworks,
