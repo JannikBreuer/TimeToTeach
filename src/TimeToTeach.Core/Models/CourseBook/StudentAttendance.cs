@@ -1,8 +1,10 @@
-﻿namespace TimeToTeach.Core.Models.CourseBook;
+﻿using TimeToTeach.Core.Models.Student;
 
-public class StudentAttendance(int studentId, bool isPresent)
+namespace TimeToTeach.Core.Models.CourseBook;
+
+public class StudentAttendance(int studentId, StudentAttendanceStatus status)
 {
     public int StudentId { get; set; } = studentId;
 
-    public bool IsPresent { get; set; } = isPresent;
+    public StudentAttendanceStatus Status { get; set; } = status;
 }

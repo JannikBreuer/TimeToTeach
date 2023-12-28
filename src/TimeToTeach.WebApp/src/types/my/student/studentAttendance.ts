@@ -1,4 +1,6 @@
+import { StudentAttendanceStatus } from './studentAttendanceStatus';
+
 export type StudentAttendance = {
   studentId: string;
-  isPresent: boolean;
+  status: StudentAttendanceStatus;
 };

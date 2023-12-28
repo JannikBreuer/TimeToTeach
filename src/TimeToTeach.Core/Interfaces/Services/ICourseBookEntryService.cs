@@ -5,7 +5,7 @@ namespace TimeToTeach.Core.Interfaces.Services;
 
 public interface ICourseBookEntryService
 {
-    Task<List<CourseBookEntryInfo>> GetAllCourseBookEntriesAsync(int courseId);
+    Task<List<CourseBookEntryInfo>> GetAllCourseBookEntriesAsync(int courseId, int teacherId);
     
     Task<Result<CourseBookEntryModel>> UpdateAsync(UpdateCourseBookEntry request);
 

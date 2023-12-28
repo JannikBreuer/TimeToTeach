@@ -24,7 +24,7 @@ public class CourseBookEntriesController : ApiControllerBase
     [HttpGet]
     public async Task<ActionResult> GetAllCourseBookEntries([ModelBinder(typeof(ShortIdModelBinder))] int courseId)
     {
-        var allCourseBookEntries = await this.courseBookEntryService.GetAllCourseBookEntriesAsync(courseId);
+        var allCourseBookEntries = await this.courseBookEntryService.GetAllCourseBookEntriesAsync(courseId, this.TeacherUser.Id);
 
         return this.Ok(this.mapper.Map<List<CourseBookEntryInfoDto>>(allCourseBookEntries));
     }

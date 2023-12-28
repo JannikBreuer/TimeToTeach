@@ -225,7 +225,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
     ),
   }));
 
-  const handleAddGradesColumn = () => {
+  const handleAddPerformance = () => {
     setDialog({
       dialogComponent: CreatePerformanceEntryDialog,
       params: {
@@ -237,8 +237,8 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
 
   return (
     <>
-      <Button variant="contained" onClick={handleAddGradesColumn}>
-        Add Grades
+      <Button variant="contained" onClick={handleAddPerformance}>
+        Add Performance
       </Button>
       <DataGrid
         columns={columns}

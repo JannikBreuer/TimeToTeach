@@ -1,4 +1,4 @@
-import { FunctionComponent, useCallback } from 'react';
+import { FunctionComponent, useCallback, useMemo } from 'react';
 import {
   Accordion,
   AccordionSummary,
@@ -16,6 +16,11 @@ import { StudentAttendance } from '../../../types/my/student/studentAttendance';
 import { Student } from '../../../types/my/student/student';
 import { getStudentNameLabel } from '../../../helpers/studentHelper';
 import { CourseBookEntry } from '../../../types/my/courseBook/courseBookEntry';
+import {
+  RadioGroupList,
+  ToggleListItem,
+} from '../../Common/Lists/RadioGroupList';
+import { StudentAttendanceStatus } from '../../../types/my/student/studentAttendanceStatus';
 
 type StudentAttendancesSectionProps = {
   studentAttendances: StudentAttendance[];
@@ -41,7 +46,7 @@ export const StudentAttendancesSection: FunctionComponent<
       if (index !== -1) {
         newArray[index] = {
           studentId: updatedStudentAttendance.studentId,
-          isPresent: updatedStudentAttendance.isPresent,
+          status: updatedStudentAttendance.status,
         };
 
         handleUpdateCourseBookEntry({ studentAttendances: newArray });
@@ -50,9 +55,27 @@ export const StudentAttendancesSection: FunctionComponent<
     [handleUpdateCourseBookEntry, studentAttendances],
   );
 
-  const onStudentAttendanceListChanged = (isPresent: boolean, id: string) => {
-    handleStudentAttendanceChanged({ isPresent, studentId: id });
+  const onStudentAttendanceListChanged = (newStatus: any, id: string) => {
+    handleStudentAttendanceChanged({
+      status: newStatus as StudentAttendanceStatus,
+      studentId: id,
+    });
   };
+
+  const toggleListItems: ToggleListItem<typeof StudentAttendanceStatus>[] =
+    useMemo(() => {
+      return studentAttendances
+        ? studentAttendances.map((x) => {
+            return {
+              value: x.status,
+              displayText: getStudentNameLabel(
+                students.find((s) => s.id == x.studentId)!,
+              ),
+              id: x.studentId,
+            };
+          })
+        : [];
+    }, [studentAttendances, students]);
 
   return (
     <Accordion elevation={0}>
@@ -75,34 +98,16 @@ export const StudentAttendancesSection: FunctionComponent<
               }}
             >
               <Typography variant="subtitle2">Students</Typography>
-              <Typography variant="subtitle2">Is present</Typography>
+              <Typography variant="subtitle2">Status</Typography>
             </Box>
-            {studentAttendances.map((x) => (
-              <ListItem key={x.studentId}>
-                <Box
-                  sx={{
-                    width: '100%',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  <ListItemText
-                    primary={getStudentNameLabel(
-                      students.find((s) => s.id == x.studentId)!,
-                    )}
-                  />
-                  <Checkbox
-                    checked={x.isPresent}
-                    onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
-                      onStudentAttendanceListChanged(
-                        event.target.checked,
-                        x.studentId,
-                      )
-                    }
-                  />
-                </Box>
-              </ListItem>
-            ))}
+            <RadioGroupList
+              availableOptionEnum={StudentAttendanceStatus}
+              handleChange={function (changedValue: string, id: string): void {
+                onStudentAttendanceListChanged(changedValue, id);
+              }}
+              toggleListItems={toggleListItems}
+              scrollable
+            />
           </Box>
         </List>
       </AccordionDetails>

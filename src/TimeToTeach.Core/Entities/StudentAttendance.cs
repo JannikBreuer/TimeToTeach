@@ -1,4 +1,6 @@
-﻿namespace TimeToTeach.Core.Entities;
+﻿using TimeToTeach.Core.Models.Student;
+
+namespace TimeToTeach.Core.Entities;
 
 
 // We don't have to inherit from the BaseEntity class
@@ -12,5 +14,5 @@ public class StudentAttendance
 
     public Student Student { get; set; } = null!;
     
-    public bool IsPresent { get; set; }
+    public StudentAttendanceStatus Status { get; set; }
 }

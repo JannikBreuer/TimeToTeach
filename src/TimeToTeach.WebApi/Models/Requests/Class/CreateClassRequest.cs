@@ -9,7 +9,7 @@ public class CreateClassRequest(
     string name,
     IList<string> subjectNames,
     IList<GradeWeightDto> gradeWeights,
-    IList<int> studentIds)
+    List<int> studentIds)
 {
     [Required] 
     public string Name { get; } = name;
@@ -21,5 +21,5 @@ public class CreateClassRequest(
     public IList<GradeWeightDto> GradeWeights { get; } = gradeWeights;
     
     [JsonConverter(typeof(ShortIdListJsonConverter))]
-    public IList<int> StudentIds { get; } = studentIds;
+    public List<int> StudentIds { get; } = studentIds;
 }

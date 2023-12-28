@@ -18,10 +18,10 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
     /// Get all CourseBookEntries with a subset of properties to display them in the overview.
     /// </summary>
     /// <returns></returns>
-    public async Task<List<CourseBookEntryInfo>> GetAllCourseBookEntriesAsync(int courseId)
+    public async Task<List<CourseBookEntryInfo>> GetAllCourseBookEntriesAsync(int courseId, int teacherId)
     {
         // Todo: Maybe add check for teacher
-        return await this.unitOfWork.CourseBookEntryRepository.GetAllFromCourseAsync(courseId);
+        return await this.unitOfWork.CourseBookEntryRepository.GetAllFromCourseAsync(courseId, teacherId);
     }
 
     public async Task<CourseBookEntryModel?> FindAsync(int teacherId, int courseBookEntryId)
@@ -160,7 +160,7 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
                 return Result.Invalid("Couldn't update student attendances because we couldn't find all related student attendances for the course book entry.");
             }
 
-            studentAttendance.IsPresent = updateStudentAttendance.IsPresent;
+            studentAttendance.Status = updateStudentAttendance.Status;
         }
 
         return Result.Success();
@@ -177,7 +177,7 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
             
             courseBookEntry.StudentAttendances.Add(new Entities.StudentAttendance
             {
-                IsPresent = studentAttendance.IsPresent,
+                Status = studentAttendance.Status,
                 StudentId = student.Id
             });
         }
@@ -214,11 +214,11 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
             courseBookEntry.Date,
             courseBookEntry.PlannedHomeworks.Count > 0
                 ? courseBookEntry.PlannedHomeworks.Select(x => new PlannedHomework(x.Id, x.Title, x.PlannedDate, x.PlannedHour)).ToList()
-                : [],
+                : new List<PlannedHomework>(),
             dueHomeworks,
             courseBookEntry.StudentAttendances.Count > 0
-                ? courseBookEntry.StudentAttendances.Select(x => new StudentAttendance(x.StudentId, x.IsPresent)).ToList()
-                : []
+                ? courseBookEntry.StudentAttendances.Select(x => new StudentAttendance(x.StudentId, x.Status)).ToList()
+                : new List<StudentAttendance>()
         );
     }
 }

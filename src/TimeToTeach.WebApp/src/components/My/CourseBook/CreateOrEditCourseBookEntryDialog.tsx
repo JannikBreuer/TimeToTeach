@@ -5,6 +5,7 @@ import {
   IconButton,
   Stack,
   TextField,
+  Typography,
 } from '@mui/material';
 import { FunctionComponent, useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -23,6 +24,7 @@ import { Course } from '../../../types/my/course/course';
 import { CourseBookEntry } from '../../../types/my/courseBook/courseBookEntry';
 import { useDueHomeworks } from '../../../hooks/queries/CourseBookEntry/useDueHomeworks';
 import { useDeleteCourseBookEntry } from '../../../hooks/mutation/CourseBookEntry/useDeleteCourseBookEntry';
+import { StudentAttendanceStatus } from '../../../types/my/student/studentAttendanceStatus';
 
 import { DueHomeworkItemsSection } from './DueHomeworkItemsSection';
 import { StudentAttendancesSection } from './StudentAttendanceSection';
@@ -220,7 +222,7 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
     // init student attendances if it is a new coursebookentry
     handleUpdateCourseBookEntry({
       studentAttendances: students.map((x) => {
-        return { studentId: x.id, isPresent: true };
+        return { studentId: x.id, status: StudentAttendanceStatus.Present };
       }),
     });
   }
@@ -235,6 +237,9 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
       onClose={closeDialog}
       onSubmit={onSubmit}
     >
+      <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+        <Typography>{`(${day.getDayOfWeek()}, ${day.formatDateOnly()})`}</Typography>
+      </Box>
       {!isCreating && (
         <Box sx={{ display: 'flex', flexDirection: 'row-reverse' }}>
           <IconButton

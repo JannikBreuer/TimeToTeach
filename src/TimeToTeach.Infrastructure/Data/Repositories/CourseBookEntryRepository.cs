@@ -12,10 +12,10 @@ public class CourseBookEntryRepository : BaseRepository<CourseBookEntry>, ICours
     {
     }
 
-    public async Task<List<CourseBookEntryInfo>> GetAllFromCourseAsync(int courseId)
+    public async Task<List<CourseBookEntryInfo>> GetAllFromCourseAsync(int courseId, int teacherId)
     {
         return await this.GetQueryable(true)
-            .Where(x => x.CourseId == courseId)
+            .Where(x => x.CourseId == courseId && x.Course.TeacherId == teacherId)
             .Select(x => new CourseBookEntryInfo(x.Id, x.Title, x.Notes, x.Hour, x.Date)).ToListAsync();
     }
 
