@@ -19,4 +19,6 @@ public interface IStudentService
     Task<IList<Student>> GetListIncludeClassesAsync(int teacherId);
 
     Task<Result<Student>> UpdateStudentAsync(UpdateStudent request);
+
+    Task<Result<Student>> GetStudentAsync(int id, int teacherId);
 }

@@ -60,6 +60,18 @@ public class StudentService : IStudentService
         return new Result<Student>(studentToEdit);
     }
 
+    public async Task<Result<Student>> GetStudentAsync(int id, int teacherId)
+    {
+        var student = await this.unitOfWork.StudentRepository.FindAsync(x => x.Id == id && x.TeacherId == teacherId, true);
+
+        if (student is null)
+        {
+            return new Result<Student>(ResultStatus.NotFound, "Couldn't find a student'");
+        }
+
+        return new Result<Student>(student);
+    }
+    
     public async Task<IList<Student>> GetListIncludeClassesAsync(int teacherId)
     {
         return await this.unitOfWork.StudentRepository.FindMultipleIncludeClassesAsync(x => x.TeacherId == teacherId, true);
