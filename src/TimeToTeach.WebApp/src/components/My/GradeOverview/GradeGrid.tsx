@@ -17,9 +17,9 @@ import { useCourse } from '../../../providers/CourseContext';
 import { Grade } from '../../../types/my/grade/grade';
 import { useDeleteGrade } from '../../../hooks/mutation/Grade/useDeleteGrade';
 import { GridBoxWithCenteredContent } from '../../Common/Box/GridBoxWithCenteredContent';
-import { CalculatedGrade } from '../../../types/my/grade/averageGrade';
+import { CalculatedGrade } from '../../../types/my/grade/calculatedGrade';
 import { useAverageGrades } from '../../../hooks/queries/Grade/useAverageGrades';
-import { usePerformances } from '../../../hooks/queries/Performance/usePerformances';
+import { usePerformancesByGradeType } from '../../../hooks/queries/Performance/usePerformancesByGradeType';
 import { DateRange } from '../../Common/Date/DateRangePicker';
 import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
 import { getStudentNameLabel } from '../../../helpers/studentHelper';
@@ -62,7 +62,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
     isLoading: isLoadingPerformances,
     data: performances,
     isError: isErrorLoadingPerformances,
-  } = usePerformances({
+  } = usePerformancesByGradeType({
     courseId: currentCourse.id,
     type: selectedGradeType,
   });
@@ -265,6 +265,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
                 relatedCourseId: currentCourse.id,
                 relatedPerformanceId: currentGrade.relatedPerformanceId,
                 gradeType: selectedGradeType,
+                relatedStudentId: currentGrade.relatedStudentId,
               });
             }
           }

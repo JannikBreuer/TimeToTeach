@@ -7,5 +7,4 @@ export type Performance = {
   displayName: string;
   grades: Grade[];
   createdAtFilterDate: Dayjs;
-  createdAt: Dayjs;
 };

@@ -25,40 +25,60 @@ public class PerformanceController : ApiControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult> GetList([ModelBinder(typeof(ShortIdModelBinder))] int courseId, [FromQuery]GetPerformancesRequest request)
+    public async Task<ActionResult> GetList([ModelBinder(typeof(ShortIdModelBinder))] int courseId,
+        [FromQuery] GetPerformancesRequest request)
     {
         var performances =
             await this.performanceService.GetListWithGradesByTypeAsync(courseId, this.TeacherUser.Id, request.Type);
 
-        return this.Ok(this.mapper.Map<IList<PerformanceDto>>(performances));
+        return this.Ok(this.mapper.Map<List<PerformanceDto>>(performances));
+    }
+
+    [HttpGet("student/{studentId}")]
+    public async Task<ActionResult> GetListFromStudent([ModelBinder(typeof(ShortIdModelBinder))] int courseId,
+        [ModelBinder(typeof(ShortIdModelBinder))]
+        int studentId, [FromQuery] GetPerformancesRequest request)
+    {
+        var performances =
+            await this.performanceService.GetListWithGradesByTypeAndStudentAsync(courseId, studentId, this.TeacherUser.Id, request.Type);
+
+        return this.Ok(this.mapper.Map<List<PerformanceDto>>(performances));
     }
 
     [HttpGet("average-grades")]
-    public async Task<ActionResult> GetAverageGrades([ModelBinder(typeof(ShortIdModelBinder))] int courseId, [FromQuery]GetAverageGradeRequest request)
+    public async Task<ActionResult> GetAverageGrades([ModelBinder(typeof(ShortIdModelBinder))] int courseId,
+        [FromQuery] GetAverageGradeRequest request)
     {
-        var result = await this.performanceService.GetAverageGradesFromStudentsAsync(this.TeacherUser.Id, courseId, request.Type, request.From, request.To);
+        var result = await this.performanceService.GetAverageGradesFromStudentsAsync(this.TeacherUser.Id, courseId,
+            request.Type, request.From, request.To);
 
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<List<CalculatedGradeModel>, List<CalculatedGradeDto>>));
+        return this.GetActionResultFromResult(
+            result.Map(this.mapper.Map<List<CalculatedGradeModel>, List<CalculatedGradeDto>>));
     }
 
     [HttpGet("end-grades")]
-    public async Task<ActionResult> GetEndGrades([ModelBinder(typeof(ShortIdModelBinder))] int courseId, [FromQuery]GetEndGradeRequest request)
+    public async Task<ActionResult> GetEndGrades([ModelBinder(typeof(ShortIdModelBinder))] int courseId,
+        [FromQuery] GetEndGradeRequest request)
     {
-        var result = await this.performanceService.GetGradeSummaries(this.TeacherUser.Id, courseId, request.From, request.To);
-    
+        var result =
+            await this.performanceService.GetGradeSummaries(this.TeacherUser.Id, courseId, request.From, request.To);
+
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<List<GradeSummary>, List<GradeSummaryDto>>));
     }
 
     [HttpGet("summaries")]
-    public async Task<ActionResult> GetGradeSummaries([ModelBinder(typeof(ShortIdModelBinder))] int courseId, [FromQuery]GetGradeSummaryRequest request)
+    public async Task<ActionResult> GetGradeSummaries([ModelBinder(typeof(ShortIdModelBinder))] int courseId,
+        [FromQuery] GetGradeSummaryRequest request)
     {
-        var result = await this.performanceService.GetGradeSummaries(this.TeacherUser.Id, courseId, request.From, request.To);
+        var result =
+            await this.performanceService.GetGradeSummaries(this.TeacherUser.Id, courseId, request.From, request.To);
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<List<GradeSummary>, List<GradeSummaryDto>>));
     }
-    
+
     [HttpPost]
-    public async Task<ActionResult> Create([ModelBinder(typeof(ShortIdModelBinder))] int courseId, [FromBody]CreatePerformanceRequest request)
+    public async Task<ActionResult> Create([ModelBinder(typeof(ShortIdModelBinder))] int courseId,
+        [FromBody] CreatePerformanceRequest request)
     {
         var result = await this.performanceService
             .CreateAsync(courseId, this.TeacherUser.Id, request.DisplayName, request.Type, request.CreatedAt);
@@ -70,16 +90,17 @@ public class PerformanceController : ApiControllerBase
     public async Task<ActionResult> Delete([ModelBinder(typeof(ShortIdModelBinder))] int performanceId)
     {
         await this.performanceService.DeleteAsync(performanceId, this.TeacherUser.Id);
-        
+
         return this.NoContent();
     }
 
     [HttpPatch("{performanceId}")]
-    public async Task<ActionResult> Update([ModelBinder(typeof(ShortIdModelBinder))] int performanceId, UpdatePerformanceRequest request)
+    public async Task<ActionResult> Update([ModelBinder(typeof(ShortIdModelBinder))] int performanceId,
+        UpdatePerformanceRequest request)
     {
         var result = await this.performanceService.UpdateAsync(this.TeacherUser.Id,
             new UpdatePerformanceEntry(request.CreatedAtFilterDate, performanceId, request.DisplayName));
-        
+
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Performance, PerformanceDto>));
     }
 }

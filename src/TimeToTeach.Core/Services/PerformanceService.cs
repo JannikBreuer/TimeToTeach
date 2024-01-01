@@ -139,6 +139,28 @@ public class PerformanceService : IPerformanceService
 
     }
     
+    public async Task<IList<Performance>> GetListWithGradesByTypeAndStudentAsync(int courseId, int studentId, int teacherId, GradeType type)
+    {
+        var fromFilter = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(-12));
+
+        var currentDate = DateOnly.FromDateTime(DateTime.UtcNow);
+        
+        // Not sure if this query is peformant
+        return (await this.unitOfWork.PerformanceRepository
+                .FindMultipleIncludeGradesAsync(x =>
+                    x.Course.TeacherId == teacherId && x.Type == type && x.CourseId == courseId &&
+                    x.Grades.Any(g => g.StudentId == studentId) && x.CreatedAtFilterDate >= fromFilter &&
+                    x.CreatedAtFilterDate <= currentDate, true)
+            ).Select(x => new Performance
+            {
+                Type = type,
+                CourseId = x.CourseId,
+                CreatedAtFilterDate = x.CreatedAtFilterDate,
+                DisplayName = x.DisplayName,
+                Grades = x.Grades.Where(g => g.StudentId == studentId).ToList()
+            }).ToList();
+    }
+    
     private static int? CalculateEndGrade(int? avgOralGrade, int? avgWrittenGrade, int? avgDeliveryGrade, double deliveryGradeWeightPercent, double oralGradeWeightPercent, double writtenGradeWeightPercent)
     {
         double totalWeight = 0;

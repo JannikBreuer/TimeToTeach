@@ -1,18 +1,29 @@
 import { Dayjs } from 'dayjs';
 
-import { UsePerformancesProps } from '../hooks/queries/Performance/usePerformances';
 import { httpClient } from '../httpClient';
-import { CalculatedGrade } from '../types/my/grade/averageGrade';
+import { CalculatedGrade } from '../types/my/grade/calculatedGrade';
 import { Performance } from '../types/my/grade/performance';
 import { GradeSummary } from '../types/my/grade/gradeSummary';
 import { GradeType } from '../types/my/grade/gradeType';
 
-export function getPerformances(request: UsePerformancesProps) {
+export function getPerformancesByGradeType(courseId: string, type: GradeType) {
+  return httpClient.get<Performance[]>(getPerformanceBaseUrl(courseId), {
+    params: {
+      type,
+    },
+  });
+}
+
+export function getPerformancesByGradeTypeAndStudent(
+  courseId: string,
+  studentId: string,
+  type: GradeType,
+) {
   return httpClient.get<Performance[]>(
-    getPerformanceBaseUrl(request.courseId),
+    `${getPerformanceBaseUrl(courseId)}/student/${studentId}`,
     {
       params: {
-        type: request.type,
+        type,
       },
     },
   );

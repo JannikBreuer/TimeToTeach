@@ -11,11 +11,9 @@ public class PerformanceDto
     
     public DateOnly CreatedAtFilterDate { get; set; }
     
-    public DateTime CreatedAt { get; set; }
-    
     public GradeType Type { get; set; }
     
-    [JsonConverter(typeof(ShortIdJsonConverter))]
+     [JsonConverter(typeof(ShortIdJsonConverter))]
     public int Id { get; set; }
 
     public IList<GradeDto> Grades { get; set; } = new List<GradeDto>();

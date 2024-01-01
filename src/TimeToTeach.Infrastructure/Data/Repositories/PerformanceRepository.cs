@@ -20,6 +20,7 @@ public class PerformanceRepository : BaseRepository<Performance>, IPerformanceRe
             .SelectMany(x => x.Grades).ToListAsync();
     }
 
+    
     public async Task<IList<Performance>> FindMultipleIncludeGradesAsync(Expression<Func<Performance, bool>> expression, bool asNoTracking)
     {
         return await this.GetQueryable(asNoTracking).Include(x => x.Grades).Where(expression).ToListAsync();

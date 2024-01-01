@@ -3,7 +3,7 @@ import { FunctionComponent } from 'react';
 import { useDialog } from '../../../providers/DialogContext';
 import { useUpdatePerformanceEntry } from '../../../hooks/mutation/Performance/useUpdatePerformanceEntry';
 import { GradeType } from '../../../types/my/grade/gradeType';
-import { usePerformances } from '../../../hooks/queries/Performance/usePerformances';
+import { usePerformancesByGradeType } from '../../../hooks/queries/Performance/usePerformancesByGradeType';
 
 import { CreateOrEditPerformanceEntry } from './CreateOrEditPerformanceEntryDialog';
 
@@ -22,7 +22,7 @@ export const EditPerformanceEntryDialog: FunctionComponent<
     isError: isErrorLoadingPerformances,
     isLoading: isLoadingPerformances,
     data: performances,
-  } = usePerformances({ courseId, type: gradeType });
+  } = usePerformancesByGradeType({ courseId, type: gradeType });
 
   const editPerformanceEntry = performances?.filter(
     (x) => x.id === performanceId,
@@ -41,13 +41,13 @@ export const EditPerformanceEntryDialog: FunctionComponent<
 
   return (
     <CreateOrEditPerformanceEntry
-      performanceDisplayName={editPerformanceEntry?.displayName}
-      performanceId={performanceId}
       courseId={courseId}
       createdAtFilterDate={editPerformanceEntry?.createdAtFilterDate}
       dialogTitle="Update grade row"
       gradeType={gradeType}
       isLoading={isUpdatingPerformanceEntry || isLoadingPerformances}
+      performanceDisplayName={editPerformanceEntry?.displayName}
+      performanceId={performanceId}
       onClose={closeDialog}
       onSubmitPerformance={updatePerformanceEntry}
     />

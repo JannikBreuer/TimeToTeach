@@ -12,8 +12,6 @@ public class GradeDto
 
     public string Comment { get; set; } = null!;
     
-    public DateTime CreatedAt { get; set; }
-    
     [JsonConverter(typeof(ShortIdJsonConverter))]
     public int RelatedStudentId { get; set; }
     

@@ -37,7 +37,7 @@ export const useDeletePerformanceEntry = (
 
       queryClient.setQueryData<Performance[]>(
         [
-          'performances',
+          'performancesByGradeType',
           {
             courseId: request.courseId,
             type: request.gradeType,
@@ -51,6 +51,16 @@ export const useDeletePerformanceEntry = (
           return oldData.filter((x) => x.id !== request.performanceId);
         },
       );
+
+      queryClient.invalidateQueries({
+        queryKey: [
+          'performancesByGradeTypeAndStudent',
+          {
+            courseId: request.courseId,
+            type: request.gradeType,
+          },
+        ],
+      });
     },
   });
 };

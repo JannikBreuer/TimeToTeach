@@ -6,9 +6,6 @@ import {
   AccordionDetails,
   Box,
   List,
-  ListItem,
-  ListItemText,
-  Checkbox,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 

@@ -42,9 +42,20 @@ export const useCreateOrUpdateGrade = () => {
         ],
       });
 
+      queryClient.invalidateQueries({
+        queryKey: [
+          'performancesByGradeTypeAndStudent',
+          {
+            courseId: request.relatedCourseId,
+            type: request.gradeType,
+            studentId: request.relatedStudentId,
+          },
+        ],
+      });
+
       queryClient.setQueryData<Performance[]>(
         [
-          'performances',
+          'performancesByGradeType',
           {
             courseId: request.relatedCourseId,
             type: request.gradeType,
@@ -71,7 +82,9 @@ export const useCreateOrUpdateGrade = () => {
           return [
             ...oldData.filter((x) => x.id != newGrade.relatedPerformanceId),
             updatedPerformanceEntry,
-          ].sort((a, b) => (a.createdAt.isAfter(b.createdAt) ? 1 : -1));
+          ].sort((a, b) =>
+            a.createdAtFilterDate.isAfter(b.createdAtFilterDate) ? 1 : -1,
+          );
         },
       );
     },

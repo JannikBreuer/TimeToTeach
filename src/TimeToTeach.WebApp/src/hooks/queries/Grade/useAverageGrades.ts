@@ -3,7 +3,7 @@ import { Dayjs } from 'dayjs';
 
 import * as performanceService from '../../../services/performanceService';
 import { GradeType } from '../../../types/my/grade/gradeType';
-import { CalculatedGrade } from '../../../types/my/grade/averageGrade';
+import { CalculatedGrade } from '../../../types/my/grade/calculatedGrade';
 
 export type UseAverageGradesProps = {
   courseId: string;

@@ -40,7 +40,7 @@ export const useUpdatePerformanceEntry = (props?: useEditGradeEntryProps) => {
 
       queryClient.setQueryData<Performance[]>(
         [
-          'performances',
+          'performancesByGradeType',
           {
             courseId: request.courseId,
             type: request.type,
@@ -57,6 +57,16 @@ export const useUpdatePerformanceEntry = (props?: useEditGradeEntryProps) => {
           ];
         },
       );
+
+      queryClient.invalidateQueries({
+        queryKey: [
+          'performancesByGradeTypeAndStudent',
+          {
+            courseId: request.courseId,
+            type: request.type,
+          },
+        ],
+      });
     },
   });
 };

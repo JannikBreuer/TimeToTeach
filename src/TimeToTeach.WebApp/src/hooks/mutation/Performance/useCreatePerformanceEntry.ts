@@ -34,7 +34,7 @@ export const useCreatePerformanceEntry = (props?: useCreateGradeEntryProps) => {
 
       queryClient.setQueryData<Performance[]>(
         [
-          'performances',
+          'performancesByGradeType',
           {
             courseId: request.courseId,
             type: request.type,
@@ -48,6 +48,16 @@ export const useCreatePerformanceEntry = (props?: useCreateGradeEntryProps) => {
           return [...oldData, newPerformanceEntry];
         },
       );
+
+      queryClient.invalidateQueries({
+        queryKey: [
+          'performancesByGradeTypeAndStudent',
+          {
+            courseId: request.courseId,
+            type: request.type,
+          },
+        ],
+      });
     },
   });
 };

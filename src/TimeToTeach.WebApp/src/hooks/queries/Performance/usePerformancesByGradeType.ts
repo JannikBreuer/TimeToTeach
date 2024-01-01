@@ -23,18 +23,18 @@ const fetchPerformances: QueryFunction<
 > = async ({ queryKey }) => {
   const [, { courseId, type }] = queryKey;
 
-  const { data } = await performanceService.getPerformances({
+  const { data } = await performanceService.getPerformancesByGradeType(
     courseId,
     type,
-  });
+  );
 
   return data;
 };
 
-export const usePerformances = (props: UsePerformancesProps) => {
+export const usePerformancesByGradeType = (props: UsePerformancesProps) => {
   return useQuery(
     [
-      'performances',
+      'performancesByGradeType',
       {
         courseId: props.courseId,
         type: props.type,

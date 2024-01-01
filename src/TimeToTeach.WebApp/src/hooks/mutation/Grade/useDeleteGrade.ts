@@ -9,6 +9,9 @@ export type DeleteGradeProps = {
   gradeType: GradeType;
   relatedCourseId: string;
   relatedPerformanceId: string;
+
+  // We need this parameter for invalidating other queries
+  relatedStudentId: string;
 };
 
 const deleteGrade = async (props: DeleteGradeProps) => {
@@ -29,7 +32,7 @@ export const useDeleteGrade = () => {
     onSuccess: (_, request) => {
       queryClient.setQueryData<Performance[]>(
         [
-          'performances',
+          'performancesByGradeType',
           {
             courseId: request.relatedCourseId,
             type: request.gradeType,
@@ -43,6 +46,17 @@ export const useDeleteGrade = () => {
           return oldData.filter((x) => x.id !== request.gradeId);
         },
       );
+
+      queryClient.invalidateQueries({
+        queryKey: [
+          'performancesByGradeTypeAndStudent',
+          {
+            courseId: request.relatedCourseId,
+            type: request.gradeType,
+            studentId: request.relatedStudentId,
+          },
+        ],
+      });
     },
   });
 };

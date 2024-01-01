@@ -1,7 +1,12 @@
 import { useParams } from 'react-router-dom';
 import {
   Box,
+  FormControl,
+  InputLabel,
+  MenuItem,
   Paper,
+  Select,
+  SelectChangeEvent,
   Stack,
   Table,
   TableBody,
@@ -10,14 +15,24 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { LineChart } from '@mui/x-charts/LineChart';
+import { useState } from 'react';
 
 import { useCourse } from '../../../providers/CourseContext';
 import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
+import { GradeGraph } from '../../../components/My/StudentDetail/GradeGraph';
+import { GradeType } from '../../../types/my/grade/gradeType';
 
 export const StudentDetail = () => {
   const { currentCourse } = useCourse();
   const { studentId } = useParams();
+
+  const [gradeGraphType, setGradeGraphType] = useState<GradeType>(
+    GradeType.Written,
+  );
+
+  const handleGradeGraphTypeChanged = (newGradeGraphType: any) => {
+    setGradeGraphType(newGradeGraphType as GradeType);
+  };
 
   if (!studentId) {
     throw new Error('Not possible');
@@ -90,41 +105,30 @@ export const StudentDetail = () => {
             </Table>
           </Paper>
         </Stack>
-        <Stack direction="row" spacing={2}>
-          <Paper elevation={3} sx={{ width: '100%' }}>
-            <Typography align="center" color="primary.dark" variant="h5">
-              Oral Grades
-            </Typography>
-            <Box height="300px">
-              <LineChart
-                series={[{ data: [1, 2, 3, 5] }]}
-                xAxis={[{ data: [1993, 1994, 1995, 1996] }]}
-              />
-            </Box>
-          </Paper>
-          <Paper elevation={3} sx={{ width: '100%' }}>
-            <Typography align="center" color="primary.dark" variant="h5">
-              Written Grades
-            </Typography>
-            <Box height="300px">
-              <LineChart
-                series={[{ data: [1, 2, 3, 5] }]}
-                xAxis={[{ data: [1993, 1994, 1995, 1996] }]}
-              />
-            </Box>
-          </Paper>
-        </Stack>
-        <Paper elevation={3} sx={{ width: '100%' }}>
-          <Typography align="center" color="primary.dark" variant="h5">
-            Delivery Grades Grades
-          </Typography>
-          <Box height="300px">
-            <LineChart
-              series={[{ data: [1, 2, 3, 5] }]}
-              xAxis={[{ data: [1993, 1994, 1995, 1996] }]}
-            />
-          </Box>
-        </Paper>
+        <Box>
+          <FormControl>
+            <InputLabel id="graph-grade-type-select-label">
+              Grade type
+            </InputLabel>
+            <Select
+              label="Grade type"
+              labelId="graph-grade-type-select-label"
+              value={gradeGraphType.toString()}
+              onChange={(event: SelectChangeEvent) =>
+                handleGradeGraphTypeChanged(event.target.value)
+              }
+            >
+              <MenuItem value={GradeType.Written}>Written</MenuItem>
+              <MenuItem value={GradeType.Oral}>Oral</MenuItem>
+              <MenuItem value={GradeType.Delivery}>Delivery</MenuItem>
+            </Select>
+          </FormControl>
+          <GradeGraph
+            courseId={currentCourse.id}
+            gradeType={gradeGraphType}
+            studentId={studentId}
+          />
+        </Box>
       </Stack>
     </PersonalContainer>
   );
