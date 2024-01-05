@@ -49,6 +49,14 @@ public class StudentController : ApiControllerBase
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentDto>));
     }
+
+    [HttpGet("{id}/attendanceStatistics/courses/{courseId}")]
+    public async Task<ActionResult> GetStudentAttendanceStatistic([ModelBinder(typeof(ShortIdModelBinder))] int id, [ModelBinder(typeof(ShortIdModelBinder))] int courseId, [FromQuery] DateOnly from, [FromQuery] DateOnly to)
+    {
+        var result = await this.studentService.GetAttendanceStatisticAsync(id, this.TeacherUser.Id, courseId, from, to);
+
+        return this.GetActionResultFromResult(result);
+    }
     
     [HttpGet]
     public async Task<ActionResult> GetList()

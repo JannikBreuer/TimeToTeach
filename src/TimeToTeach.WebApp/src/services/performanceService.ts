@@ -49,15 +49,36 @@ export function getAverageGrades(request: getAverageGradesProps) {
   );
 }
 
-type getGradeSummaries = {
+type GetGradeSummaries = {
   from: string;
   to: string;
   courseId: string;
 };
 
-export function getGradeSummaries(request: getGradeSummaries) {
+export function getGradeSummaries(request: GetGradeSummaries) {
   return httpClient.get<GradeSummary[]>(
     `${getPerformanceBaseUrl(request.courseId)}/summaries`,
+    {
+      params: {
+        from: request.from,
+        to: request.to,
+      },
+    },
+  );
+}
+
+type GetGradeSummary = {
+  from: string;
+  to: string;
+  courseId: string;
+  studentId: string;
+};
+
+export function getGradeSummary(request: GetGradeSummary) {
+  return httpClient.get<GradeSummary>(
+    `${getPerformanceBaseUrl(request.courseId)}/summaries/student/${
+      request.studentId
+    }`,
     {
       params: {
         from: request.from,

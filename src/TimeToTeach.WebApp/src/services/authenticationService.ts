@@ -1,5 +1,5 @@
 import { httpClient } from '../httpClient';
-import { User, UserProfile } from '../types/public/user';
+import { User, UserProfile } from '../types/Public/user';
 
 const authenticationBaseUrl = '/authentication';
 

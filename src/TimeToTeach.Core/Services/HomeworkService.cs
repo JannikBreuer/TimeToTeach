@@ -18,6 +18,10 @@ namespace TimeToTeach.Core.Services
             return MapHomeworksToDueHomeworks(dueHomeworks);
         }
 
+        public async Task GetHomeworkStatisticAsync()
+        {
+            
+        }
 
         public static List<DueHomework> MapHomeworksToDueHomeworks(List<Homework> dueHomeworks)
         {

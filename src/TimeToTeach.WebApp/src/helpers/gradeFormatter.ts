@@ -3,7 +3,7 @@ type GradeMap = {
   gradeWithSign: string;
 };
 
-const gradeMapping: GradeMap[] = [
+export const gradeMapping: GradeMap[] = [
   {
     gradePoints: 15,
     gradeWithSign: '1+',

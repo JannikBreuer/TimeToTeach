@@ -2,7 +2,7 @@ import { Alert, Backdrop, CircularProgress, TextField } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { Navigate } from 'react-router-dom';
 
-import { User } from '../../../types/public/user';
+import { User } from '../../../types/Public/user';
 import { AuthenticationForm } from '../../../components/Common/Form/AuthenticationForm';
 import { routes } from '../../../routes';
 import { useSignUp } from '../../../hooks/mutation/useSignUp';

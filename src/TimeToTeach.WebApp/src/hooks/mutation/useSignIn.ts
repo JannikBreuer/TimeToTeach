@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { routes } from '../../routes';
 import * as authenticationApi from '../../services/authenticationService';
-import { User, UserProfile } from '../../types/public/user';
+import { User, UserProfile } from '../../types/Public/user';
 
 const signIn = async (userData: User) => {
   const response = authenticationApi.login(userData);

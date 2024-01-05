@@ -2,7 +2,7 @@ import { Skeleton } from '@mui/material';
 import { FunctionComponent } from 'react';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
 
-import { useGradeSummaries } from '../../../hooks/queries/Grade/useGradeSummaries';
+import { useGradeSummaries } from '../../../hooks/queries/Performance/useGradeSummaries';
 import { DateRange } from '../../Common/Date/DateRangePicker';
 import { useCourse } from '../../../providers/CourseContext';
 import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';

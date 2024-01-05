@@ -1,13 +1,13 @@
-import { Paper, Typography, Skeleton, Tooltip } from '@mui/material';
+import { Paper, Typography, Skeleton, Box } from '@mui/material';
 import { FunctionComponent } from 'react';
 import {
   LineChart,
   CartesianGrid,
   XAxis,
   YAxis,
-  Legend,
   Line,
   ResponsiveContainer,
+  Tooltip,
   TooltipProps,
 } from 'recharts';
 import dayjs from 'dayjs';
@@ -16,11 +16,16 @@ import { GradeType } from '../../../types/my/grade/gradeType';
 import { Performance } from '../../../types/my/grade/performance';
 import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
 import { UsePerformancesByGradeTypeAndStudent } from '../../../hooks/queries/Performance/usePerformancesByGradeTypeAndStudent';
+import {
+  getGradeWithSignByGradePoints,
+  gradeMapping,
+} from '../../../helpers/gradeFormatter';
+import { getEnumKeyByValue } from '../../../helpers/enumHelper';
 
 // Not sure if this should be part of the backend
 function calculateAverageGrades(
   performances: Performance[],
-): { month: string; average: number }[] {
+): { month: string; averageGrade: string; averagePoints: number }[] {
   const monthlyAverages: Record<string, { sum: number; count: number }> = {};
 
   const orderedPerformances = performances.sort((a, b) =>
@@ -47,11 +52,14 @@ function calculateAverageGrades(
   });
 
   const averages = Object.keys(monthlyAverages).map((month) => {
-    const average = monthlyAverages[month].sum / monthlyAverages[month].count;
+    const averagePoints =
+      monthlyAverages[month].sum / monthlyAverages[month].count;
+
+    const averageGrade = getGradeWithSignByGradePoints(averagePoints);
 
     const monthName = dayjs().month(Number(month)).format('MMMM');
 
-    return { month: monthName, average };
+    return { month: monthName, averagePoints, averageGrade };
   });
 
   return averages;
@@ -89,38 +97,52 @@ export const GradeGraph: FunctionComponent<GradeGraphProps> = ({
 
   const averageGrades = calculateAverageGrades(performances);
 
+  const CustomToolTip: FunctionComponent<TooltipProps<number, string>> = ({
+    active,
+    payload,
+    label,
+  }) => {
+    if (active && payload) {
+      // payload[0] contains data for the current point
+      const gradePoints = payload[0].value;
+      const grade = getGradeWithSignByGradePoints(gradePoints!);
+
+      return (
+        <Box
+          sx={{ background: '#fff', border: '1px solid #ccc', padding: '10px' }}
+        >
+          <Typography>{`Month: ${label}`}</Typography>
+          <Typography>{`Grade: ${grade}`}</Typography>
+        </Box>
+      );
+    }
+
+    return null;
+  };
+
   return (
     <Paper elevation={3} sx={{ width: '100%' }}>
       <Typography align="center" color="primary.dark" variant="h5">
-        {gradeType}
+        {getEnumKeyByValue(GradeType, gradeType)}
       </Typography>
       <ResponsiveContainer height={300} width="100%">
-        <LineChart data={averageGrades} id="test-graph">
+        <LineChart data={averageGrades}>
           <CartesianGrid strokeDasharray="3 3" />
+          <YAxis
+            dataKey="averagePoints"
+            tickFormatter={(value) => {
+              return getGradeWithSignByGradePoints(value);
+            }}
+            ticks={gradeMapping
+              .map((x) => x.gradePoints)
+              .sort((a, b) => (a > b ? 1 : -1))}
+            allowDataOverflow
+          />
           <XAxis dataKey="month" />
-          <YAxis />
-          <Legend />
-          <Tooltip children={undefined} title="Test" />
-          <Line dataKey="average" stroke="#8884d8" type="monotone" />
+          <Tooltip content={<CustomToolTip />} />
+          <Line dataKey="averagePoints" stroke="#8884d8" type="monotone" />
         </LineChart>
       </ResponsiveContainer>
     </Paper>
   );
-};
-
-const CustomTooltip: FunctionComponent<TooltipProps> = ({
-  active,
-  payload,
-  label,
-}) => {
-  if (active) {
-    return (
-      <div className="custom-tooltip">
-        <p>{`Month: ${label}`}</p>
-        <p>{`Average Grade: ${payload[0].value}`}</p>
-      </div>
-    );
-  }
-
-  return null;
 };

@@ -20,7 +20,11 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
     public IIdentityUserRepository IdentityUserRepository { get; }
 
     public IStudentRepository StudentRepository { get; }
+
+    public IStudentAttendanceRepository StudentAttendanceRepository { get; }
     
+    public IStudentHomeworkRepository StudentHomeworkRepository { get; }
+
     public IPerformanceRepository PerformanceRepository { get; }
 
     public IGradeWeightRepository GradeWeightRepository { get; }
@@ -46,7 +50,9 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
         IHomeworkRepository homeworkRepository,
         ICourseBookEntryRepository courseBookEntryRepository,
         ICourseScheduleEntryRepository courseScheduleEntryRepository,
-        ICourseScheduleRepository courseScheduleRepository)
+        ICourseScheduleRepository courseScheduleRepository,
+        IStudentAttendanceRepository studentAttendanceRepository,
+        IStudentHomeworkRepository studentHomeworkRepository)
     {
         this.timeToTeachContext = timeToTeachContext;
         this.CourseScheduleRepository = courseScheduleRepository;
@@ -62,6 +68,8 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
         this.CourseRepository = courseRepository;
         this.CourseBookEntryRepository = courseBookEntryRepository;
         this.CourseScheduleEntryRepository = courseScheduleEntryRepository;
+        this.StudentAttendanceRepository = studentAttendanceRepository;
+        this.StudentHomeworkRepository = studentHomeworkRepository;
     }
 
     public async Task<int> SaveChangesAsync()

@@ -33,11 +33,22 @@ export const useCreateOrUpdateGrade = () => {
           },
         ],
       });
+
       queryClient.invalidateQueries({
         queryKey: [
           'gradeSummaries',
           {
             courseId: request.relatedCourseId,
+          },
+        ],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: [
+          'gradeSummary',
+          {
+            courseId: request.relatedCourseId,
+            studentId: request.relatedStudentId,
           },
         ],
       });

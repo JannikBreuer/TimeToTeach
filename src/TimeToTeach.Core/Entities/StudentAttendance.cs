@@ -2,9 +2,7 @@
 
 namespace TimeToTeach.Core.Entities;
 
-
-// We don't have to inherit from the BaseEntity class
-public class StudentAttendance
+public class StudentAttendance : BaseEntity
 {
     public int CourseBookEntryId { get; set; }
 

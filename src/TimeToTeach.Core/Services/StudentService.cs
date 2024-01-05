@@ -113,6 +113,18 @@ public class StudentService : IStudentService
         return Result.Success();
     }
 
+    public async Task<Result<Dictionary<StudentAttendanceStatus, int>>> GetAttendanceStatisticAsync(int studentId, int courseId, int teacherId, DateOnly from, DateOnly to)
+    {
+        var result = await this.GetStudentAsync(studentId, teacherId);
+
+        if (!result.IsSuccess)
+        {
+            return new Result<Dictionary<StudentAttendanceStatus, int>>(result.Status, result.ErrorMessage!);
+        }
+        
+        return new Result<Dictionary<StudentAttendanceStatus, int>>(await this.unitOfWork.StudentAttendanceRepository.GetCourseAttendanceStatisticAsync(studentId, courseId, from, to));
+    }
+
     public async Task<Result<Student>> AddClassToStudentAsync(string className, int studentId, int teacherId)
     {
         var studentToUpdate = await this.unitOfWork.StudentRepository.FindIncludeClassesAsync(x => x.Id == studentId && x.TeacherId == teacherId, false);
