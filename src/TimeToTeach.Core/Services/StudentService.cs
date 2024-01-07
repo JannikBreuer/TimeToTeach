@@ -66,7 +66,7 @@ public class StudentService : IStudentService
 
         if (student is null)
         {
-            return new Result<Student>(ResultStatus.NotFound, "Couldn't find a student'");
+            return new Result<Student>(ResultStatus.NotFound, "Couldn't find the student");
         }
 
         return new Result<Student>(student);

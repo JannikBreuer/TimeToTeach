@@ -3,6 +3,7 @@ using TimeToTeach.Core.Interfaces;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
 using TimeToTeach.Core.Models.CourseBook;
+using TimeToTeach.Core.Models.Homework;
 
 namespace TimeToTeach.Core.Services
 {
@@ -18,9 +19,17 @@ namespace TimeToTeach.Core.Services
             return MapHomeworksToDueHomeworks(dueHomeworks);
         }
 
-        public async Task GetHomeworkStatisticAsync()
+        public async Task<Result<Dictionary<HomeworkCompletionStatus, int>>> GetHomeworkStatisticAsync(int teacherId, int studentId, int courseId, DateOnly from, DateOnly to)
         {
-            
+            var student = await this.unitOfWork.StudentRepository.FindAsync(x => x.Id == studentId && x.TeacherId == teacherId, true);
+
+            if (student == null)
+            {
+                return new Result<Dictionary<HomeworkCompletionStatus, int>>(ResultStatus.NotFound,
+                    "Couldn't find the student");
+            }
+
+            return new Result<Dictionary<HomeworkCompletionStatus, int>>(await this.unitOfWork.StudentHomeworkRepository.GetStudentHomeworkStatistic(studentId, teacherId, from, to));
         }
 
         public static List<DueHomework> MapHomeworksToDueHomeworks(List<Homework> dueHomeworks)

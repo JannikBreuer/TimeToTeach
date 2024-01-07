@@ -23,7 +23,9 @@ namespace TimeToTeach.WebApi.Controllers
         [HttpGet("students/{studentId}/homeworkstatistic")]
         public async Task<ActionResult> GetHomeworkStatistic([ModelBinder(typeof(ShortIdModelBinder))] int courseId, [ModelBinder(typeof(ShortIdModelBinder))] int studentId, [FromQuery] DateOnly from, [FromQuery] DateOnly to)
         {
-            
+            var result = await this.homeworkService.GetHomeworkStatisticAsync(this.TeacherUser.Id, studentId, courseId, from, to);
+
+            return this.GetActionResultFromResult(result);
         }
     }
 }

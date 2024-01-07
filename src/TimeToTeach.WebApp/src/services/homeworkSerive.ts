@@ -15,6 +15,23 @@ export function getDueHomeworks(courseId: string, date: Dayjs, hour: number) {
   );
 }
 
+export function getStudentHomeworkStatistic(
+  studentId: string,
+  courseId: string,
+  from: Dayjs,
+  to: Dayjs,
+) {
+  return httpClient.get<Homework>(
+    `${getHomeworkBaseUrl(courseId)}/students/${studentId}/homeworkstatistic`,
+    {
+      params: {
+        from: from.formatDateOnly(),
+        to: to.formatDateOnly(),
+      },
+    },
+  );
+}
+
 function getHomeworkBaseUrl(courseId: string) {
   return `/courses/${courseId}/homeworks`;
 }

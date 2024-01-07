@@ -1,14 +1,25 @@
 import { QueryFunction, useQuery } from '@tanstack/react-query';
 
 import * as studentApi from '../../../services/studentService';
-import { StudentWithClassNames } from '../../../types/my/student/studentWithClassNames';
+import { Student } from '../../../types/my/student/student';
 
-const fetchStudent: QueryFunction<StudentWithClassNames[]> = async () => {
-  const { data } = await studentApi.getStudentsWithClassNames();
+type StudentQueryKey = [
+  key: string,
+  deps: {
+    id: string;
+  },
+];
+
+const fetchStudent: QueryFunction<Student, StudentQueryKey> = async ({
+  queryKey,
+}) => {
+  const [, { id }] = queryKey;
+
+  const { data } = await studentApi.getStudent(id);
 
   return data;
 };
 
-export const useStudent = (id: number) => {
+export const useStudent = (id: string) => {
   return useQuery(['student', { id }], fetchStudent);
 };

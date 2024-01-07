@@ -1,3 +1,5 @@
+import { Dayjs } from 'dayjs';
+
 import { CreateStudentProps } from '../hooks/mutation/Student/useCreateStudent';
 import { DeleteStudentProps } from '../hooks/mutation/Student/useDeleteStudent';
 import { DeleteStudentsProps } from '../hooks/mutation/Student/useDeleteStudents';
@@ -14,7 +16,24 @@ export function createStudent(props: CreateStudentProps) {
   });
 }
 
-export function getStudent(id: number) {
+export function getStudentAttendanceStatistic(
+  studentId: string,
+  courseId: string,
+  from: Dayjs,
+  to: Dayjs,
+) {
+  return httpClient.get<Student>(
+    `${studentBaseUrl}/${studentId}/attendanceStatistics/courses/${courseId}`,
+    {
+      params: {
+        from: from.formatDateOnly(),
+        to: to.formatDateOnly(),
+      },
+    },
+  );
+}
+
+export function getStudent(id: string) {
   return httpClient.get<Student>(`${studentBaseUrl}/${id}`);
 }
 

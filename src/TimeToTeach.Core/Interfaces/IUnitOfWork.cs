@@ -11,6 +11,7 @@ public interface IUnitOfWork
     IClassRepository ClassRepository { get; }
     ISubjectRepository SubjectRepository { get; }
     IStudentRepository StudentRepository { get; }
+    IStudentHomeworkRepository StudentHomeworkRepository { get; }
     IStudentAttendanceRepository StudentAttendanceRepository { get; }
     ICourseRepository CourseRepository { get; }
     ICourseBookEntryRepository CourseBookEntryRepository { get; }
