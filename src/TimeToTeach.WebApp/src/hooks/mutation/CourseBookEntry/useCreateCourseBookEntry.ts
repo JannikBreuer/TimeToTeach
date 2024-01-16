@@ -40,6 +40,20 @@ export const useCreateCourseBookEntry = (
         props.onSuccessCallback();
       }
 
+      queryClient.invalidateQueries([
+        'studentHomeworkStatistic',
+        {
+          courseId: request.courseId,
+        },
+      ]);
+
+      queryClient.invalidateQueries([
+        'studentAttendanceStatistic',
+        {
+          courseId: request.courseId,
+        },
+      ]);
+
       queryClient.setQueryData<CourseBookEntryInfo[]>(
         ['courseBookEntries', { courseId: request.courseId }],
         (oldData) => {

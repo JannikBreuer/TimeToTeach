@@ -55,15 +55,14 @@ public class PerformanceController : ApiControllerBase
         return this.GetActionResultFromResult(
             result.Map(this.mapper.Map<List<CalculatedGradeModel>, List<CalculatedGradeDto>>));
     }
-
-    [HttpGet("end-grades")]
-    public async Task<ActionResult> GetEndGrades([ModelBinder(typeof(ShortIdModelBinder))] int courseId,
-        [FromQuery] GetEndGradeRequest request)
+    
+    [HttpGet("summaries/student/{studentId}")]
+    public async Task<ActionResult> GetGradeSummary([ModelBinder(typeof(ShortIdModelBinder))] int courseId, [ModelBinder(typeof(ShortIdModelBinder))] int studentId, [FromQuery] DateOnly from, [FromQuery] DateOnly to)
     {
         var result =
-            await this.performanceService.GetGradeSummaries(this.TeacherUser.Id, courseId, request.From, request.To);
+            await this.performanceService.GetGradeSummaryForStudent(this.TeacherUser.Id, studentId, courseId, from, to);
 
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<List<GradeSummary>, List<GradeSummaryDto>>));
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<GradeSummary, GradeSummaryDto>));
     }
 
     [HttpGet("summaries")]

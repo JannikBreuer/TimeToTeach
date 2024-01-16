@@ -13,6 +13,7 @@ import {
 } from '../../../components/Common/Date/DateRangePicker';
 import { ContentLoadingError } from '../../../components/Common/Error/ContentLoadingError';
 import { EndGradeGrid } from '../../../components/My/GradeOverview/EndGradeGrid';
+import { maxEndDate, minStartDate } from '../../../helpers/globalFilters';
 
 enum GradeSummaryType {
   GradeSummary = 'GradeSummary',
@@ -25,16 +26,14 @@ export const GradeOverview = () => {
     GradeType | GradeSummaryType
   >(GradeType.Oral);
 
-  const minStartDate: Dayjs = dayjs().startOf('day').subtract(6, 'month');
-  const maxEndDate: Dayjs = dayjs().startOf('day');
-
-  const defaultValue: DateRange = {
+  const defaultFilterDateRangeValue: DateRange = {
     startDate: minStartDate,
     endDate: maxEndDate,
   };
 
-  const [filterDateRange, setFilterDateRange] =
-    useState<DateRange>(defaultValue);
+  const [filterDateRange, setFilterDateRange] = useState<DateRange>(
+    defaultFilterDateRangeValue,
+  );
 
   const {
     isLoading: isLoadingStudents,
@@ -60,7 +59,7 @@ export const GradeOverview = () => {
           <Tab label="Summary" value={GradeSummaryType.GradeSummary} />
         </Tabs>
         <DateRangePicker
-          defaultValue={defaultValue}
+          defaultValue={defaultFilterDateRangeValue}
           maxEndDate={maxEndDate}
           minStartDate={minStartDate}
           onDateRangeChange={setFilterDateRange}

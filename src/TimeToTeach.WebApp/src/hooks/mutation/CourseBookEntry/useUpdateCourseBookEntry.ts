@@ -70,6 +70,20 @@ export const useUpdateCourseBookEntry = (
           return updatedCourseBookEntry;
         },
       );
+
+      queryClient.invalidateQueries([
+        'studentHomeworkStatistic',
+        {
+          courseId: request.courseId,
+        },
+      ]);
+
+      queryClient.invalidateQueries([
+        'studentAttendanceStatistic',
+        {
+          courseId: request.courseId,
+        },
+      ]);
     },
   });
 };

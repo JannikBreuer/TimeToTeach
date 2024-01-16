@@ -391,8 +391,14 @@ namespace TimeToTeach.Migrations.Migrations
                     b.Property<int>("CourseBookEntryId")
                         .HasColumnType("int");
 
-                    b.Property<bool>("IsPresent")
-                        .HasColumnType("bit");
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.HasKey("StudentId", "CourseBookEntryId");
 

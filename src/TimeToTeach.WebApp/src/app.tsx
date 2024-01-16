@@ -4,18 +4,18 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { Footer } from './components/Common/Footer';
 import { Header } from './components/Common/Navigation/Header';
 import { LandingPage } from './pages/Public/LandingPage';
-import { SignIn } from './pages/Public/Authentication/SignIn';
-import { SignUp } from './pages/Public/Authentication/SignUp';
+import { SignIn } from './pages/Public/Authentication/SignInPage';
+import { SignUp } from './pages/Public/Authentication/SignUpPage';
 import { ProtectedRoutes } from './components/Common/ProtectedRoutes';
-import { SubjectAndClassOverview } from './pages/My/Personal/SubjectAndClassOverview';
+import { SubjectAndClassOverview } from './pages/My/Personal/SubjectAndClassOverviewPage';
 import { routes } from './routes';
 import { PersonalLayout } from './components/Common/Layouts/PersonalLayout';
 import { CourseLayout } from './components/Common/Layouts/CourseLayout';
-import { StudentOverview } from './pages/My/Personal/StudentOverview';
-import { GradeOverview } from './pages/My/CourseContext/GradeOverview';
-import { CourseBook } from './pages/My/CourseContext/CourseBook';
-import { ScheduleConfiguration } from './pages/My/CourseContext/ScheduleConfiguration';
-import { StudentDetail } from './pages/My/CourseContext/StudentDetail';
+import { StudentOverview } from './pages/My/Personal/StudentOverviewPage';
+import { GradeOverview } from './pages/My/CourseContext/GradeOverviewPage';
+import { CourseBook } from './pages/My/CourseContext/CourseBookPage';
+import { ScheduleConfiguration } from './pages/My/CourseContext/ScheduleConfigurationPage';
+import { StudentDetail } from './pages/My/CourseContext/StudentDetailPage';
 
 export const App = () => {
   return (

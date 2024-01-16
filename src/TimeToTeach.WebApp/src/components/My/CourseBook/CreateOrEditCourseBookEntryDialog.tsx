@@ -238,7 +238,7 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
       onSubmit={onSubmit}
     >
       <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
-        <Typography>{`(${day.getDayOfWeek()}, ${day.formatDateOnly()})`}</Typography>
+        <Typography>{`(${day.getDayOfWeek()}, ${day.formatDateOnly()}, Hour: ${hour})`}</Typography>
       </Box>
       {!isCreating && (
         <Box sx={{ display: 'flex', flexDirection: 'row-reverse' }}>

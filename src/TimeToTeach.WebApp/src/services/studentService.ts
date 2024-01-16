@@ -7,6 +7,7 @@ import { UpdateStudentProps } from '../hooks/mutation/Student/useUpdateStudent';
 import { httpClient } from '../httpClient';
 import { Student } from '../types/my/student/student';
 import { StudentWithClassNames } from '../types/my/student/studentWithClassNames';
+import { StudentAttendanceStatus } from '../types/my/student/studentAttendanceStatus';
 
 const studentBaseUrl = '/students';
 
@@ -22,7 +23,7 @@ export function getStudentAttendanceStatistic(
   from: Dayjs,
   to: Dayjs,
 ) {
-  return httpClient.get<Student>(
+  return httpClient.get<Record<StudentAttendanceStatus, number>>(
     `${studentBaseUrl}/${studentId}/attendanceStatistics/courses/${courseId}`,
     {
       params: {

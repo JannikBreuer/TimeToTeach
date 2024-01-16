@@ -9,10 +9,9 @@
 
 # Suggestions:
 
-1. Currently we are using a combination of classId and subjectId to get grades and so on. Maybe it does makes sense to create a new table: Course. A course is a combination of a subject and a class
 
 # Todos:
-
+2. We often query the database and also check for the teacherId. That makes sense in some case but if the entity we query has the teacher id we can just check after the entity is loaded from the database.
 3. Hausaufgaben zählen nicht mit zur Noten, aber bei der Entnotenübersicht, will man wissen, wie oft ein Student eine Hausaufgabe vergessen hat.
 4. Was soll passieren, wenn ein Schüler nicht mehr zu einer Klasse gehört? Sollen dann alle Einträge für ihn gelöscht werden?
    5. Wenn ja --> Muss das noch implementiert werden

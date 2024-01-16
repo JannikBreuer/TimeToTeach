@@ -12,14 +12,13 @@ public class PerformanceRepository : BaseRepository<Performance>, IPerformanceRe
     {
     }
 
-    public async Task<List<Grade>> GetGradesWithType(int teacherId, GradeType gradeType, int courseId, DateOnly from, DateOnly to, bool asNoTracking)
+    public async Task<List<Grade>> GetGradesByType(int teacherId, GradeType gradeType, int courseId, DateOnly from, DateOnly to, bool asNoTracking)
     {   
         return await this.GetQueryable(asNoTracking)
             .Include(x => x.Grades)
             .Where(x => x.Course.TeacherId == teacherId && x.Type == gradeType && x.CourseId == courseId && x.CreatedAtFilterDate >= from && x.CreatedAtFilterDate <= to)
             .SelectMany(x => x.Grades).ToListAsync();
     }
-
     
     public async Task<IList<Performance>> FindMultipleIncludeGradesAsync(Expression<Func<Performance, bool>> expression, bool asNoTracking)
     {

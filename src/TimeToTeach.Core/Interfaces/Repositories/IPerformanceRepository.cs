@@ -6,7 +6,7 @@ namespace TimeToTeach.Core.Interfaces.Repositories;
 
 public interface IPerformanceRepository : IBaseRepository<Performance>
 {
-    Task<List<Grade>> GetGradesWithType(int teacherId, GradeType gradeType, int courseId, DateOnly from, DateOnly to, bool asNoTracking);
+    Task<List<Grade>> GetGradesByType(int teacherId, GradeType gradeType, int courseId, DateOnly from, DateOnly to, bool asNoTracking);
     
     Task<IList<Performance>> FindMultipleIncludeGradesAsync(Expression<Func<Performance, bool>> expression, bool asNoTracking);
 

@@ -54,7 +54,19 @@ export const useDeleteCourseBookEntry = (
         ],
       });
 
-      console.log('done with updating');
+      queryClient.invalidateQueries([
+        'studentHomeworkStatistic',
+        {
+          courseId: request.courseId,
+        },
+      ]);
+
+      queryClient.invalidateQueries([
+        'studentAttendanceStatistic',
+        {
+          courseId: request.courseId,
+        },
+      ]);
     },
   });
 };

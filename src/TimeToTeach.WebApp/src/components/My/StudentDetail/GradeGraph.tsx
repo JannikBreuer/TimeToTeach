@@ -1,5 +1,15 @@
-import { Paper, Typography, Skeleton, Box } from '@mui/material';
-import { FunctionComponent } from 'react';
+import {
+  Paper,
+  Typography,
+  Skeleton,
+  Box,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  SelectChangeEvent,
+} from '@mui/material';
+import { FunctionComponent, useState } from 'react';
 import {
   LineChart,
   CartesianGrid,
@@ -20,7 +30,6 @@ import {
   getGradeWithSignByGradePoints,
   gradeMapping,
 } from '../../../helpers/gradeFormatter';
-import { getEnumKeyByValue } from '../../../helpers/enumHelper';
 
 // Not sure if this should be part of the backend
 function calculateAverageGrades(
@@ -66,24 +75,29 @@ function calculateAverageGrades(
 }
 
 type GradeGraphProps = {
-  gradeType: GradeType;
   courseId: string;
   studentId: string;
 };
 
 export const GradeGraph: FunctionComponent<GradeGraphProps> = ({
-  gradeType,
   courseId,
   studentId,
 }) => {
-  // get grades by gradetype and student
+  const [gradeGraphType, setGradeGraphType] = useState<GradeType>(
+    GradeType.Written,
+  );
+
+  const handleGradeGraphTypeChanged = (newGradeGraphType: any) => {
+    setGradeGraphType(newGradeGraphType as GradeType);
+  };
+
   const {
     isError: isErrorLoadingPerformances,
     isLoading: isLoadingPerformances,
     data: performances,
   } = UsePerformancesByGradeTypeAndStudent({
     courseId,
-    type: gradeType,
+    type: gradeGraphType,
     studentId,
   });
 
@@ -102,9 +116,10 @@ export const GradeGraph: FunctionComponent<GradeGraphProps> = ({
     payload,
     label,
   }) => {
-    if (active && payload) {
+    if (active && payload && payload.length > 0) {
       // payload[0] contains data for the current point
       const gradePoints = payload[0].value;
+
       const grade = getGradeWithSignByGradePoints(gradePoints!);
 
       return (
@@ -121,28 +136,46 @@ export const GradeGraph: FunctionComponent<GradeGraphProps> = ({
   };
 
   return (
-    <Paper elevation={3} sx={{ width: '100%' }}>
-      <Typography align="center" color="primary.dark" variant="h5">
-        {getEnumKeyByValue(GradeType, gradeType)}
-      </Typography>
-      <ResponsiveContainer height={300} width="100%">
-        <LineChart data={averageGrades}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <YAxis
-            dataKey="averagePoints"
-            tickFormatter={(value) => {
-              return getGradeWithSignByGradePoints(value);
-            }}
-            ticks={gradeMapping
-              .map((x) => x.gradePoints)
-              .sort((a, b) => (a > b ? 1 : -1))}
-            allowDataOverflow
-          />
-          <XAxis dataKey="month" />
-          <Tooltip content={<CustomToolTip />} />
-          <Line dataKey="averagePoints" stroke="#8884d8" type="monotone" />
-        </LineChart>
-      </ResponsiveContainer>
-    </Paper>
+    <Box>
+      <Paper elevation={3} sx={{ p: 1 }}>
+        <Box sx={{ mb: 1, display: 'flex', justifyContent: 'flex-end' }}>
+          <FormControl>
+            <InputLabel id="graph-grade-type-select-label">
+              Grade type
+            </InputLabel>
+            <Select
+              label="Grade type"
+              labelId="graph-grade-type-select-label"
+              value={gradeGraphType.toString()}
+              onChange={(event: SelectChangeEvent) =>
+                handleGradeGraphTypeChanged(event.target.value)
+              }
+            >
+              <MenuItem value={GradeType.Written}>Written</MenuItem>
+              <MenuItem value={GradeType.Oral}>Oral</MenuItem>
+              <MenuItem value={GradeType.Delivery}>Delivery</MenuItem>
+            </Select>
+          </FormControl>
+        </Box>
+        <ResponsiveContainer height={300} width="98%">
+          <LineChart data={averageGrades}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <YAxis
+              dataKey="averagePoints"
+              tickFormatter={(value) => {
+                return getGradeWithSignByGradePoints(value);
+              }}
+              ticks={gradeMapping
+                .map((x) => x.gradePoints)
+                .sort((a, b) => (a > b ? 1 : -1))}
+              allowDataOverflow
+            />
+            <XAxis dataKey="month" />
+            <Tooltip content={<CustomToolTip />} />
+            <Line dataKey="averagePoints" stroke="#8884d8" type="monotone" />
+          </LineChart>
+        </ResponsiveContainer>
+      </Paper>
+    </Box>
   );
 };

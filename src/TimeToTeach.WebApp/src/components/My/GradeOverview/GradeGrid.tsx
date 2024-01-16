@@ -1,5 +1,5 @@
 import { FunctionComponent, useEffect, useMemo, useState } from 'react';
-import { Button, Skeleton, Tooltip } from '@mui/material';
+import { Button, Link, Skeleton, Tooltip } from '@mui/material';
 import {
   DataGrid,
   GridCellParams,
@@ -23,6 +23,7 @@ import { usePerformancesByGradeType } from '../../../hooks/queries/Performance/u
 import { DateRange } from '../../Common/Date/DateRangePicker';
 import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
 import { getStudentNameLabel } from '../../../helpers/studentHelper';
+import { routes } from '../../../routes';
 
 import { GradePicker } from './GradePicker';
 import { CreatePerformanceEntryDialog } from './CreatePerformanceEntryDialog';
@@ -131,6 +132,20 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
         field: 'name',
         headerName: 'Name',
         width: 130,
+        renderCell: (params: GridRenderCellParams<any, string>) => {
+          return (
+            <Link
+              href={`${routes.my.course.getAbsoluteStudentDetailUrl(
+                currentCourse.id,
+                params.id,
+              )}/${routes.my.course.studentDetail}`}
+              sx={{ color: 'primary.dark' }}
+              underline="always"
+            >
+              {params.value}
+            </Link>
+          );
+        },
       },
       {
         field: 'avgGrade',

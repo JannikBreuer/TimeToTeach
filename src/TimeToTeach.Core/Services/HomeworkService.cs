@@ -29,7 +29,9 @@ namespace TimeToTeach.Core.Services
                     "Couldn't find the student");
             }
 
-            return new Result<Dictionary<HomeworkCompletionStatus, int>>(await this.unitOfWork.StudentHomeworkRepository.GetStudentHomeworkStatistic(studentId, teacherId, from, to));
+            var studentHomeworkStatistic = await this.unitOfWork.StudentHomeworkRepository.GetStudentHomeworkStatistic(studentId, teacherId, from, to);
+            
+            return new Result<Dictionary<HomeworkCompletionStatus, int>>(studentHomeworkStatistic);
         }
 
         public static List<DueHomework> MapHomeworksToDueHomeworks(List<Homework> dueHomeworks)

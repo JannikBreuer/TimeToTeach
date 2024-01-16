@@ -24,7 +24,10 @@ export const routes = {
       courseBook: 'coursebook',
       studentDetail: 'student/:studentId',
       scheduleConfiguration: 'scheduleconfiguration',
-      getRootUrl: (courseId: string) => `course/${courseId}`,
+      getAbsoluteRootUrl: (courseId: string) =>
+        `${routes.my.root}/course/${courseId}`,
+      getAbsoluteStudentDetailUrl: (studentId: string, courseId: string) =>
+        `${routes.my.course.getAbsoluteRootUrl(courseId)}/student/${studentId}`,
     },
   },
 };

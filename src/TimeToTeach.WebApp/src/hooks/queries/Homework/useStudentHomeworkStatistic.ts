@@ -2,7 +2,6 @@ import { QueryFunction, useQuery } from '@tanstack/react-query';
 import { Dayjs } from 'dayjs';
 
 import * as homeworkApi from '../../../services/homeworkSerive';
-import { Student } from '../../../types/my/student/student';
 
 type StudentHomeworkStatisticQueryKey = [
   key: string,
@@ -16,7 +15,7 @@ type StudentHomeworkStatisticQueryKey = [
 
 // Todo: Update return value and invalidate query when updating data (or maybe just dont use any cache)
 const fetchStudentHomeworkStatistic: QueryFunction<
-  Student,
+  Record<string, number>,
   StudentHomeworkStatisticQueryKey
 > = async ({ queryKey }) => {
   const [, { studentId, courseId, from, to }] = queryKey;
@@ -31,7 +30,7 @@ const fetchStudentHomeworkStatistic: QueryFunction<
   return data;
 };
 
-export const useStudentAttendanceStatistic = (
+export const useStudentHomeworkStatistic = (
   studentId: string,
   courseId: string,
   from: Dayjs,

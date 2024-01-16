@@ -61,9 +61,9 @@ export const ScheduleConfiguration = () => {
             sx={{ mb: 2 }}
             onClick={() =>
               nav(
-                `${routes.my.root}/${routes.my.course.getRootUrl(
-                  currentCourse.id,
-                )}/${routes.my.course.courseBook}`,
+                `${routes.my.course.getAbsoluteRootUrl(currentCourse.id)}/${
+                  routes.my.course.courseBook
+                }`,
               )
             }
           >

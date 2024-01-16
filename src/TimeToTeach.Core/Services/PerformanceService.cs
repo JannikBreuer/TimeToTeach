@@ -14,67 +14,51 @@ public class PerformanceService : IPerformanceService
     {
         this.unitOfWork = unitOfWork;
     }
-    
-    public async Task<Result<List<CalculatedGradeModel>>> GetAverageGradesFromStudentsAsync(int teacherId, int courseId, GradeType gradeType, DateOnly from, DateOnly to)
-    {
-        var grades  = await this.unitOfWork.PerformanceRepository.GetGradesWithType(teacherId, gradeType, courseId, from, to, true);
-        
-        var gradesTest = grades.GroupBy(x => x.StudentId).ToList();
-
-        return new Result<List<CalculatedGradeModel>>(gradesTest
-            .Select(g => new CalculatedGradeModel(g.Key,  (int)Math.Round(g.Average(x => x.GradePoints)))).ToList());
-    }
 
     public async Task<Result<List<GradeSummary>>> GetGradeSummaries(int teacherId, int courseId, DateOnly from, DateOnly to)
     {
         var course = await this.unitOfWork.CourseRepository.FindIncludeClassAndGradeWeightsAsync(x => x.Id == courseId, true);
 
-        if (course == null)
+        if (course == null || course.TeacherId != teacherId)
         {
-            return new Result<List<GradeSummary>>(ResultStatus.Invalid, $"Couldn't find the course with the id '{courseId}'.");
-        }
-        
-        var oralGradeWeight = course.Class.GradeWeights.Single(x => x.Type == GradeType.Oral);
-
-        var writtenGradeWeight = course.Class.GradeWeights.Single(x => x.Type == GradeType.Written);
-        
-        var averageDeliveryWeight = course.Class.GradeWeights.Single(x => x.Type == GradeType.Delivery);
-
-        var oralAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, courseId, GradeType.Oral, from, to);
-
-        var writtenAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, courseId, GradeType.Written, from, to);
-
-        var deliveryAverageGrades = await this.GetAverageGradesFromStudentsAsync(teacherId, courseId, GradeType.Delivery, from, to);
-        
-        if (oralAverageGrades.Value == null)
-        {
-            return new Result<List<GradeSummary>>(oralAverageGrades.Status, oralAverageGrades.ErrorMessage!);
-        }
-        
-        if (writtenAverageGrades.Value == null)
-        {
-            return new Result<List<GradeSummary>>(writtenAverageGrades.Status, writtenAverageGrades.ErrorMessage!);
+            return new Result<List<GradeSummary>>(ResultStatus.Invalid, "Couldn't find the course.");
         }
 
-        if (deliveryAverageGrades.Value == null)
+        var oralAverageGradesResult = await this.GetAverageGradesFromStudentsAsync(teacherId, courseId, GradeType.Oral, from, to);
+
+        var writtenAverageGradesResult = await this.GetAverageGradesFromStudentsAsync(teacherId, courseId, GradeType.Written, from, to);
+
+        var deliveryAverageGradesResult = await this.GetAverageGradesFromStudentsAsync(teacherId, courseId, GradeType.Delivery, from, to);
+        
+        if (oralAverageGradesResult.Value == null)
         {
-            return new Result<List<GradeSummary>>(deliveryAverageGrades.Status, deliveryAverageGrades.ErrorMessage!);
+            return new Result<List<GradeSummary>>(oralAverageGradesResult.Status, oralAverageGradesResult.ErrorMessage!);
+        }
+        
+        if (writtenAverageGradesResult.Value == null)
+        {
+            return new Result<List<GradeSummary>>(writtenAverageGradesResult.Status, writtenAverageGradesResult.ErrorMessage!);
         }
 
-        var allStudentIds = oralAverageGrades.Value
+        if (deliveryAverageGradesResult.Value == null)
+        {
+            return new Result<List<GradeSummary>>(deliveryAverageGradesResult.Status, deliveryAverageGradesResult.ErrorMessage!);
+        }
+
+        var allStudentIds = oralAverageGradesResult.Value
             .Select(x => x.StudentId)
-            .Union(writtenAverageGrades.Value.Select(x => x.StudentId))
-            .Union(deliveryAverageGrades.Value.Select(x => x.StudentId)).ToList();
+            .Union(writtenAverageGradesResult.Value.Select(x => x.StudentId))
+            .Union(deliveryAverageGradesResult.Value.Select(x => x.StudentId)).ToList();
 
         var gradeSummaries = new List<GradeSummary>();
         
         foreach (var studentId in allStudentIds)
         {
-            var averageOralGrade = oralAverageGrades.Value.SingleOrDefault(x => x.StudentId == studentId);
-            var averageWrittenGrade = writtenAverageGrades.Value.SingleOrDefault(x => x.StudentId == studentId);
-            var averageDeliveryGrade = deliveryAverageGrades.Value.SingleOrDefault(x => x.StudentId == studentId);
+            var averageOralGrade = oralAverageGradesResult.Value.SingleOrDefault(x => x.StudentId == studentId);
+            var averageWrittenGrade = writtenAverageGradesResult.Value.SingleOrDefault(x => x.StudentId == studentId);
+            var averageDeliveryGrade = deliveryAverageGradesResult.Value.SingleOrDefault(x => x.StudentId == studentId);
             
-            var endGrade = CalculateEndGrade(averageOralGrade?.GradePoints, averageWrittenGrade?.GradePoints, averageDeliveryGrade?.GradePoints, averageDeliveryWeight.Percent, oralGradeWeight.Percent, writtenGradeWeight.Percent);
+            var endGrade = CalculateEndGrade(averageOralGrade?.GradePoints, averageWrittenGrade?.GradePoints, averageDeliveryGrade?.GradePoints, GetGradeWeightFromCourse(course, GradeType.Delivery).Percent, GetGradeWeightFromCourse(course, GradeType.Oral).Percent, GetGradeWeightFromCourse(course, GradeType.Written).Percent);
             
             gradeSummaries.Add(new GradeSummary(studentId, averageOralGrade?.GradePoints, averageWrittenGrade?.GradePoints, averageDeliveryGrade?.GradePoints, endGrade));
         }
@@ -82,11 +66,31 @@ public class PerformanceService : IPerformanceService
         return new Result<List<GradeSummary>>(gradeSummaries);
     }
 
+    public async Task<Result<GradeSummary>> GetGradeSummaryForStudent(int teacherId, int studentId, int courseId, DateOnly from, DateOnly to)
+    {
+        var course = await this.unitOfWork.CourseRepository.FindIncludeClassAndGradeWeightsAsync(x => x.Id == courseId, true);
+
+        if (course == null || course.TeacherId != teacherId)
+        {
+            return new Result<GradeSummary>(ResultStatus.Invalid, "Couldn't find the course.");
+        }
+        
+        var averageOralGradePoints = await this.GetAverageGradeFromStudentAsync(teacherId, courseId, GradeType.Oral, from, to);
+
+        var averageWrittenGradePoints = await this.GetAverageGradeFromStudentAsync(teacherId, courseId, GradeType.Written, from, to);
+
+        var averageDeliveryGradePoints = await this.GetAverageGradeFromStudentAsync(teacherId, courseId, GradeType.Delivery, from, to);
+
+        var endGrade = CalculateEndGrade(averageOralGradePoints, averageWrittenGradePoints, averageDeliveryGradePoints, GetGradeWeightFromCourse(course, GradeType.Delivery).Percent, GetGradeWeightFromCourse(course, GradeType.Oral).Percent, GetGradeWeightFromCourse(course, GradeType.Written).Percent);
+
+        return new Result<GradeSummary>(new GradeSummary(studentId, averageOralGradePoints, averageWrittenGradePoints, averageDeliveryGradePoints, endGrade));
+    }
+
     public async Task<Result<Performance>> CreateAsync(int courseId, int teacherId, string displayName, GradeType type, DateOnly createdAt)
     {
-        var existingCourse = await this.unitOfWork.CourseRepository.FindAsync(x => x.Id == courseId && x.TeacherId == teacherId, true);
+        var existingCourse = await this.unitOfWork.CourseRepository.FindAsync(x => x.Id == courseId, true);
         
-        if (existingCourse == null)
+        if (existingCourse == null || existingCourse.TeacherId != teacherId)
         {
             return new Result<Performance>(ResultStatus.Invalid,
                 $"A course with the id '{courseId}' doesn't exist.");
@@ -159,6 +163,34 @@ public class PerformanceService : IPerformanceService
                 DisplayName = x.DisplayName,
                 Grades = x.Grades.Where(g => g.StudentId == studentId).ToList()
             }).ToList();
+    }
+    
+    public async Task<Result<List<CalculatedGradeModel>>> GetAverageGradesFromStudentsAsync(int teacherId, int courseId, GradeType gradeType, DateOnly from, DateOnly to)
+    {
+        var grades  = await this.unitOfWork.PerformanceRepository.GetGradesByType(teacherId, gradeType, courseId, from, to, true);
+        
+        var groupGrades = grades.GroupBy(x => x.StudentId).ToList();
+
+        return new Result<List<CalculatedGradeModel>>(groupGrades
+            .Select(g => new CalculatedGradeModel(g.Key,  (int)Math.Round(g.Average(x => x.GradePoints)))).ToList());
+    }
+    
+    // We have to use the grade repository to query grades for a student
+    private async Task<int?> GetAverageGradeFromStudentAsync(int courseId, int studentId, GradeType gradeType, DateOnly from, DateOnly to)
+    {
+        var grades = await this.unitOfWork.GradeRepository.GetGradesByTypeAndStudentAsync(gradeType, courseId, studentId, from, to);
+
+        if (grades.Count == 0)
+        {
+            return null;
+        }
+        
+        return (int)Math.Round(grades.Select(x => x.GradePoints).Average());
+    }
+
+    private static GradeWeight GetGradeWeightFromCourse(Course course, GradeType gradeType)
+    {
+        return course.Class.GradeWeights.Single(x => x.Type == gradeType);
     }
     
     private static int? CalculateEndGrade(int? avgOralGrade, int? avgWrittenGrade, int? avgDeliveryGrade, double deliveryGradeWeightPercent, double oralGradeWeightPercent, double writtenGradeWeightPercent)

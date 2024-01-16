@@ -81,9 +81,9 @@ export const Navigation = () => {
           variant="contained"
           onClick={() =>
             nav(
-              `${routes.my.root}/${routes.my.course.getRootUrl(
-                currentCourse.id,
-              )}/${routes.my.course.scheduleConfiguration}`,
+              `${routes.my.course.getAbsoluteRootUrl(currentCourse.id)}/${
+                routes.my.course.scheduleConfiguration
+              }`,
             )
           }
         >

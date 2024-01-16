@@ -1,7 +1,5 @@
-import SickIcon from '@mui/icons-material/Sick';
 import BookIcon from '@mui/icons-material/Book';
 import BallotIcon from '@mui/icons-material/Ballot';
-import EditIcon from '@mui/icons-material/Edit';
 import ChairAltIcon from '@mui/icons-material/ChairAlt';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { FunctionComponent, useMemo } from 'react';
@@ -61,16 +59,6 @@ export const CourseSideBar = () => {
         text: 'Course book',
         href: `${routes.my.course.courseBook}`,
         icon: <BookIcon />,
-      },
-      {
-        text: 'Homework',
-        href: 'Homework',
-        icon: <EditIcon />,
-      },
-      {
-        text: 'Absences',
-        href: 'Absences',
-        icon: <SickIcon />,
       },
       {
         text: 'Seating plan',
