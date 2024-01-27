@@ -27,13 +27,21 @@ jobs:
       - name: Publish web api
         run: dotnet publish src/TimeToTeach.WebApi/TimeToTeach.WebApi.csproj -c Release -o ${{env.DOTNET_ROOT}}/webApp
 
-      # - name: Set up Node.js
-      #   uses: actions/setup-node@v3
-      #   with:
-      #     node-version: 14
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
 
-      # - name: Install dependencies
-      #   run: npm install --prefix
+      - name: Install and build web app dependencies
+        run: |
+          cd src/TimeToTeach.WebApp
+          npm install
+          npm run build
+      
+      - name: Copy web app build folder
+        run: |
+          cd src/TimeToTeach.WebApp
+          cp -r src/TimeToTeach.WebApp/build {{env.DOTNET_ROOT}}/webApp/build
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v3
