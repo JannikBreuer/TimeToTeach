@@ -158,7 +158,7 @@
       "react/self-closing-comp": "warn",
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "error",
-      "prettier/prettier": "error",
+      "prettier/prettier": "warn",
       "yoda": "warn"
     },
     "overrides": [
