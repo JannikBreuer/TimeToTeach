@@ -26,7 +26,7 @@ jobs:
         run: dotnet build src/TimeToTeach.WebApi/TimeToTeach.WebApi.csproj --configuration Release
 
       - name: Publish web api
-        run: dotnet publish src/TimeToTeach.WebApi/TimeToTeach.WebApi.csproj -c Release -o $(Build.ArtifactStagingDirectory)/app
+        run: dotnet publish src/TimeToTeach.WebApi/TimeToTeach.WebApi.csproj -c Release -o $(Build.ArtifactStagingDirectory)/webApp
 
       # - name: Set up Node.js
       #   uses: actions/setup-node@v3
@@ -40,7 +40,7 @@ jobs:
         uses: actions/upload-artifact@v3
         with:
           name: timetoteach-app
-          path: $(Build.ArtifactStagingDirectory)/app
+          path: $(Build.ArtifactStagingDirectory)/webApp
 
   deploy:
     runs-on: ubuntu-latest
