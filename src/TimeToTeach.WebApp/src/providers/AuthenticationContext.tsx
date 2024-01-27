@@ -6,7 +6,7 @@ import {
 } from 'react';
 
 import { useProfile } from '../hooks/queries/useProfile';
-import { UserProfile } from '../types/Public/user';
+import { UserProfile } from '../types/public/user';
 
 const defaultProfile: UserProfile = {
   isAuthenticated: false,

@@ -1,7 +1,7 @@
 import { QueryFunction, useQuery } from '@tanstack/react-query';
 
 import * as authenticationApi from '../../services/authenticationService';
-import { UserProfile } from '../../types/Public/user';
+import { UserProfile } from '../../types/public/user';
 
 const fetchProfile: QueryFunction<UserProfile> = async () => {
   const { data } = await authenticationApi.getProfile();

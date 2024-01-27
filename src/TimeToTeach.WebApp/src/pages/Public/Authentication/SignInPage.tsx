@@ -4,7 +4,7 @@ import { Navigate } from 'react-router-dom';
 
 import { routes } from '../../../routes';
 import { ContentLink } from '../../../components/Common/Links/ContentLink';
-import { User } from '../../../types/Public/user';
+import { User } from '../../../types/public/user';
 import { AuthenticationForm } from '../../../components/Common/Form/AuthenticationForm';
 import { useSignIn } from '../../../hooks/mutation/useSignIn';
 import { useAuthentication } from '../../../providers/AuthenticationContext';
