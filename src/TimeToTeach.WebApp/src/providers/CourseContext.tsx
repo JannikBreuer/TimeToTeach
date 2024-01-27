@@ -44,11 +44,9 @@ export const CourseProvider: FunctionComponent<PropsWithChildren> = ({
     );
   }
 
-  const {
-    data: receivedCourse,
-    isLoading: isLoadingCourse,
-    isError: isErrorLoadingCourse,
-  } = UseCourseById({ courseId });
+  const { data: receivedCourse, isLoading: isLoadingCourse } = UseCourseById({
+    courseId,
+  });
 
   return (
     <CourseContext.Provider

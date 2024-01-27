@@ -13,10 +13,12 @@ export const httpClient = axios.create({
   timeout: 10000,
 });
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function isIsoDateString(value: any): boolean {
   return value && typeof value === 'string' && dayjs(value).isValid();
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function handleDates(body: any) {
   if (body === null || body === undefined || typeof body !== 'object')
     return body;
@@ -48,6 +50,7 @@ export const attachAxiosInterceptors = (
   httpClient.interceptors.response.use(
     (response) => response,
     (error) => {
+      // eslint-disable-next-line import/no-named-as-default-member
       if (!axios.isAxiosError(error)) {
         return;
       }
@@ -61,6 +64,7 @@ export const attachAxiosInterceptors = (
 
       // use standard error message when the request did not complete
       if (!response) {
+        // eslint-disable-next-line no-console
         console.error(message || 'Network error');
 
         return Promise.reject(error);
@@ -73,11 +77,11 @@ export const attachAxiosInterceptors = (
         }
         case 401:
           {
-            console.log('unauthorized');
+            // Unauthorized
           }
           break;
         case 409: {
-          console.log('conflict happend');
+          //Conflict
         }
       }
 

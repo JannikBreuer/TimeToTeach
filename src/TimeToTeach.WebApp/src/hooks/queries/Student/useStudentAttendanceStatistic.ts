@@ -2,7 +2,6 @@ import { QueryFunction, useQuery } from '@tanstack/react-query';
 import { Dayjs } from 'dayjs';
 
 import * as studentApi from '../../../services/studentService';
-import { StudentAttendanceStatus } from '../../../types/my/student/studentAttendanceStatus';
 
 type StudentAttendanceStatisticQueryKey = [
   key: string,

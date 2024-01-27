@@ -9,8 +9,7 @@ import {
 import { GlobalDialog } from '../components/Common/Dialog/GlobalDialog';
 
 type DialogProps = {
-  // eslint-disable-next-line @typescript-eslint/ban-types
-  dialogComponent: FunctionComponent<any>;
+  dialogComponent: FunctionComponent<unknown>;
   // eslint-disable-next-line @typescript-eslint/ban-types
   params?: {};
 };
