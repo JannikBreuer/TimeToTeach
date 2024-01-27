@@ -4,7 +4,6 @@ import {
   createContext,
   useContext,
 } from 'react';
-import { Backdrop, CircularProgress } from '@mui/material';
 import { useParams } from 'react-router-dom';
 
 import { Course } from '../types/my/course/course';

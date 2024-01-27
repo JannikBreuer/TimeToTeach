@@ -1,11 +1,4 @@
-import {
-  Box,
-  Link,
-  AppBar,
-  Toolbar,
-  Backdrop,
-  CircularProgress,
-} from '@mui/material';
+import { Box, Link, AppBar, Toolbar, Backdrop } from '@mui/material';
 
 import { routes } from '../../../routes';
 import { useAuthentication } from '../../../providers/AuthenticationContext';

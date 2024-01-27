@@ -35,6 +35,9 @@
         "@typescript-eslint/parser": [".ts", ".tsx"]
       },
       "import/resolver": {
+        "node": {
+          "extensions": [".js", ".jsx", ".ts", ".tsx"]
+        },
         // eslint-import-resolver-typescript is required
         "typescript": {
           "alwaysTryTypes": true,

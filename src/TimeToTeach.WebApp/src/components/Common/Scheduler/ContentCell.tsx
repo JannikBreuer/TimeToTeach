@@ -6,7 +6,6 @@ import { FunctionComponent } from 'react';
 import { CreateOrEditCourseBookEntryDialog } from '../../My/CourseBook/CreateOrEditCourseBookEntryDialog';
 import { useDialog } from '../../../providers/DialogContext';
 import { useCourse } from '../../../providers/CourseContext';
-import { DayOfWeek } from '../../../types/global/DayOfWeek';
 
 import { useScheduler } from './SchedulerContext';
 import { cellStyles } from './SchedulerComponent';
