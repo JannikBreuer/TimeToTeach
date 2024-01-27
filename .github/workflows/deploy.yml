@@ -17,16 +17,15 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@v1
+        uses: actions/setup-dotnet@v3
         with:
           dotnet-version: '8.x'
-          include-prerelease: true
 
       - name: Build web api
         run: dotnet build src/TimeToTeach.WebApi/TimeToTeach.WebApi.csproj --configuration Release
 
       - name: Publish web api
-        run: dotnet publish src/TimeToTeach.WebApi/TimeToTeach.WebApi.csproj -c Release -o $(Build.ArtifactStagingDirectory)/webApp
+        run: dotnet publish src/TimeToTeach.WebApi/TimeToTeach.WebApi.csproj -c Release -o ${{env.DOTNET_ROOT}}/webApp
 
       # - name: Set up Node.js
       #   uses: actions/setup-node@v3
@@ -40,7 +39,7 @@ jobs:
         uses: actions/upload-artifact@v3
         with:
           name: timetoteach-app
-          path: $(Build.ArtifactStagingDirectory)/webApp
+          path: ${{env.DOTNET_ROOT}}/webApp
 
   deploy:
     runs-on: ubuntu-latest
