@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.Net.Http.Headers;
 using TimeToTeach.Infrastructure;
 using TimeToTeach.WebApi.Models.Exceptions;
 using Sqids;
@@ -46,7 +47,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     {
         options.ExpireTimeSpan = TimeSpan.FromHours(20);
         options.SlidingExpiration = true;
-        options.Cookie.SameSite = SameSiteMode.None;
+        options.Cookie.SameSite = Microsoft.AspNetCore.Http.SameSiteMode.None;
 
         options.Events.OnRedirectToAccessDenied =
             options.Events.OnRedirectToLogin = c =>
@@ -79,3 +80,42 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+app.UseStaticFiles();
+
+// Serve SPA files excluding index.html
+app.UseSpaStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        var headers = ctx.Context.Response.GetTypedHeaders();
+        headers.CacheControl = new CacheControlHeaderValue
+        {
+            // WebPack generates unique file names at every rebuild, so we can cache those files very aggressively
+            MaxAge = TimeSpan.FromDays(12 * 30)
+        };
+    }
+});
+
+// Serves the index.html
+app.UseSpa(
+    spa =>
+    {
+        spa.Options.SourcePath = "webapp/build";
+
+        // Avoid caching the index.html since it would reference old javascript files and images after deployments
+        spa.Options.DefaultPageStaticFileOptions = new StaticFileOptions
+        {
+            OnPrepareResponse = ctx =>
+            {
+                var headers = ctx.Context.Response.GetTypedHeaders();
+                headers.CacheControl = new CacheControlHeaderValue
+                {
+                    NoCache = true,
+                    NoStore = true,
+                    MustRevalidate = true,
+                    MaxAge = TimeSpan.Zero
+                };
+            }
+        };
+    });

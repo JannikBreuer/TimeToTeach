@@ -16,23 +16,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up .NET Core
+      - name: Set up .NET
         uses: actions/setup-dotnet@v1
         with:
           dotnet-version: '8.x'
           include-prerelease: true
 
-      - name: Build with dotnet
-        run: dotnet build --configuration Release
+      - name: Build web api
+        run: dotnet build src/TimeToTeach.WebApi/TimeToTeach.WebApi.csproj --configuration Release
 
-      - name: dotnet publish
-        run: dotnet publish -c Release -o ${{env.DOTNET_ROOT}}/myapp
+      - name: Publish web api
+        run: dotnet publish src/TimeToTeach.WebApi/TimeToTeach.WebApi.csproj -c Release -o /app
+
+      # - name: Set up Node.js
+      #   uses: actions/setup-node@v3
+      #   with:
+      #     node-version: 14
+
+      # - name: Install dependencies
+      #   run: npm install --prefix
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v3
         with:
-          name: .net-app
-          path: ${{env.DOTNET_ROOT}}/myapp
+          name: timetoteach-app
+          path: /app
 
   deploy:
     runs-on: ubuntu-latest
@@ -45,9 +53,9 @@ jobs:
       - name: Download artifact from build job
         uses: actions/download-artifact@v3
         with:
-          name: .net-app
+          name: timetoteach-app
 
-      - name: Deploy to Azure Web App
+      - name: Deploy TimeToTeach App
         id: deploy-to-webapp
         uses: azure/webapps-deploy@v2
         with:
