@@ -131,30 +131,21 @@ public class PerformanceService : IPerformanceService
         return new Result<Performance>(existingPerformanceEntry);
     }
 
-    public async Task<IList<Performance>> GetListWithGradesByTypeAsync(int courseId, int teacherId, GradeType type)
+    public async Task<IList<Performance>> GetListWithGradesByTypeAsync(int courseId, int teacherId, DateOnly from, DateOnly to, GradeType type)
     {
-        var fromFilter = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(-12));
-
-        var currentDate = DateOnly.FromDateTime(DateTime.UtcNow);
-        
         return await this.unitOfWork.PerformanceRepository
             .FindMultipleIncludeGradesAsync(x =>
-                x.Course.TeacherId == teacherId && x.Type == type && x.CourseId == courseId && x.CreatedAtFilterDate >= fromFilter && x.CreatedAtFilterDate <= currentDate, true);
-
+                x.Course.TeacherId == teacherId && x.Type == type && x.CourseId == courseId && x.CreatedAtFilterDate >= from && x.CreatedAtFilterDate <= to, true);
     }
     
-    public async Task<IList<Performance>> GetListWithGradesByTypeAndStudentAsync(int courseId, int studentId, int teacherId, GradeType type)
+    public async Task<IList<Performance>> GetListWithGradesByTypeAndStudentAsync(int courseId, int studentId, int teacherId, DateOnly from, DateOnly to, GradeType type)
     {
-        var fromFilter = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(-12));
-
-        var currentDate = DateOnly.FromDateTime(DateTime.UtcNow);
-        
-        // Not sure if this query is peformant
+        // Not sure if the performance of this query is good
         return (await this.unitOfWork.PerformanceRepository
                 .FindMultipleIncludeGradesAsync(x =>
                     x.Course.TeacherId == teacherId && x.Type == type && x.CourseId == courseId &&
-                    x.Grades.Any(g => g.StudentId == studentId) && x.CreatedAtFilterDate >= fromFilter &&
-                    x.CreatedAtFilterDate <= currentDate, true)
+                    x.Grades.Any(g => g.StudentId == studentId) && x.CreatedAtFilterDate >= from &&
+                    x.CreatedAtFilterDate <= to, true)
             ).Select(x => new Performance
             {
                 Type = type,

@@ -74,11 +74,14 @@ const DueHomeworkItem: FunctionComponent<DueHomeworkItemProps> = ({
       <AccordionDetails>
         <RadioGroupList
           availableOptionEnum={HomeWorkStatus}
+          displayTextLabel="Students"
+          filterTextLabel="Student filter"
           handleChange={(changedValue: string, id: string) =>
             handleDueItemChange(changedValue, id)
           }
           maxHeight="400px"
           toggleListItems={toggleListItems}
+          valueLabel="Status"
           scrollable
         />
       </AccordionDetails>

@@ -9,6 +9,7 @@ import { useDialog } from '../../../providers/DialogContext';
 import { GradeType } from '../../../types/my/grade/gradeType';
 import { useDeletePerformanceEntry } from '../../../hooks/mutation/Performance/useDeletePerformanceEntry';
 import { useCourse } from '../../../providers/CourseContext';
+import { Performance } from '../../../types/my/grade/performance';
 
 import { EditPerformanceEntryDialog } from './EditPerformanceEntryDialog';
 
@@ -16,15 +17,22 @@ declare module '@mui/x-data-grid' {
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
   interface ColumnMenuPropsOverrides {
     gradeType: GradeType;
+    performances: Performance[];
   }
 }
 
 export const GradeGridColumnHeader: FunctionComponent<
   GridColumnMenuProps & ColumnMenuPropsOverrides
 > = (props) => {
-  const { colDef, gradeType } = props;
+  const { colDef, gradeType, performances } = props;
 
   const performanceId = colDef.field;
+
+  const selectedPerformance = performances.find((x) => x.id == performanceId);
+
+  if (!selectedPerformance) {
+    throw new Error("Couldn't find the performance");
+  }
 
   const { setDialog } = useDialog();
 
@@ -60,7 +68,7 @@ export const GradeGridColumnHeader: FunctionComponent<
                 params: {
                   courseId: currentCourse.id,
                   gradeType,
-                  performanceId,
+                  performance: selectedPerformance,
                 },
               }),
             icon: <EditIcon />,

@@ -1,4 +1,5 @@
 import { QueryFunction, useQuery } from '@tanstack/react-query';
+import { Dayjs } from 'dayjs';
 
 import * as performanceService from '../../../services/performanceService';
 import { GradeType } from '../../../types/my/grade/gradeType';
@@ -7,6 +8,8 @@ import { Performance } from '../../../types/my/grade/performance';
 export type UsePerformancesProps = {
   courseId: string;
   type: GradeType;
+  from: Dayjs;
+  to: Dayjs;
 };
 
 type GetPerformancesKey = [
@@ -14,6 +17,8 @@ type GetPerformancesKey = [
   deps: {
     courseId: string;
     type: GradeType;
+    from: Dayjs;
+    to: Dayjs;
   },
 ];
 
@@ -21,11 +26,13 @@ const fetchPerformances: QueryFunction<
   Performance[],
   GetPerformancesKey
 > = async ({ queryKey }) => {
-  const [, { courseId, type }] = queryKey;
+  const [, { courseId, type, from, to }] = queryKey;
 
   const { data } = await performanceService.getPerformancesByGradeType(
     courseId,
     type,
+    from,
+    to,
   );
 
   return data;
@@ -36,8 +43,7 @@ export const usePerformancesByGradeType = (props: UsePerformancesProps) => {
     [
       'performancesByGradeType',
       {
-        courseId: props.courseId,
-        type: props.type,
+        ...props,
       },
     ],
     fetchPerformances,

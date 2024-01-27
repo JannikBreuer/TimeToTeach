@@ -2,4 +2,4 @@
 
 namespace TimeToTeach.WebApi.Models.Requests.Grade;
 
-public record GetGradeSummaryRequest([Required] DateOnly From, [Required] DateOnly To);
+public record GetGradeSummariesRequest([Required] DateOnly From, [Required] DateOnly To);

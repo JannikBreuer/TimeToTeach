@@ -87,22 +87,15 @@ export const StudentAttendancesSection: FunctionComponent<
           }}
         >
           <Box>
-            <Box
-              sx={{
-                width: '100%',
-                display: 'flex',
-                justifyContent: 'space-between',
-              }}
-            >
-              <Typography variant="subtitle2">Students</Typography>
-              <Typography variant="subtitle2">Status</Typography>
-            </Box>
             <RadioGroupList
               availableOptionEnum={StudentAttendanceStatus}
+              displayTextLabel="Students"
+              filterTextLabel="Student filter"
               handleChange={function (changedValue: string, id: string): void {
                 onStudentAttendanceListChanged(changedValue, id);
               }}
               toggleListItems={toggleListItems}
+              valueLabel="Status"
               scrollable
             />
           </Box>

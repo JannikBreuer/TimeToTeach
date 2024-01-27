@@ -7,18 +7,17 @@ import {
   Skeleton,
 } from '@mui/material';
 import { FunctionComponent } from 'react';
-import { Dayjs } from 'dayjs';
 
 import { useGradeSummary } from '../../../hooks/queries/Performance/useGradeSummary';
 import { getGradeWithSignByGradePoints } from '../../../helpers/gradeFormatter';
 import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
 import { CenteredTextTableCell } from '../../Common/Table/CenteredTextTableCell';
+import { DateRange } from '../../Common/Date/DateRangePicker';
 
 type GradeStatisticProps = {
   studentId: string;
   courseId: string;
-  from: Dayjs;
-  to: Dayjs;
+  filterDateRange: DateRange;
 };
 
 function getGradeWithSignOrPlaceholder(gradePoints: number | undefined | null) {
@@ -32,14 +31,18 @@ function getGradeWithSignOrPlaceholder(gradePoints: number | undefined | null) {
 export const GradeStatistic: FunctionComponent<GradeStatisticProps> = ({
   studentId,
   courseId,
-  from,
-  to,
+  filterDateRange,
 }) => {
   const {
     isError: isErrorLoadingGradeSummary,
     isLoading: isLoadingGradeSummary,
     data: gradeSummary,
-  } = useGradeSummary({ courseId, from, to, studentId });
+  } = useGradeSummary({
+    courseId,
+    from: filterDateRange.from,
+    to: filterDateRange.to,
+    studentId,
+  });
 
   if (isErrorLoadingGradeSummary) {
     return <ContentLoadingError errorMessage="Error loading grade summary" />;

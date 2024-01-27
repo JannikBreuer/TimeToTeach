@@ -7,7 +7,6 @@ import {
   TableBody,
   Skeleton,
 } from '@mui/material';
-import { Dayjs } from 'dayjs';
 import { FunctionComponent } from 'react';
 
 import { useStudentHomeworkStatistic } from '../../../hooks/queries/Homework/useStudentHomeworkStatistic';
@@ -15,22 +14,27 @@ import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
 import { getEnumKeys } from '../../../helpers/enumHelper';
 import { HomeWorkStatus } from '../../../types/my/homework/homeWorkStatus';
 import { CenteredTextTableCell } from '../../Common/Table/CenteredTextTableCell';
+import { DateRange } from '../../Common/Date/DateRangePicker';
 
 type HomeworkStatisticProps = {
-  from: Dayjs;
-  to: Dayjs;
+  filterDateRange: DateRange;
   courseId: string;
   studentId: string;
 };
 
 export const StudentHomeworkStatistic: FunctionComponent<
   HomeworkStatisticProps
-> = ({ from, to, courseId, studentId }) => {
+> = ({ filterDateRange, courseId, studentId }) => {
   const {
     isError: isErrorLoadingStudentHomeworkStatistic,
     isLoading: isLoadingStudentHomeworkStatistic,
     data: studentHomeworkStatistic,
-  } = useStudentHomeworkStatistic(courseId, studentId, from, to);
+  } = useStudentHomeworkStatistic(
+    courseId,
+    studentId,
+    filterDateRange.from,
+    filterDateRange.to,
+  );
 
   if (isErrorLoadingStudentHomeworkStatistic) {
     return (

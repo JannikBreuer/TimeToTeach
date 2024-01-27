@@ -9,9 +9,9 @@ public interface IPerformanceService
     Task<Result<Performance>> CreateAsync(int courseId, int teacherId, string displayName, GradeType type,
         DateOnly createdAt);
 
-    Task<IList<Performance>> GetListWithGradesByTypeAsync(int courseId, int teacherId, GradeType type);
+    Task<IList<Performance>> GetListWithGradesByTypeAsync(int courseId, int teacherId, DateOnly from, DateOnly to, GradeType type);
 
-    Task<IList<Performance>> GetListWithGradesByTypeAndStudentAsync(int courseId, int studentId, int teacherId,
+    Task<IList<Performance>> GetListWithGradesByTypeAndStudentAsync(int courseId, int studentId, int teacherId, DateOnly from, DateOnly to,
         GradeType type);
 
     Task<Result<List<CalculatedGradeModel>>> GetAverageGradesFromStudentsAsync(int teacherId, int courseId,

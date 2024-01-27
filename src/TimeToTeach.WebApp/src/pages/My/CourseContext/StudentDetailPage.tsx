@@ -1,6 +1,5 @@
 import { useParams } from 'react-router-dom';
 import { Box, Stack } from '@mui/material';
-import dayjs, { Dayjs } from 'dayjs';
 import { useState } from 'react';
 
 import { useCourse } from '../../../providers/CourseContext';
@@ -13,20 +12,29 @@ import {
   DateRange,
   DateRangePicker,
 } from '../../../components/Common/Date/DateRangePicker';
-import { maxEndDate, minStartDate } from '../../../helpers/globalFilters';
+import {
+  getDateRangeFilter,
+  maxEndDate,
+  minStartDate,
+  setDateRangeFilter,
+} from '../../../helpers/globalDateFilters';
 
 export const StudentDetail = () => {
   const { currentCourse } = useCourse();
   const { studentId } = useParams();
 
-  const defaultFilterDateRangeValue: DateRange = {
-    startDate: minStartDate,
-    endDate: maxEndDate,
-  };
+  const defaultFilterDateRangeValue: DateRange = getDateRangeFilter();
 
   const [filterDateRange, setFilterDateRange] = useState<DateRange>(
     defaultFilterDateRangeValue,
   );
+
+  // Maybe create a seperate DateRangeFilter COmponent who handles this shit
+  const handleDateRangeChange = (newDateRange: DateRange) => {
+    setDateRangeFilter(newDateRange);
+
+    setFilterDateRange(newDateRange);
+  };
 
   if (!studentId) {
     throw new Error('Not possible');
@@ -40,30 +48,31 @@ export const StudentDetail = () => {
             defaultValue={defaultFilterDateRangeValue}
             maxEndDate={maxEndDate}
             minStartDate={minStartDate}
-            onDateRangeChange={setFilterDateRange}
+            onDateRangeChange={handleDateRangeChange}
           />
         </Box>
         <GradeStatistic
           courseId={currentCourse.id}
-          from={filterDateRange.startDate}
+          filterDateRange={filterDateRange}
           studentId={studentId}
-          to={filterDateRange.endDate}
         />
         <Stack direction="row" spacing={2}>
           <StudentHomeworkStatistic
             courseId={currentCourse.id}
-            from={filterDateRange.startDate}
+            filterDateRange={filterDateRange}
             studentId={studentId}
-            to={filterDateRange.endDate}
           />
           <StudentAttendanceStatistic
             courseId={currentCourse.id}
-            from={filterDateRange.startDate}
+            filterDateRange={filterDateRange}
             studentId={studentId}
-            to={filterDateRange.endDate}
           />
         </Stack>
-        <GradeGraph courseId={currentCourse.id} studentId={studentId} />
+        <GradeGraph
+          courseId={currentCourse.id}
+          filterDateRange={filterDateRange}
+          studentId={studentId}
+        />
       </Stack>
     </PersonalContainer>
   );

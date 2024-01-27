@@ -1,19 +1,23 @@
 import { Box, Skeleton, Tab, Tabs } from '@mui/material';
 import { useState } from 'react';
-import dayjs, { Dayjs } from 'dayjs';
 
 import { useStudentsByClass } from '../../../hooks/queries/Student/useStudentsByClass';
 import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
 import { GradeType } from '../../../types/my/grade/gradeType';
 import { useCourse } from '../../../providers/CourseContext';
-import { GradeGrid } from '../../../components/My/GradeOverview/GradeGrid';
+import { GradeGrid } from '../../../components/My/GradeOverview/Grid/GradeGrid';
 import {
   DateRange,
   DateRangePicker,
 } from '../../../components/Common/Date/DateRangePicker';
 import { ContentLoadingError } from '../../../components/Common/Error/ContentLoadingError';
-import { EndGradeGrid } from '../../../components/My/GradeOverview/EndGradeGrid';
-import { maxEndDate, minStartDate } from '../../../helpers/globalFilters';
+import { EndGradeGrid } from '../../../components/My/GradeOverview/Grid/EndGradeGrid';
+import {
+  getDateRangeFilter,
+  maxEndDate,
+  minStartDate,
+  setDateRangeFilter,
+} from '../../../helpers/globalDateFilters';
 
 enum GradeSummaryType {
   GradeSummary = 'GradeSummary',
@@ -26,14 +30,18 @@ export const GradeOverview = () => {
     GradeType | GradeSummaryType
   >(GradeType.Oral);
 
-  const defaultFilterDateRangeValue: DateRange = {
-    startDate: minStartDate,
-    endDate: maxEndDate,
-  };
+  const defaultFilterDateRangeValue: DateRange = getDateRangeFilter();
 
   const [filterDateRange, setFilterDateRange] = useState<DateRange>(
     defaultFilterDateRangeValue,
   );
+
+  // Maybe create a seperate DateRangeFilter COmponent who handles this shit
+  const handleDateRangeChange = (newDateRange: DateRange) => {
+    setDateRangeFilter(newDateRange);
+
+    setFilterDateRange(newDateRange);
+  };
 
   const {
     isLoading: isLoadingStudents,
@@ -62,7 +70,7 @@ export const GradeOverview = () => {
           defaultValue={defaultFilterDateRangeValue}
           maxEndDate={maxEndDate}
           minStartDate={minStartDate}
-          onDateRangeChange={setFilterDateRange}
+          onDateRangeChange={handleDateRangeChange}
         />
       </Box>
 

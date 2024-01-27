@@ -1,13 +1,15 @@
 import { Skeleton } from '@mui/material';
 import { FunctionComponent } from 'react';
-import { DataGrid, GridColDef } from '@mui/x-data-grid';
+import { DataGrid, GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
 
-import { useGradeSummaries } from '../../../hooks/queries/Performance/useGradeSummaries';
-import { DateRange } from '../../Common/Date/DateRangePicker';
-import { useCourse } from '../../../providers/CourseContext';
-import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
-import { Student } from '../../../types/my/student/student';
-import { getGradeWithSignByGradePoints } from '../../../helpers/gradeFormatter';
+import { useGradeSummaries } from '../../../../hooks/queries/Performance/useGradeSummaries';
+import { DateRange } from '../../../Common/Date/DateRangePicker';
+import { useCourse } from '../../../../providers/CourseContext';
+import { ContentLoadingError } from '../../../Common/Error/ContentLoadingError';
+import { Student } from '../../../../types/my/student/student';
+import { getGradeWithSignByGradePoints } from '../../../../helpers/gradeFormatter';
+
+import { StudentCell } from './StudentCell';
 
 type EndGradeGridProps = {
   filterDateRange: DateRange;
@@ -26,8 +28,8 @@ export const EndGradeGrid: FunctionComponent<EndGradeGridProps> = ({
     data: gradeSummaries,
   } = useGradeSummaries({
     courseId: currentCourse.id,
-    from: filterDateRange.startDate,
-    to: filterDateRange.endDate,
+    from: filterDateRange.from,
+    to: filterDateRange.to,
   });
 
   if (isErrorLoadingGradeSummaries) {
@@ -42,10 +44,15 @@ export const EndGradeGrid: FunctionComponent<EndGradeGridProps> = ({
 
   const columns: GridColDef[] = [
     {
-      field: 'name',
+      field: 'studentName',
       headerName: 'Name',
       sortable: true,
       minWidth: 200,
+      renderCell: (params: GridRenderCellParams<Student>) => {
+        return (
+          <StudentCell courseId={currentCourse.id} student={params.value} />
+        );
+      },
     },
     {
       field: 'endGradePoints',
@@ -78,7 +85,7 @@ export const EndGradeGrid: FunctionComponent<EndGradeGridProps> = ({
 
     return {
       id: x.id,
-      name: `${x.lastName}, ${x.firstName}`,
+      studentName: x,
       endGradePoints:
         gradeSummary?.endGradePoints &&
         getGradeWithSignByGradePoints(gradeSummary.endGradePoints),

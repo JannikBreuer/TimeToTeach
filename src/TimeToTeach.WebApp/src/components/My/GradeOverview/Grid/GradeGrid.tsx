@@ -1,5 +1,5 @@
 import { FunctionComponent, useEffect, useMemo, useState } from 'react';
-import { Button, Link, Skeleton, Tooltip } from '@mui/material';
+import { Button, Skeleton, Tooltip } from '@mui/material';
 import {
   DataGrid,
   GridCellParams,
@@ -9,25 +9,24 @@ import {
 } from '@mui/x-data-grid';
 import dayjs from 'dayjs';
 
-import { GradeType } from '../../../types/my/grade/gradeType';
-import { Student } from '../../../types/my/student/student';
-import { getGradeWithSignByGradePoints } from '../../../helpers/gradeFormatter';
-import { useDialog } from '../../../providers/DialogContext';
-import { useCourse } from '../../../providers/CourseContext';
-import { Grade } from '../../../types/my/grade/grade';
-import { useDeleteGrade } from '../../../hooks/mutation/Grade/useDeleteGrade';
-import { GridBoxWithCenteredContent } from '../../Common/Box/GridBoxWithCenteredContent';
-import { CalculatedGrade } from '../../../types/my/grade/calculatedGrade';
-import { useAverageGrades } from '../../../hooks/queries/Performance/useAverageGrades';
-import { usePerformancesByGradeType } from '../../../hooks/queries/Performance/usePerformancesByGradeType';
-import { DateRange } from '../../Common/Date/DateRangePicker';
-import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
-import { getStudentNameLabel } from '../../../helpers/studentHelper';
-import { routes } from '../../../routes';
+import { GradeType } from '../../../../types/my/grade/gradeType';
+import { Student } from '../../../../types/my/student/student';
+import { getGradeWithSignByGradePoints } from '../../../../helpers/gradeFormatter';
+import { useDialog } from '../../../../providers/DialogContext';
+import { useCourse } from '../../../../providers/CourseContext';
+import { Grade } from '../../../../types/my/grade/grade';
+import { useDeleteGrade } from '../../../../hooks/mutation/Grade/useDeleteGrade';
+import { GridBoxWithCenteredContent } from '../../../Common/Box/GridBoxWithCenteredContent';
+import { CalculatedGrade } from '../../../../types/my/grade/calculatedGrade';
+import { useAverageGrades } from '../../../../hooks/queries/Performance/useAverageGrades';
+import { usePerformancesByGradeType } from '../../../../hooks/queries/Performance/usePerformancesByGradeType';
+import { DateRange } from '../../../Common/Date/DateRangePicker';
+import { ContentLoadingError } from '../../../Common/Error/ContentLoadingError';
+import { GradePicker } from '../GradePicker';
+import { CreatePerformanceEntryDialog } from '../CreatePerformanceEntryDialog';
+import { GradeGridColumnHeader } from '../GradeGridColumnHeader';
 
-import { GradePicker } from './GradePicker';
-import { CreatePerformanceEntryDialog } from './CreatePerformanceEntryDialog';
-import { GradeGridColumnHeader } from './GradeGridColumnHeader';
+import { StudentCell } from './StudentCell';
 
 type GradeGridProps = {
   selectedGradeType: GradeType;
@@ -55,8 +54,8 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
   } = useAverageGrades({
     courseId: currentCourse.id,
     type: selectedGradeType,
-    from: filterDateRange.startDate,
-    to: filterDateRange.endDate,
+    from: filterDateRange.from,
+    to: filterDateRange.to,
   });
 
   const {
@@ -66,31 +65,18 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
   } = usePerformancesByGradeType({
     courseId: currentCourse.id,
     type: selectedGradeType,
+    from: filterDateRange.from,
+    to: filterDateRange.to,
   });
-
-  const filteredPerformances = useMemo(() => {
-    if (performances) {
-      return performances.filter(
-        (x) =>
-          dayjs(x.createdAtFilterDate).isSameOrBefore(
-            filterDateRange.endDate,
-            'day',
-          ) &&
-          dayjs(x.createdAtFilterDate).isSameOrAfter(
-            filterDateRange.startDate,
-            'day',
-          ),
-      );
-    }
-
-    return [];
-  }, [performances, filterDateRange.endDate, filterDateRange.startDate]);
 
   useEffect(() => {
     const gradeColumns: GridColDef[] = [];
 
+    if (!performances) {
+      return;
+    }
     // render existing entries
-    filteredPerformances.forEach((performanceEntry) => {
+    performances.forEach((performanceEntry) => {
       gradeColumns.unshift({
         field: performanceEntry.id,
         headerName: performanceEntry.displayName,
@@ -126,24 +112,15 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
       });
     });
 
-    // add default columns and existing entries
+    // add default columns
     setColumns([
       {
-        field: 'name',
+        field: 'studentName',
         headerName: 'Name',
         width: 130,
-        renderCell: (params: GridRenderCellParams<any, string>) => {
+        renderCell: (params: GridRenderCellParams<Student>) => {
           return (
-            <Link
-              href={`${routes.my.course.getAbsoluteStudentDetailUrl(
-                currentCourse.id,
-                params.id,
-              )}/${routes.my.course.studentDetail}`}
-              sx={{ color: 'primary.dark' }}
-              underline="always"
-            >
-              {params.value}
-            </Link>
+            <StudentCell courseId={currentCourse.id} student={params.value} />
           );
         },
       },
@@ -165,7 +142,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
       },
       ...gradeColumns,
     ]);
-  }, [filteredPerformances, existingStudents]);
+  }, [performances, existingStudents, currentCourse.id]);
 
   if (isLoadingAverageGrades || isLoadingPerformances) {
     return <Skeleton />;
@@ -176,9 +153,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
   }
 
   const getGradeFromStudent = (studentId: string, performanceId: string) => {
-    const performanceEntry = filteredPerformances.find(
-      (x) => x.id === performanceId,
-    );
+    const performanceEntry = performances.find((x) => x.id === performanceId);
 
     if (!performanceEntry) {
       throw new Error(
@@ -194,7 +169,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
   };
 
   const handleCellDoubleClick = (params: GridCellParams) => {
-    if (params.field === 'name' || params.field === 'avgGrade') {
+    if (params.field === 'studentName' || params.field === 'avgGrade') {
       return;
     }
 
@@ -226,9 +201,9 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
 
   const rows = existingStudents.map((student) => ({
     id: student.id,
-    name: getStudentNameLabel(student),
+    studentName: student,
     avgGrade: averageGrades?.find((x) => x.studentId == student.id),
-    ...filteredPerformances.reduce(
+    ...performances.reduce(
       (acc, performanceEntry) => ({
         ...acc,
         [performanceEntry.id]: getGradeFromStudent(
@@ -258,7 +233,12 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
       <DataGrid
         columns={columns}
         rows={rows}
-        slotProps={{ columnMenu: { gradeType: selectedGradeType } }}
+        slotProps={{
+          columnMenu: {
+            gradeType: selectedGradeType,
+            performances,
+          },
+        }}
         slots={{ columnMenu: GradeGridColumnHeader }}
         sx={{ mt: 2 }}
         autoHeight

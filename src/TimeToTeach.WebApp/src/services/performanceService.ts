@@ -6,10 +6,17 @@ import { Performance } from '../types/my/grade/performance';
 import { GradeSummary } from '../types/my/grade/gradeSummary';
 import { GradeType } from '../types/my/grade/gradeType';
 
-export function getPerformancesByGradeType(courseId: string, type: GradeType) {
+export function getPerformancesByGradeType(
+  courseId: string,
+  type: GradeType,
+  from: Dayjs,
+  to: Dayjs,
+) {
   return httpClient.get<Performance[]>(getPerformanceBaseUrl(courseId), {
     params: {
       type,
+      from: from.formatDateOnly(),
+      to: to.formatDateOnly(),
     },
   });
 }
@@ -18,12 +25,16 @@ export function getPerformancesByGradeTypeAndStudent(
   courseId: string,
   studentId: string,
   type: GradeType,
+  from: Dayjs,
+  to: Dayjs,
 ) {
   return httpClient.get<Performance[]>(
     `${getPerformanceBaseUrl(courseId)}/student/${studentId}`,
     {
       params: {
         type,
+        from: from.formatDateOnly(),
+        to: to.formatDateOnly(),
       },
     },
   );

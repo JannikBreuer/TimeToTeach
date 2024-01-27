@@ -200,7 +200,7 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
     errorLoadingDueHomeworks
   ) {
     return (
-      // This doesn't work quite good, since we are not replacing any root content --> Find a better way
+      // Todo: This doesn't work quite good, since we are not replacing any root content --> Find a better way
       <ContentLoadingError errorMessage="Something went wrong while loading the course book entry" />
     );
   }

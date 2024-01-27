@@ -29,7 +29,7 @@ public class PerformanceController : ApiControllerBase
         [FromQuery] GetPerformancesRequest request)
     {
         var performances =
-            await this.performanceService.GetListWithGradesByTypeAsync(courseId, this.TeacherUser.Id, request.Type);
+            await this.performanceService.GetListWithGradesByTypeAsync(courseId, this.TeacherUser.Id, request.From, request.To, request.Type);
 
         return this.Ok(this.mapper.Map<List<PerformanceDto>>(performances));
     }
@@ -40,7 +40,7 @@ public class PerformanceController : ApiControllerBase
         int studentId, [FromQuery] GetPerformancesRequest request)
     {
         var performances =
-            await this.performanceService.GetListWithGradesByTypeAndStudentAsync(courseId, studentId, this.TeacherUser.Id, request.Type);
+            await this.performanceService.GetListWithGradesByTypeAndStudentAsync(courseId, studentId, this.TeacherUser.Id, request.From, request.To, request.Type);
 
         return this.Ok(this.mapper.Map<List<PerformanceDto>>(performances));
     }
@@ -67,7 +67,7 @@ public class PerformanceController : ApiControllerBase
 
     [HttpGet("summaries")]
     public async Task<ActionResult> GetGradeSummaries([ModelBinder(typeof(ShortIdModelBinder))] int courseId,
-        [FromQuery] GetGradeSummaryRequest request)
+        [FromQuery] GetGradeSummariesRequest request)
     {
         var result =
             await this.performanceService.GetGradeSummaries(this.TeacherUser.Id, courseId, request.From, request.To);

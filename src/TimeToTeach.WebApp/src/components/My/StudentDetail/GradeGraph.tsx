@@ -30,6 +30,7 @@ import {
   getGradeWithSignByGradePoints,
   gradeMapping,
 } from '../../../helpers/gradeFormatter';
+import { DateRange } from '../../Common/Date/DateRangePicker';
 
 // Not sure if this should be part of the backend
 function calculateAverageGrades(
@@ -77,11 +78,13 @@ function calculateAverageGrades(
 type GradeGraphProps = {
   courseId: string;
   studentId: string;
+  filterDateRange: DateRange;
 };
 
 export const GradeGraph: FunctionComponent<GradeGraphProps> = ({
   courseId,
   studentId,
+  filterDateRange,
 }) => {
   const [gradeGraphType, setGradeGraphType] = useState<GradeType>(
     GradeType.Written,
@@ -99,6 +102,8 @@ export const GradeGraph: FunctionComponent<GradeGraphProps> = ({
     courseId,
     type: gradeGraphType,
     studentId,
+    from: filterDateRange.from,
+    to: filterDateRange.to,
   });
 
   if (isErrorLoadingPerformances) {

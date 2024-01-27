@@ -1,5 +1,5 @@
 export enum StudentAttendanceStatus {
-  Present,
-  AbsentExcused,
-  AbsentUnexcused,
+  Present = 'Present',
+  AbsentExcused = 'AbsentExcused',
+  AbsentUnexcused = 'AbsentUnexcused',
 }

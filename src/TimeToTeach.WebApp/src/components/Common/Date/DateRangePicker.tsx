@@ -5,8 +5,8 @@ import { Dayjs } from 'dayjs';
 import { DatePicker } from '../Picker/DatePicker';
 
 export type DateRange = {
-  startDate: Dayjs;
-  endDate: Dayjs;
+  from: Dayjs;
+  to: Dayjs;
 };
 
 type DateRangePickerProps = {
@@ -34,14 +34,14 @@ export const DateRangePicker: FunctionComponent<DateRangePickerProps> = ({
   minStartDate,
   outerBoxSx,
 }) => {
-  const [startDate, setStartDate] = useState<Dayjs>(defaultValue.startDate);
-  const [endDate, setEndDate] = useState<Dayjs>(defaultValue.endDate);
+  const [startDate, setStartDate] = useState<Dayjs>(defaultValue.from);
+  const [endDate, setEndDate] = useState<Dayjs>(defaultValue.to);
 
   const handleStartDateChange = (date: Dayjs | null) => {
     if (date) {
       setStartDate(date);
 
-      onDateRangeChange({ startDate: date, endDate });
+      onDateRangeChange({ from: date, to: endDate });
     }
   };
 
@@ -49,7 +49,7 @@ export const DateRangePicker: FunctionComponent<DateRangePickerProps> = ({
     if (date) {
       setEndDate(date);
 
-      onDateRangeChange({ startDate, endDate: date });
+      onDateRangeChange({ from: startDate, to: date });
     }
   };
 

@@ -1,4 +1,3 @@
-import { Dayjs } from 'dayjs';
 import { FunctionComponent } from 'react';
 import {
   Paper,
@@ -15,22 +14,27 @@ import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
 import { StudentAttendanceStatus } from '../../../types/my/student/studentAttendanceStatus';
 import { getEnumKeys } from '../../../helpers/enumHelper';
 import { CenteredTextTableCell } from '../../Common/Table/CenteredTextTableCell';
+import { DateRange } from '../../Common/Date/DateRangePicker';
 
 type StudentAttendanceStatisticProps = {
-  from: Dayjs;
-  to: Dayjs;
+  filterDateRange: DateRange;
   studentId: string;
   courseId: string;
 };
 
 export const StudentAttendanceStatistic: FunctionComponent<
   StudentAttendanceStatisticProps
-> = ({ from, to, studentId, courseId }) => {
+> = ({ filterDateRange, studentId, courseId }) => {
   const {
     isError: isErrorLoadingStudentAttendanceStatistic,
     isLoading: isLoadingStudentAttendanceStatistic,
     data: studentAttendanceStatistic,
-  } = useStudentAttendanceStatistic(courseId, studentId, from, to);
+  } = useStudentAttendanceStatistic(
+    courseId,
+    studentId,
+    filterDateRange.from,
+    filterDateRange.to,
+  );
 
   if (isErrorLoadingStudentAttendanceStatistic) {
     return (
