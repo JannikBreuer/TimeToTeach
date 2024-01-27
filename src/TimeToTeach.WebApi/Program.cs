@@ -33,11 +33,11 @@ builder.Services.ConfigureOptions<ConfigureJsonOptions>();
 
 builder.Services.AddSingleton(shortIdsEncoder);
 
-var connectionString = builder.Configuration.GetConnectionString("TimeToLearn");
+var connectionString = builder.Configuration.GetConnectionString("Database");
 
 if (connectionString == null)
 {
-    throw new ConfigKeyNotFoundException("ConnectionStrings.TimeToLearn");
+    throw new ConfigKeyNotFoundException("ConnectionStrings.Database");
 }
 
 builder.Services.AddInfrastructureServices(connectionString);
