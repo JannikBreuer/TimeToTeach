@@ -33,6 +33,12 @@ builder.Services.ConfigureOptions<ConfigureJsonOptions>();
 
 builder.Services.AddSingleton(shortIdsEncoder);
 
+builder.Services.AddSpaStaticFiles(
+    config =>
+    {
+        config.RootPath = "webApp/build";
+    });
+
 var connectionString = builder.Configuration.GetConnectionString("Database");
 
 if (connectionString == null)
@@ -79,7 +85,6 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.Run();
 
 app.UseStaticFiles();
 
@@ -119,3 +124,5 @@ app.UseSpa(
             }
         };
     });
+
+app.Run();
