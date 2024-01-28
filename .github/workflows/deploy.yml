@@ -36,12 +36,12 @@ jobs:
         run: |
           cd src/TimeToTeach.WebApp
           npm install
-          npm run build
+          npm run build:prod
       
       - name: Copy web app build folder
         run: |
           cd src/TimeToTeach.WebApp
-          cp -r src/TimeToTeach.WebApp/build {{env.DOTNET_ROOT}}/webApp/build
+          cp -r build {{env.DOTNET_ROOT}}/webApp/build
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v3
