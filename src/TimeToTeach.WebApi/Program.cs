@@ -36,7 +36,7 @@ builder.Services.AddSingleton(shortIdsEncoder);
 builder.Services.AddSpaStaticFiles(
     config =>
     {
-        config.RootPath = "webApp/build";
+        config.RootPath = "build";
     });
 
 var connectionString = builder.Configuration.GetConnectionString("Database");
@@ -106,7 +106,7 @@ app.UseSpaStaticFiles(new StaticFileOptions
 app.UseSpa(
     spa =>
     {
-        spa.Options.SourcePath = "webApp/build";
+        spa.Options.SourcePath = "build";
 
         // Avoid caching the index.html since it would reference old javascript files and images after deployments
         spa.Options.DefaultPageStaticFileOptions = new StaticFileOptions
