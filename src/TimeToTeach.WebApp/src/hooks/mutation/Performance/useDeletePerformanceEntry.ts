@@ -3,6 +3,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as performanceService from '../../../services/performanceService';
 import { Performance } from '../../../types/my/grade/performance';
 import { GradeType } from '../../../types/my/grade/gradeType';
+import { getDateRangeFilter } from '../../../helpers/globalDateFilters';
+import { invalidatePerformancesByGradeType } from '../../queries/Performance/performanceQueryInvalidation';
 
 export type DeletePerformanceProps = {
   performanceId: string;
@@ -35,12 +37,16 @@ export const useDeletePerformanceEntry = (
         props.onSuccessCallback();
       }
 
+      const rangeFilter = getDateRangeFilter();
+
       queryClient.setQueryData<Performance[]>(
         [
           'performancesByGradeType',
           {
             courseId: request.courseId,
             type: request.gradeType,
+            from: rangeFilter.from.formatDateOnly(),
+            to: rangeFilter.to.formatDateOnly(),
           },
         ],
         (oldData) => {
@@ -60,6 +66,12 @@ export const useDeletePerformanceEntry = (
             type: request.gradeType,
           },
         ],
+      });
+
+      invalidatePerformancesByGradeType({
+        queryClient,
+        courseId: request.courseId,
+        gradeType: request.gradeType,
       });
     },
   });

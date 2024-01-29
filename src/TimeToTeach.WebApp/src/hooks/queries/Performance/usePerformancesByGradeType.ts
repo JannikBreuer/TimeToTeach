@@ -12,7 +12,7 @@ export type UsePerformancesProps = {
   to: Dayjs;
 };
 
-type GetPerformancesKey = [
+export type GetPerformancesKey = [
   key: string,
   deps: {
     courseId: string;

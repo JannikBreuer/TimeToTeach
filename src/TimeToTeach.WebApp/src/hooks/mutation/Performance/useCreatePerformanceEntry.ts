@@ -2,6 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import * as performanceService from '../../../services/performanceService';
 import { Performance } from '../../../types/my/grade/performance';
+import { invalidatePerformancesByGradeType } from '../../queries/Performance/performanceQueryInvalidation';
+import { getDateRangeFilter } from '../../../helpers/globalDateFilters';
 
 import { CreateOrUpdatePerformanceEntryProps } from './CreateOrUpdatePerformanceEntryProps';
 
@@ -32,12 +34,16 @@ export const useCreatePerformanceEntry = (props?: useCreateGradeEntryProps) => {
         props.onSuccessCallback();
       }
 
+      const rangeFilter = getDateRangeFilter();
+
       queryClient.setQueryData<Performance[]>(
         [
           'performancesByGradeType',
           {
             courseId: request.courseId,
             type: request.type,
+            from: rangeFilter.from.formatDateOnly(),
+            to: rangeFilter.to.formatDateOnly(),
           },
         ],
         (oldData) => {
@@ -57,6 +63,12 @@ export const useCreatePerformanceEntry = (props?: useCreateGradeEntryProps) => {
             type: request.type,
           },
         ],
+      });
+
+      invalidatePerformancesByGradeType({
+        queryClient,
+        courseId: request.courseId,
+        gradeType: request.type,
       });
     },
   });

@@ -3,6 +3,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as gradeApi from '../../../services/gradeService';
 import { GradeType } from '../../../types/my/grade/gradeType';
 import { Performance } from '../../../types/my/grade/performance';
+import { getDateRangeFilter } from '../../../helpers/globalDateFilters';
+import { invalidatePerformanceQueries } from '../../queries/Performance/performanceQueryInvalidation';
 
 export type DeleteGradeProps = {
   gradeId: string;
@@ -30,13 +32,23 @@ export const useDeleteGrade = () => {
   return useMutation<unknown, unknown, DeleteGradeProps>({
     mutationFn: deleteGrade,
     onSuccess: (_, request) => {
-      // We have to use setQueriesData instead of setQueryData because we do not have all query keys available
-      queryClient.setQueriesData<Performance[]>(
+      invalidatePerformanceQueries({
+        courseId: request.relatedCourseId,
+        gradeType: request.gradeType,
+        queryClient,
+        relatedStudentId: request.relatedStudentId,
+      });
+
+      const rangeFilter = getDateRangeFilter();
+
+      queryClient.setQueryData<Performance[]>(
         [
           'performancesByGradeType',
           {
             courseId: request.relatedCourseId,
             type: request.gradeType,
+            from: rangeFilter.from.formatDateOnly(),
+            to: rangeFilter.to.formatDateOnly(),
           },
         ],
         (oldData) => {
@@ -64,17 +76,6 @@ export const useDeleteGrade = () => {
           );
         },
       );
-
-      queryClient.invalidateQueries({
-        queryKey: [
-          'performancesByGradeTypeAndStudent',
-          {
-            courseId: request.relatedCourseId,
-            type: request.gradeType,
-            studentId: request.relatedStudentId,
-          },
-        ],
-      });
     },
   });
 };

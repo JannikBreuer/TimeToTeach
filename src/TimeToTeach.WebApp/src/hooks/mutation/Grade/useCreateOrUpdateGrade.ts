@@ -4,6 +4,8 @@ import { GradeType } from '../../../types/my/grade/gradeType';
 import * as gradeApi from '../../../services/gradeService';
 import { Grade } from '../../../types/my/grade/grade';
 import { Performance } from '../../../types/my/grade/performance';
+import { getDateRangeFilter } from '../../../helpers/globalDateFilters';
+import { invalidatePerformanceQueries } from '../../queries/Performance/performanceQueryInvalidation';
 
 export type CreateGradeProps = {
   relatedCourseId: string;
@@ -24,53 +26,23 @@ export const useCreateOrUpdateGrade = () => {
   return useMutation<Grade, string, CreateGradeProps>({
     mutationFn: createOrUpdateGrade,
     onSuccess: (newGrade, request) => {
-      queryClient.invalidateQueries({
-        queryKey: [
-          'averageGrades',
-          {
-            courseId: request.relatedCourseId,
-            type: request.gradeType,
-          },
-        ],
+      invalidatePerformanceQueries({
+        courseId: request.relatedCourseId,
+        gradeType: request.gradeType,
+        queryClient,
+        relatedStudentId: request.relatedStudentId,
       });
 
-      queryClient.invalidateQueries({
-        queryKey: [
-          'gradeSummaries',
-          {
-            courseId: request.relatedCourseId,
-          },
-        ],
-      });
+      const rangeFilter = getDateRangeFilter();
 
-      queryClient.invalidateQueries({
-        queryKey: [
-          'gradeSummary',
-          {
-            courseId: request.relatedCourseId,
-            studentId: request.relatedStudentId,
-          },
-        ],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: [
-          'performancesByGradeTypeAndStudent',
-          {
-            courseId: request.relatedCourseId,
-            type: request.gradeType,
-            studentId: request.relatedStudentId,
-          },
-        ],
-      });
-
-      // We have to use setQueriesData instead of setQueryData because we do not have all query keys available
-      queryClient.setQueriesData<Performance[]>(
+      queryClient.setQueryData<Performance[]>(
         [
           'performancesByGradeType',
           {
             courseId: request.relatedCourseId,
             type: request.gradeType,
+            from: rangeFilter.from.formatDateOnly(),
+            to: rangeFilter.to.formatDateOnly(),
           },
         ],
         (oldData) => {
