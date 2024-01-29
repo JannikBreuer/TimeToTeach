@@ -43,7 +43,10 @@ export const usePerformancesByGradeType = (props: UsePerformancesProps) => {
     [
       'performancesByGradeType',
       {
-        ...props,
+        courseId: props.courseId,
+        type: props.type,
+        from: props.from,
+        to: props.to,
       },
     ],
     fetchPerformances,
