@@ -19,8 +19,8 @@ type GetPerformancesKey = [
     courseId: string;
     type: GradeType;
     studentId: string;
-    from: Dayjs;
-    to: Dayjs;
+    from: string;
+    to: string;
   },
 ];
 
@@ -52,8 +52,8 @@ export const UsePerformancesByGradeTypeAndStudent = (
         courseId: props.courseId,
         type: props.type,
         studentId: props.studentId,
-        from: props.from,
-        to: props.to,
+        from: props.from.formatDateOnly(),
+        to: props.to.formatDateOnly(),
       },
     ],
     fetchPerformances,

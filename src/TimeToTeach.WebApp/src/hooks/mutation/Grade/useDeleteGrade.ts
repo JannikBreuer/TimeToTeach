@@ -30,7 +30,8 @@ export const useDeleteGrade = () => {
   return useMutation<unknown, unknown, DeleteGradeProps>({
     mutationFn: deleteGrade,
     onSuccess: (_, request) => {
-      queryClient.setQueryData<Performance[]>(
+      // We have to use setQueriesData instead of setQueryData because we do not have all query keys available
+      queryClient.setQueriesData<Performance[]>(
         [
           'performancesByGradeType',
           {
@@ -43,7 +44,24 @@ export const useDeleteGrade = () => {
             return;
           }
 
-          return oldData.filter((x) => x.id !== request.gradeId);
+          const performanceToUpdate = oldData.filter(
+            (x) => x.id == request.relatedPerformanceId,
+          )[0];
+
+          // https://github.com/TanStack/query/issues/1535
+          const updatedPerformanceEntry = {
+            ...performanceToUpdate,
+            grades: performanceToUpdate.grades.filter(
+              (x) => x.id != request.gradeId,
+            ),
+          };
+
+          return [
+            ...oldData.filter((x) => x.id != request.relatedPerformanceId),
+            updatedPerformanceEntry,
+          ].sort((a, b) =>
+            a.createdAtFilterDate.isAfter(b.createdAtFilterDate) ? 1 : -1,
+          );
         },
       );
 

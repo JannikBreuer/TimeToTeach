@@ -8,8 +8,8 @@ import { DateCalendar } from '@mui/x-date-pickers';
 import { useNavigate } from 'react-router-dom';
 
 import { DateProvider } from '../Date/DateProvider';
-import { routes } from '../../../routes';
 import { useCourse } from '../../../providers/CourseContext';
+import { routes } from '../../../routes';
 
 import { useScheduler } from './SchedulerContext';
 

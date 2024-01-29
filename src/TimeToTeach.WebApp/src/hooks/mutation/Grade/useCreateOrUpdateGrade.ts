@@ -64,7 +64,8 @@ export const useCreateOrUpdateGrade = () => {
         ],
       });
 
-      queryClient.setQueryData<Performance[]>(
+      // We have to use setQueriesData instead of setQueryData because we do not have all query keys available
+      queryClient.setQueriesData<Performance[]>(
         [
           'performancesByGradeType',
           {

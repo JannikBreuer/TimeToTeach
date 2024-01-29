@@ -4,9 +4,9 @@ import RemoveIcon from '@mui/icons-material/Remove';
 import Tooltip from '@mui/material/Tooltip/Tooltip';
 
 import { useDialog } from '../../../providers/DialogContext';
-import { routes } from '../../../routes';
 import { LinkBehavior } from '../../Common/Links/LinkBehavior';
 import { Course } from '../../../types/my/course/course';
+import { routes } from '../../../routes';
 
 import { DeleteCourseDialog } from './Dialogs/DeleteCourseDialog';
 

@@ -9,7 +9,7 @@ import {
 // todo: Find a better way of providing a base url via env files or so.
 export const httpClient = axios.create({
   withCredentials: true,
-  baseURL: '/api',
+  baseURL: 'https://localhost:44320/api',
   timeout: 10000,
 });
 
