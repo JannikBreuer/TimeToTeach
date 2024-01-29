@@ -7,7 +7,7 @@ import { Performance } from '../../../types/my/grade/performance';
 import { getDateRangeFilter } from '../../../helpers/globalDateFilters';
 import { invalidatePerformanceQueries } from '../../queries/Performance/performanceQueryInvalidation';
 
-export type CreateGradeProps = {
+export type CreateOrUpdateGradeProps = {
   relatedCourseId: string;
   gradeType: GradeType;
   gradePoints: number;
@@ -16,14 +16,14 @@ export type CreateGradeProps = {
   comment: string;
 };
 
-const createOrUpdateGrade = async (createGradeRequest: CreateGradeProps) => {
-  return (await gradeApi.createOrUpdateGrade(createGradeRequest)).data;
+const createOrUpdateGrade = async (request: CreateOrUpdateGradeProps) => {
+  return (await gradeApi.createOrUpdateGrade(request)).data;
 };
 
 export const useCreateOrUpdateGrade = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<Grade, string, CreateGradeProps>({
+  return useMutation<Grade, string, CreateOrUpdateGradeProps>({
     mutationFn: createOrUpdateGrade,
     onSuccess: (newGrade, request) => {
       invalidatePerformanceQueries({

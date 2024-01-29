@@ -6,10 +6,9 @@ import {
   NOTIFICATION_TYPE,
 } from './providers/NotificationContext';
 
-// todo: Find a better way of providing a base url via env files or so.
 export const httpClient = axios.create({
   withCredentials: true,
-  baseURL: 'https://localhost:44320/api',
+  baseURL: '/api',
   timeout: 10000,
 });
 

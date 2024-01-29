@@ -17,6 +17,7 @@ import {
 import { Student } from '../../../types/my/student/student';
 import { getStudentNameLabel } from '../../../helpers/studentHelper';
 import { CourseBookEntry } from '../../../types/my/courseBook/courseBookEntry';
+import { getHomeworkStatusDisplayText } from '../../../enum/enumDisplayText';
 
 type DueHomeworkItemProps = {
   dueHomework: DueHomework;
@@ -76,6 +77,7 @@ const DueHomeworkItem: FunctionComponent<DueHomeworkItemProps> = ({
           availableOptionEnum={HomeWorkStatus}
           displayTextLabel="Students"
           filterTextLabel="Student filter"
+          getEnumDisplayLabel={getHomeworkStatusDisplayText}
           handleChange={(changedValue: string, id: string) =>
             handleDueItemChange(changedValue, id)
           }

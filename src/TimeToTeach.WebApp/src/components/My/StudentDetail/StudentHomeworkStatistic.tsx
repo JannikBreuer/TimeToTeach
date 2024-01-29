@@ -11,10 +11,11 @@ import { FunctionComponent } from 'react';
 
 import { useStudentHomeworkStatistic } from '../../../hooks/queries/Homework/useStudentHomeworkStatistic';
 import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
-import { getEnumKeys } from '../../../helpers/enumHelper';
+import { getEnumKeys, getValueByKey } from '../../../helpers/enumHelper';
 import { HomeWorkStatus } from '../../../types/my/homework/homeWorkStatus';
 import { CenteredTextTableCell } from '../../Common/Table/CenteredTextTableCell';
 import { DateRange } from '../../Common/Date/DateRangePicker';
+import { getHomeworkStatusDisplayText } from '../../../enum/enumDisplayText';
 
 type HomeworkStatisticProps = {
   filterDateRange: DateRange;
@@ -57,7 +58,12 @@ export const StudentHomeworkStatistic: FunctionComponent<
         <TableHead>
           <TableRow>
             {homeworkStatusKeys.map((x) => (
-              <CenteredTextTableCell key={x} textContent={x} />
+              <CenteredTextTableCell
+                key={x}
+                textContent={getHomeworkStatusDisplayText(
+                  HomeWorkStatus[x as keyof typeof HomeWorkStatus],
+                )}
+              />
             ))}
           </TableRow>
         </TableHead>

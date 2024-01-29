@@ -1,4 +1,4 @@
-import { MenuItem } from '@mui/material';
+import { Badge, MenuItem } from '@mui/material';
 import { Dayjs } from 'dayjs';
 
 import { CourseSchedule } from '../../../types/my/schedule/schedule';
@@ -17,10 +17,12 @@ export function StyledSchoolHourMenuItem(
       return (
         <MenuItem
           key={`${hour}-menu-item`}
-          sx={{ backgroundColor: 'primary.main' }}
+          sx={{ color: 'primary.main' }}
           value={hour}
         >
-          {hour}
+          <Badge color="secondary" variant="dot">
+            {hour}
+          </Badge>
         </MenuItem>
       );
     }

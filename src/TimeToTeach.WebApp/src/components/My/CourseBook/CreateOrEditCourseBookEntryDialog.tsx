@@ -25,6 +25,7 @@ import { CourseBookEntry } from '../../../types/my/courseBook/courseBookEntry';
 import { useDueHomeworks } from '../../../hooks/queries/CourseBookEntry/useDueHomeworks';
 import { useDeleteCourseBookEntry } from '../../../hooks/mutation/CourseBookEntry/useDeleteCourseBookEntry';
 import { StudentAttendanceStatus } from '../../../types/my/student/studentAttendanceStatus';
+import { getEnumKeyByValue } from '../../../helpers/enumHelper';
 
 import { DueHomeworkItemsSection } from './DueHomeworkItemsSection';
 import { StudentAttendancesSection } from './StudentAttendanceSection';
@@ -222,7 +223,10 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
     // init student attendances if it is a new coursebookentry
     handleUpdateCourseBookEntry({
       studentAttendances: students.map((x) => {
-        return { studentId: x.id, status: StudentAttendanceStatus.Present };
+        return {
+          studentId: x.id,
+          status: StudentAttendanceStatus.Present,
+        };
       }),
     });
   }
@@ -300,6 +304,7 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
           handleUpdateCourseBookEntry={handleUpdateCourseBookEntry}
           newPlannedHomeworks={updatedCourseBookEntry.newPlannedHomeworks}
           plannedHomeworks={updatedCourseBookEntry.plannedHomeworks}
+          selectedCourseBookEntryDay={day}
         />
         <Divider />
       </Stack>

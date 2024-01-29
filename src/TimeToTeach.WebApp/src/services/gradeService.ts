@@ -1,8 +1,8 @@
-import { CreateGradeProps } from '../hooks/mutation/Grade/useCreateOrUpdateGrade';
+import { CreateOrUpdateGradeProps } from '../hooks/mutation/Grade/useCreateOrUpdateGrade';
 import { httpClient } from '../httpClient';
 
 export function createOrUpdateGrade(
-  createOrUpdateGradeRequest: CreateGradeProps,
+  createOrUpdateGradeRequest: CreateOrUpdateGradeProps,
 ) {
   return httpClient.put(
     getGradeBaseUrl(

@@ -9,6 +9,7 @@ import {
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { FunctionComponent, useCallback } from 'react';
+import { Dayjs } from 'dayjs';
 
 import { PlannedHomework } from '../../../types/my/homework/plannedHomework';
 import { useActiveSchedule } from '../../../hooks/queries/Schedule/useActiveSchedule';
@@ -26,6 +27,7 @@ type PlannedHomeworksSectionProps = {
     updatedEntry: Partial<CourseBookEntry>,
     prevEntry?: CourseBookEntry,
   ) => void;
+  selectedCourseBookEntryDay: Dayjs;
 };
 
 export const PlannedHomeworksSection: FunctionComponent<
@@ -35,6 +37,7 @@ export const PlannedHomeworksSection: FunctionComponent<
   newPlannedHomeworks,
   courseId,
   handleUpdateCourseBookEntry,
+  selectedCourseBookEntryDay,
 }) => {
   const {
     isLoading: isLoadingActiveSchedule,
@@ -135,6 +138,7 @@ export const PlannedHomeworksSection: FunctionComponent<
               handlePlannedHomeworkChanged={handlePlannedHomeworksChange}
               handlePlannedHomeworkDelete={handlePlannedHomeworkDelete}
               plannedHomework={plannedHomework}
+              selectedCourseBookEntryDay={selectedCourseBookEntryDay}
             />
           ))}
           {newPlannedHomeworks?.map((newPlannedHomework) => (
@@ -144,11 +148,13 @@ export const PlannedHomeworksSection: FunctionComponent<
               handlePlannedHomeworkChanged={handleNewPlannedHomeworksChange}
               handlePlannedHomeworkDelete={handleNewPlannedHomeworkDelete}
               plannedHomework={newPlannedHomework}
+              selectedCourseBookEntryDay={selectedCourseBookEntryDay}
             />
           ))}
           <Divider />
           <NewPlannedHomeworkEntry
             activeSchedule={activeSchedule}
+            selectedCourseBookEntryDay={selectedCourseBookEntryDay}
             onSubmit={handleAddNewPlannedHomework}
           />
         </Stack>

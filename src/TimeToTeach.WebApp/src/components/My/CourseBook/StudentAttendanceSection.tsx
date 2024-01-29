@@ -18,6 +18,7 @@ import {
   ToggleListItem,
 } from '../../Common/Lists/RadioGroupList';
 import { StudentAttendanceStatus } from '../../../types/my/student/studentAttendanceStatus';
+import { getStudentAttendanceStatusDisplayText } from '../../../enum/enumDisplayText';
 
 type StudentAttendancesSectionProps = {
   studentAttendances: StudentAttendance[];
@@ -91,6 +92,7 @@ export const StudentAttendancesSection: FunctionComponent<
               availableOptionEnum={StudentAttendanceStatus}
               displayTextLabel="Students"
               filterTextLabel="Student filter"
+              getEnumDisplayLabel={getStudentAttendanceStatusDisplayText}
               handleChange={function (changedValue: string, id: string): void {
                 onStudentAttendanceListChanged(changedValue, id);
               }}

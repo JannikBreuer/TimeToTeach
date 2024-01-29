@@ -20,6 +20,7 @@ import { StyledSchoolHourMenuItem } from './StyledSchoolHourMenuItem';
 import { StyledDay } from './StyledDaySelection';
 
 type PlannedHomeworkProps = {
+  selectedCourseBookEntryDay: Dayjs;
   plannedHomework: PlannedHomework;
   activeSchedule: CourseSchedule;
   handlePlannedHomeworkChanged: (plannedHomework: PlannedHomework) => void;
@@ -28,6 +29,7 @@ type PlannedHomeworkProps = {
 
 export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
   plannedHomework,
+  selectedCourseBookEntryDay,
   activeSchedule,
   handlePlannedHomeworkChanged,
   handlePlannedHomeworkDelete,
@@ -76,6 +78,9 @@ export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
     <Box>
       <Stack direction="row" spacing={0.5}>
         <DatePicker
+          shouldDisableDate={(date) =>
+            date.isBefore(selectedCourseBookEntryDay)
+          }
           slotProps={{
             day: {
               highlightedWeekDays,

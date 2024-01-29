@@ -18,17 +18,19 @@ export function StyledDay(
     !outsideCurrentMonth &&
     highlightedWeekDays.indexOf(day.getDayOfWeek()) >= 0;
 
-  return (
-    <Badge
-      key={props.day.toString()}
-      badgeContent={isHighlighted ? '🌚' : undefined}
-      overlap="circular"
-    >
+  return isHighlighted ? (
+    <Badge color="secondary" variant="dot">
       <PickersDay
         {...other}
         day={day}
         outsideCurrentMonth={outsideCurrentMonth}
       />
     </Badge>
+  ) : (
+    <PickersDay
+      {...other}
+      day={day}
+      outsideCurrentMonth={outsideCurrentMonth}
+    />
   );
 }

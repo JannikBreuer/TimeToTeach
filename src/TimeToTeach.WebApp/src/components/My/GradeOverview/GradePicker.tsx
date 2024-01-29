@@ -8,7 +8,7 @@ import {
   TextField,
 } from '@mui/material';
 import { FunctionComponent, useState } from 'react';
-import { grey, red } from '@mui/material/colors';
+import { grey } from '@mui/material/colors';
 import { Cancel } from '@mui/icons-material';
 import { useForm } from 'react-hook-form';
 
@@ -16,6 +16,7 @@ import { useCreateOrUpdateGrade } from '../../../hooks/mutation/Grade/useCreateO
 import { GradeType } from '../../../types/my/grade/gradeType';
 import { useDialog } from '../../../providers/DialogContext';
 import { getGradePointsByGradeWithSign } from '../../../helpers/gradeFormatter';
+import { useDeleteGrade } from '../../../hooks/mutation/Grade/useDeleteGrade';
 
 type SelectedGrade = {
   relatedPerformanceId: string;
@@ -40,6 +41,10 @@ export const GradePicker: FunctionComponent<GradePickerProps> = ({
 }) => {
   const { closeDialog } = useDialog();
 
+  const { mutate: deleteGrade } = useDeleteGrade({
+    onSuccessCallback: () => closeDialog(),
+  });
+
   const { register, handleSubmit } = useForm<UpdateGradeCommentProps>();
 
   const [selectedGradeWithSign, setSelectedGradeWithSign] = useState<
@@ -47,6 +52,16 @@ export const GradePicker: FunctionComponent<GradePickerProps> = ({
   >(selectedGrade.currentGradeWithSign);
 
   const { mutate: createOrUpdateGrade } = useCreateOrUpdateGrade();
+
+  const handleDeleteGrade = () => {
+    deleteGrade({
+      relatedCourseId: selectedGrade.relatedCourseId,
+      gradeId: selectedGrade.gradeId!,
+      relatedPerformanceId: selectedGrade.relatedPerformanceId,
+      gradeType: selectedGrade.gradeType,
+      relatedStudentId: selectedGrade.relatedStudentId,
+    });
+  };
 
   const onSubmit = handleSubmit((data: UpdateGradeCommentProps) => {
     if (selectedGradeWithSign === null) {
@@ -138,7 +153,7 @@ export const GradePicker: FunctionComponent<GradePickerProps> = ({
             justifyContent: 'center',
           }}
         >
-          <IconButton sx={{ mr: 1, color: red[300] }} onClick={closeDialog}>
+          <IconButton color="error" sx={{ mr: 1 }} onClick={closeDialog}>
             <Cancel />
           </IconButton>
         </Box>
@@ -147,7 +162,7 @@ export const GradePicker: FunctionComponent<GradePickerProps> = ({
         <Box sx={{ display: 'grid', gridTemplateColumns, gap: 1 }}>
           {buttons}
         </Box>
-        <Box component="form" sx={{ textAlign: 'right' }}>
+        <Box>
           <TextField
             {...register('newComment')}
             defaultValue={selectedGrade.gradeComment}
@@ -157,14 +172,25 @@ export const GradePicker: FunctionComponent<GradePickerProps> = ({
             fullWidth
             multiline
           />
-          <Button
-            disabled={selectedGradeWithSign === null}
-            type="submit"
-            variant="contained"
-            onClick={onSubmit}
-          >
-            Save
-          </Button>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button
+              color="error"
+              disabled={!selectedGrade.gradeId}
+              type="submit"
+              variant="contained"
+              onClick={handleDeleteGrade}
+            >
+              Delete
+            </Button>
+            <Button
+              disabled={selectedGradeWithSign === null}
+              type="submit"
+              variant="contained"
+              onClick={onSubmit}
+            >
+              Save
+            </Button>
+          </Box>
         </Box>
       </Box>
     </Dialog>

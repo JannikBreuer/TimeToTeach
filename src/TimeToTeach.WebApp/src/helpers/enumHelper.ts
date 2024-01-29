@@ -1,6 +1,6 @@
 export type EnumObject = { [key: string]: number | string };
 
-type EnumObjectEnum<E extends EnumObject> = E extends {
+export type EnumObjectEnum<E extends EnumObject> = E extends {
   [key: string]: infer ET | string;
 }
   ? ET
@@ -11,6 +11,13 @@ export function getEnumKeyByValue<E extends EnumObject>(
   enumValue: string | number,
 ): string {
   return Object.keys(enumObject)[Object.values(enumObject).indexOf(enumValue)];
+}
+
+export function getValueByKey<E extends EnumObject, K extends keyof E>(
+  enumObject: E,
+  enumKey: K,
+): E[K] {
+  return enumObject[enumKey];
 }
 
 export function getEnumValues<E extends EnumObject>(

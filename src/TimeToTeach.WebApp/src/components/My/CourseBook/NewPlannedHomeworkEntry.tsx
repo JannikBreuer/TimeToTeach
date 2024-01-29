@@ -26,6 +26,7 @@ import { StyledSchoolHourMenuItem } from './StyledSchoolHourMenuItem';
 type NewPlannedHomeworkEntryProps = {
   onSubmit: (newPlannedHomework: PlannedHomework) => void;
   activeSchedule: CourseSchedule;
+  selectedCourseBookEntryDay: Dayjs;
 };
 
 type NewPlannedHomework = {
@@ -36,7 +37,7 @@ type NewPlannedHomework = {
 
 export const NewPlannedHomeworkEntry: FunctionComponent<
   NewPlannedHomeworkEntryProps
-> = ({ onSubmit, activeSchedule }) => {
+> = ({ onSubmit, activeSchedule, selectedCourseBookEntryDay }) => {
   const [isAddingNewPlannedHomework, setIsAddingNewPlannedHomework] =
     useState<boolean>(false);
 
@@ -54,7 +55,6 @@ export const NewPlannedHomeworkEntry: FunctionComponent<
     handleSubmit,
     control,
     reset,
-    setValue,
     formState: { errors },
   } = useForm<NewPlannedHomework>({ defaultValues });
 
@@ -102,6 +102,9 @@ export const NewPlannedHomeworkEntry: FunctionComponent<
                   name="date"
                   render={({ field: { value, onChange } }) => (
                     <DatePicker
+                      shouldDisableDate={(date) =>
+                        date.isBefore(selectedCourseBookEntryDay)
+                      }
                       slotProps={{
                         day: {
                           highlightedWeekDays,

@@ -21,12 +21,12 @@ const deletePerformance = async (props: DeletePerformanceProps) => {
   ).data;
 };
 
-type useDeletePerformanceProps = {
+type UseDeletePerformanceProps = {
   onSuccessCallback?: () => void;
 };
 
 export const useDeletePerformanceEntry = (
-  props?: useDeletePerformanceProps,
+  props?: UseDeletePerformanceProps,
 ) => {
   const queryClient = useQueryClient();
 

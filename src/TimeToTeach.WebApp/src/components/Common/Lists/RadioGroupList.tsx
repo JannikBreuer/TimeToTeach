@@ -34,6 +34,7 @@ type ToggleListProps<T extends EnumObject> = {
   scrollable: boolean;
   maxHeight?: string;
   handleChange: (changedValue: string, id: string) => void;
+  getEnumDisplayLabel: (enumValue: number) => string;
 };
 
 const scrollableListStyles: SxProps = {
@@ -50,6 +51,7 @@ export function RadioGroupList<T extends EnumObject>({
   scrollable = false,
   maxHeight,
   handleChange,
+  getEnumDisplayLabel,
 }: ToggleListProps<T>) {
   const availableValues = getEnumValues(availableOptionEnum);
 
@@ -92,7 +94,7 @@ export function RadioGroupList<T extends EnumObject>({
               <MenuItem value="all">All</MenuItem>
               {availableValues.map((x) => (
                 <MenuItem key={x} value={availableOptionEnum[x]}>
-                  {availableOptionEnum[x]}
+                  {getEnumDisplayLabel(x)}
                 </MenuItem>
               ))}
             </Select>
@@ -136,7 +138,7 @@ export function RadioGroupList<T extends EnumObject>({
                       <FormControlLabel
                         key={x}
                         control={<Radio />}
-                        label={availableOptionEnum[x]}
+                        label={getEnumDisplayLabel(x)}
                         value={availableOptionEnum[x]}
                       />
                     ))}

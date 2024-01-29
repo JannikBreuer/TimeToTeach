@@ -15,6 +15,7 @@ import { StudentAttendanceStatus } from '../../../types/my/student/studentAttend
 import { getEnumKeys } from '../../../helpers/enumHelper';
 import { CenteredTextTableCell } from '../../Common/Table/CenteredTextTableCell';
 import { DateRange } from '../../Common/Date/DateRangePicker';
+import { getStudentAttendanceStatusDisplayText } from '../../../enum/enumDisplayText';
 
 type StudentAttendanceStatisticProps = {
   filterDateRange: DateRange;
@@ -57,7 +58,14 @@ export const StudentAttendanceStatistic: FunctionComponent<
         <TableHead>
           <TableRow>
             {studentAttendanceStatusKeys.map((x) => (
-              <CenteredTextTableCell key={x} textContent={x} />
+              <CenteredTextTableCell
+                key={x}
+                textContent={getStudentAttendanceStatusDisplayText(
+                  StudentAttendanceStatus[
+                    x as keyof typeof StudentAttendanceStatus
+                  ],
+                )}
+              />
             ))}
           </TableRow>
         </TableHead>

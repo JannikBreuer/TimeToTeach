@@ -26,12 +26,20 @@ const deleteGrade = async (props: DeleteGradeProps) => {
   ).data;
 };
 
-export const useDeleteGrade = () => {
+type UseDeleteGradeParams = {
+  onSuccessCallback?: () => void;
+};
+
+export const useDeleteGrade = (props?: UseDeleteGradeParams) => {
   const queryClient = useQueryClient();
 
   return useMutation<unknown, unknown, DeleteGradeProps>({
     mutationFn: deleteGrade,
     onSuccess: (_, request) => {
+      if (props?.onSuccessCallback) {
+        props.onSuccessCallback();
+      }
+
       invalidatePerformanceQueries({
         courseId: request.relatedCourseId,
         gradeType: request.gradeType,
