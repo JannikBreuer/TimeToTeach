@@ -15,6 +15,10 @@ public class PerformanceService : IPerformanceService
         this.unitOfWork = unitOfWork;
     }
 
+    /// <summary>
+    /// Gets a grade summary containing all average grades + end grade for a all students in the course.
+    /// </summary>
+    /// <returns>Returns grade summaries for all students in the course</returns>
     public async Task<Result<List<GradeSummary>>> GetGradeSummaries(int teacherId, int courseId, DateOnly from, DateOnly to)
     {
         var course = await this.unitOfWork.CourseRepository.FindIncludeClassAndGradeWeightsAsync(x => x.Id == courseId, true);
@@ -66,6 +70,10 @@ public class PerformanceService : IPerformanceService
         return new Result<List<GradeSummary>>(gradeSummaries);
     }
 
+    /// <summary>
+    /// Gets a grade summary containing all average grades + end grade for a single student in the course.
+    /// </summary>
+    /// <returns>Returns grade summary for a single student in the course</returns>
     public async Task<Result<GradeSummary>> GetGradeSummaryForStudent(int teacherId, int studentId, int courseId, DateOnly from, DateOnly to)
     {
         var course = await this.unitOfWork.CourseRepository.FindIncludeClassAndGradeWeightsAsync(x => x.Id == courseId, true);
@@ -110,9 +118,7 @@ public class PerformanceService : IPerformanceService
     }
 
     public async Task DeleteAsync(int teacherId, int performanceId)
-    {
-        await this.unitOfWork.PerformanceRepository.DeleteWhereAsync(x => x.Id == performanceId && x.Course.TeacherId == teacherId);
-    }
+        => await this.unitOfWork.PerformanceRepository.DeleteWhereAsync(x => x.Id == performanceId && x.Course.TeacherId == teacherId);
 
     public async Task<Result<Performance>> UpdateAsync(int teacherId, UpdatePerformanceEntry request)
     {
@@ -140,7 +146,7 @@ public class PerformanceService : IPerformanceService
     
     public async Task<IList<Performance>> GetListWithGradesByTypeAndStudentAsync(int courseId, int studentId, int teacherId, DateOnly from, DateOnly to, GradeType type)
     {
-        // Not sure if the performance of this query is good
+        // We select only the grades that belongs to the student.(Not sure, if there is a better way to do it. Maybe filter it in the database.)
         return (await this.unitOfWork.PerformanceRepository
                 .FindMultipleIncludeGradesAsync(x =>
                     x.Course.TeacherId == teacherId && x.Type == type && x.CourseId == courseId &&
@@ -166,7 +172,7 @@ public class PerformanceService : IPerformanceService
             .Select(g => new CalculatedGradeModel(g.Key,  (int)Math.Round(g.Average(x => x.GradePoints)))).ToList());
     }
     
-    // We have to use the grade repository to query grades for a student
+    // We have to use the grade repository to query grades for a student but it should be still part of the performance service since it has mayne performance logic in it (GradeType etc...)
     private async Task<int?> GetAverageGradeFromStudentAsync(int courseId, int studentId, GradeType gradeType, DateOnly from, DateOnly to)
     {
         var grades = await this.unitOfWork.GradeRepository.GetGradesByTypeAndStudentAsync(gradeType, courseId, studentId, from, to);
@@ -180,9 +186,7 @@ public class PerformanceService : IPerformanceService
     }
 
     private static GradeWeight GetGradeWeightFromCourse(Course course, GradeType gradeType)
-    {
-        return course.Class.GradeWeights.Single(x => x.Type == gradeType);
-    }
+        => course.Class.GradeWeights.Single(x => x.Type == gradeType);
     
     private static int? CalculateEndGrade(int? avgOralGrade, int? avgWrittenGrade, int? avgDeliveryGrade, double deliveryGradeWeightPercent, double oralGradeWeightPercent, double writtenGradeWeightPercent)
     {
@@ -192,12 +196,15 @@ public class PerformanceService : IPerformanceService
         if (avgWrittenGrade > 0) totalWeight += writtenGradeWeightPercent;
         if (avgDeliveryGrade > 0) totalWeight += deliveryGradeWeightPercent;
 
-        var oralGradeWithWeight = avgOralGrade == null ? 0 : (avgOralGrade.Value * oralGradeWeightPercent) / totalWeight;
-        
-        var writtenGradeWithWeight = avgWrittenGrade == null ? 0 : (avgWrittenGrade.Value * writtenGradeWeightPercent) / totalWeight;
+        var oralGradeWithWeight = avgOralGrade == null ? 0 : CalculateAverageGrade(avgOralGrade.Value, oralGradeWeightPercent, totalWeight);
 
-        var deliveryGradeWithWeight = avgDeliveryGrade == null ? 0 : (avgDeliveryGrade.Value * deliveryGradeWeightPercent) / totalWeight;
+        var writtenGradeWithWeight = avgWrittenGrade == null ? 0 : CalculateAverageGrade(avgWrittenGrade.Value, writtenGradeWeightPercent, totalWeight);
+
+        var deliveryGradeWithWeight = avgDeliveryGrade == null ? 0 : CalculateAverageGrade(avgDeliveryGrade.Value, deliveryGradeWeightPercent, totalWeight);
         
         return (int) Math.Round(oralGradeWithWeight + writtenGradeWithWeight + deliveryGradeWithWeight);
     }
+
+    private static double CalculateAverageGrade(int avgGrade, double gradeWeightPercent, double totalWeight)
+        => avgGrade * gradeWeightPercent / totalWeight;
 }

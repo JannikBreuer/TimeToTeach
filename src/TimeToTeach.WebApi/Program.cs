@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Net.Http.Headers;
@@ -64,11 +65,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             };
     });
 
-builder.Services.AddCors(o => o.AddPolicy("fe", pb => pb.WithOrigins("http://localhost:3000").AllowCredentials().AllowAnyMethod().AllowAnyHeader()));
-
 var app = builder.Build();
-
-app.UseCors("fe");
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -81,10 +78,26 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 
+app.UseRouting();
+
 app.UseAuthorization();
 
 app.MapControllers();
 
+// This line of code is required to trigger the routing middleware. If we didn't do this, then all requests would go against the spa
+app.UseEndpoints(_ => { });
+
+app.Map(
+    "/api",
+    appBuilder =>
+    {
+        appBuilder.Run(
+            async context =>
+            {
+                context.Response.StatusCode = (int)HttpStatusCode.NotFound;
+                await context.Response.CompleteAsync();
+            });
+    });
 
 app.UseStaticFiles();
 
@@ -123,6 +136,11 @@ app.UseSpa(
                 };
             }
         };
+
+        if (app.Environment.IsDevelopment())
+        {
+            spa.UseProxyToSpaDevelopmentServer("http://localhost:3000");
+        }
     });
 
 app.Run();
