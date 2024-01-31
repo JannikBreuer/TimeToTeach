@@ -62,8 +62,9 @@ function calculateAverageGrades(
   });
 
   const averages = Object.keys(monthlyAverages).map((month) => {
-    const averagePoints =
-      monthlyAverages[month].sum / monthlyAverages[month].count;
+    const averagePoints = Math.round(
+      monthlyAverages[month].sum / monthlyAverages[month].count,
+    );
 
     const averageGrade = getGradeWithSignByGradePoints(averagePoints);
 

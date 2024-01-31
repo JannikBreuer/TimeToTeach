@@ -80,7 +80,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
         field: performanceEntry.id,
         headerName: performanceEntry.displayName,
         type: 'number',
-        width: 90,
+        width: 100,
         renderCell: (params: GridRenderCellParams<Grade>) => {
           if (params.value?.comment) {
             return (
@@ -97,16 +97,15 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
             );
           }
 
-          if (params.value?.gradePoints) {
-            return (
-              <GridBoxWithCenteredContent
-                text={getGradeWithSignByGradePoints(params.value.gradePoints)}
-                isClickable
-              />
-            );
-          }
-
-          return <GridBoxWithCenteredContent isClickable />;
+          return (
+            <GridBoxWithCenteredContent
+              text={
+                params.value &&
+                getGradeWithSignByGradePoints(params.value.gradePoints)
+              }
+              isClickable
+            />
+          );
         },
       });
     });

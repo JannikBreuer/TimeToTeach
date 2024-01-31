@@ -4,6 +4,7 @@ import { Link } from '@mui/material';
 import { Student } from '../../../../types/my/student/student';
 import { getStudentNameLabel } from '../../../../helpers/studentHelper';
 import { routes } from '../../../../routes';
+import { ContentLink } from '../../../Common/Links/ContentLink';
 
 type StudentCellParams = {
   student: Student;
@@ -15,12 +16,11 @@ export const StudentCell: FunctionComponent<StudentCellParams> = ({
   courseId,
 }) => {
   return (
-    <Link
+    <ContentLink
       href={routes.my.course.getAbsoluteStudentDetailUrl(courseId, student.id)}
-      sx={{ color: 'primary.dark' }}
       underline="always"
     >
       {getStudentNameLabel(student)}
-    </Link>
+    </ContentLink>
   );
 };

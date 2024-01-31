@@ -21,7 +21,7 @@ export const GridBoxWithCenteredContent: FunctionComponent<
         cursor: isClickable ? 'pointer' : 'default',
       }}
     >
-      {text}
+      {text ? text : '-'}
     </Box>
   );
 };

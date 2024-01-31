@@ -8,6 +8,7 @@ import { useCourse } from '../../../../providers/CourseContext';
 import { ContentLoadingError } from '../../../Common/Error/ContentLoadingError';
 import { Student } from '../../../../types/my/student/student';
 import { getGradeWithSignByGradePoints } from '../../../../helpers/gradeFormatter';
+import { GridBoxWithCenteredContent } from '../../../Common/Box/GridBoxWithCenteredContent';
 
 import { StudentCell } from './StudentCell';
 
@@ -58,25 +59,58 @@ export const EndGradeGrid: FunctionComponent<EndGradeGridProps> = ({
       field: 'endGradePoints',
       headerName: 'End Grade',
       sortable: true,
-      minWidth: 200,
+      width: 100,
+      renderCell: (params: GridRenderCellParams) => {
+        return (
+          <GridBoxWithCenteredContent
+            text={params.value && getGradeWithSignByGradePoints(params.value)}
+            isClickable
+          />
+        );
+      },
     },
     {
       field: 'averageOralGradePoints',
       headerName: 'Average Oral Grade',
       sortable: true,
-      minWidth: 200,
+      width: 150,
+      renderCell: (params: GridRenderCellParams) => {
+        return (
+          <GridBoxWithCenteredContent
+            text={params.value && getGradeWithSignByGradePoints(params.value)}
+            isClickable
+          />
+        );
+      },
     },
     {
       field: 'averageWrittenGradePoints',
       headerName: 'Average Written Grade',
       sortable: true,
-      minWidth: 200,
+      width: 180,
+      renderCell: (params: GridRenderCellParams) => {
+        return (
+          <GridBoxWithCenteredContent
+            text={params.value && getGradeWithSignByGradePoints(params.value)}
+            isClickable
+          />
+        );
+      },
     },
     {
       field: 'averageDeliveryGradePoints',
       headerName: 'Average Delivery Grade',
       sortable: true,
-      minWidth: 200,
+      width: 180,
+      align: 'center',
+      renderCell: (params: GridRenderCellParams) => {
+        return (
+          <GridBoxWithCenteredContent
+            text={params.value && getGradeWithSignByGradePoints(params.value)}
+            isClickable
+          />
+        );
+      },
     },
   ];
 
@@ -86,18 +120,10 @@ export const EndGradeGrid: FunctionComponent<EndGradeGridProps> = ({
     return {
       id: x.id,
       studentName: x,
-      endGradePoints:
-        gradeSummary?.endGradePoints &&
-        getGradeWithSignByGradePoints(gradeSummary.endGradePoints),
-      averageOralGradePoints:
-        gradeSummary?.averageOralGradePoints &&
-        getGradeWithSignByGradePoints(gradeSummary.averageOralGradePoints),
-      averageWrittenGradePoints:
-        gradeSummary?.averageWrittenGradePoints &&
-        getGradeWithSignByGradePoints(gradeSummary.averageWrittenGradePoints),
-      averageDeliveryGradePoints:
-        gradeSummary?.averageDeliveryGradePoints &&
-        getGradeWithSignByGradePoints(gradeSummary.averageDeliveryGradePoints),
+      endGradePoints: gradeSummary?.endGradePoints,
+      averageOralGradePoints: gradeSummary?.averageOralGradePoints,
+      averageWrittenGradePoints: gradeSummary?.averageWrittenGradePoints,
+      averageDeliveryGradePoints: gradeSummary?.averageDeliveryGradePoints,
     };
   });
 
