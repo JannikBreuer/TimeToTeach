@@ -9,7 +9,6 @@ public class ClassRepository: BaseRepository<Class>, IClassRepository
 {
     public ClassRepository(TimeToTeachContext dbContext) : base(dbContext)
     {
-
     }
 
     public async Task<Class?> FindIncludeStudents(Expression<Func<Class, bool>> expression, bool asNoTracking)
