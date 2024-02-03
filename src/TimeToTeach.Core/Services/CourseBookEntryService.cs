@@ -65,20 +65,7 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
         existingCourseBookEntry.Title = request.Title;
         existingCourseBookEntry.Notes = request.Notes;
 
-        var plannedHomeworksToRemove = existingCourseBookEntry.PlannedHomeworks.Where(x => request.PlannedHomeworks.All(h => h.HomeworkId != x.Id)).ToList();
-
-        // Remove homeworks which got deleted
-        plannedHomeworksToRemove.ForEach(x => existingCourseBookEntry.PlannedHomeworks.Remove(x));
-
-        // Update all planned homeworks
-        foreach (var plannedHomework in existingCourseBookEntry.PlannedHomeworks)
-        {
-            var updatedPlannedHomework = request.PlannedHomeworks.Single(x => x.HomeworkId == plannedHomework.Id);
-
-            plannedHomework.Title = updatedPlannedHomework.Title;
-            plannedHomework.PlannedDate = updatedPlannedHomework.Date;
-            plannedHomework.PlannedHour = updatedPlannedHomework.Hour;
-        }
+        this.homeworkService.UpdateHomeworkList(existingCourseBookEntry.PlannedHomeworks, request.PlannedHomeworks, request.NewPlannedHomeworks);
 
         var relatedCourse = await this.unitOfWork.CourseRepository.FindIncludeClassWithStudents(x => x.Id == existingCourseBookEntry.CourseId && x.TeacherId == request.TeacherId);
 
@@ -127,10 +114,9 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
             Date = request.Date,
             CourseId = request.CourseId,
             Notes = request.Notes,
-            Title = request.Title
+            Title = request.Title,
+            PlannedHomeworks = await this.homeworkService.GetNewPlannedHomeworksAsync(request.PlannedHomeworks, relatedCourse, request.TeacherId)
         };
-
-        AddNewPlannedHomeworksAsync(newCourseBookEntry, request.PlannedHomeworks, relatedCourse);
 
         AddStudentAttendances(relatedCourse, newCourseBookEntry, request.StudentAttendances);
         
@@ -178,33 +164,6 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
                 StudentId = student.Id
             });
         }
-    }
-
-    private static void AddNewPlannedHomeworksAsync(CourseBookEntry courseBookEntry, List<NewPlannedHomework> newPlannedHomeworks, Course course)
-    {
-        if (newPlannedHomeworks.Count == 0)
-        {
-            return;
-        }
-        
-        // Todo: Upload Files to blob storage
-        
-        // If one fails just interrupt the saving process. We dont care if some files are in the blob storage. But we dont want to save the stuff in the database.
-        
-        
-
-        courseBookEntry.PlannedHomeworks.AddRange(newPlannedHomeworks.Select(x => new Homework
-        {
-            HomeworkFiles = x.Files.Select(x)
-            PlannedHour = x.Hour,
-            PlannedDate = x.Date,
-            Title = x.Title,
-            StudentHomeworks = course.Class.Students.Select(s => new StudentHomework
-            {
-                CompletionStatus = HomeworkCompletionStatus.Done,
-                StudentId = s.Id
-            }).ToList()
-        }).ToList());
     }
 
     private static CourseBookEntryModel MapCourseBookEntryToCourseBookEntryModel(CourseBookEntry courseBookEntry, List<DueHomework> dueHomeworks)

@@ -4,6 +4,7 @@ using Azure.Storage.Blobs.Models;
 using Azure.Storage.Sas;
 using Microsoft.IdentityModel.Tokens;
 using TimeToTeach.Core.Interfaces.Storage;
+using TimeToTeach.Core.Models.Storage;
 
 namespace TimeToTeach.Infrastructure.Storage;
 
@@ -33,18 +34,18 @@ public class BlobStorageService : IStorageService
         
         foreach (var file in files)
         {
-            var blobName = file.FileName.ToLower();
+            var blobName = $"{file.FileName.ToLower()}-{DateTime.UtcNow}";
             
             Response<BlobContentInfo>? response = await containerClient.UploadBlobAsync(blobName, file.OpenReadStream());
 
             if (!response.HasValue)
             {
-                fileUploadResults.Add(new FileUploadResult(response.HasValue, null));
+                fileUploadResults.Add(new FileUploadResult(response.HasValue, file.FileName, null));
                 continue;
             }
             
             var sasBlobUrl = this.GenerateSasBlobUrl(blobServiceClient.AccountName, userDelegationKey, containerClient, blobName);
-            fileUploadResults.Add(new FileUploadResult(response.HasValue, sasBlobUrl));
+            fileUploadResults.Add(new FileUploadResult(response.HasValue, file.FileName, sasBlobUrl));
         }
 
         return fileUploadResults;
@@ -52,7 +53,7 @@ public class BlobStorageService : IStorageService
 
     private string GenerateSasBlobUrl(string accountName, UserDelegationKey userDelegationKey, BlobContainerClient blobContainerClient, string blobName)
     {
-        var sasBuilder = new BlobSasBuilder()
+        var sasBuilder = new BlobSasBuilder
         {
             BlobContainerName = blobContainerClient.Name,
             BlobName = blobName,

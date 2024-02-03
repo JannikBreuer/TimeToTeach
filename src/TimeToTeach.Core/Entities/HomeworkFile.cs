@@ -6,7 +6,10 @@ public class HomeworkFile : BaseEntity
 
     public string FileName { get; set; } = null!;
     
-    public int HomeworkId { get; set; }
+    public int? HomeworkId { get; set; }
 
-    public Homework Homework { get; set; } = null!;
+    // We marked Homework as nullable since we want to delete the files via job
+    public Homework? Homework { get; set; }
+    
+    public bool Delete { get; set; }
 }

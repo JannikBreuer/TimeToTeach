@@ -1,4 +1,5 @@
-﻿using TimeToTeach.Infrastructure.Storage;
+﻿using TimeToTeach.Core.Models.Storage;
+using TimeToTeach.Infrastructure.Storage;
 
 namespace TimeToTeach.Core.Interfaces.Storage;
 
