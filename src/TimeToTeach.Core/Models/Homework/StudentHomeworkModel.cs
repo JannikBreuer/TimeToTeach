@@ -1,6 +1,4 @@
-﻿using TimeToTeach.Core.Models.Homework;
-
-namespace TimeToTeach.Core.Models.CourseBook;
+﻿namespace TimeToTeach.Core.Models.Homework;
 
 public class StudentHomeworkModel(int studentId, HomeworkCompletionStatus completionStatus)
 {

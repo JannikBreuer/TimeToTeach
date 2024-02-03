@@ -1,9 +1,9 @@
 ﻿using Azure;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
+using Azure.Storage.Sas;
 using Microsoft.IdentityModel.Tokens;
-using TimeToTeach.Core.Interfaces;
-using TimeToTeach.Core.Models;
+using TimeToTeach.Core.Interfaces.Storage;
 
 namespace TimeToTeach.Infrastructure.Storage;
 
@@ -15,15 +15,12 @@ public class BlobStorageService : IStorageService
     {
         this.configuration = configuration;
     }
-    
-    public async Task<Result> UploadFilesAsync(string containerName, List<IFile> files)
-    {
-        // Todo: Return file urls
 
+    public async Task<List<FileUploadResult>> UploadFilesAsync(string containerName, List<IFile> files)
+    {
         if (files.IsNullOrEmpty())
         {
-            // Maybe return error result
-            return new Result();
+            return [];
         }
 
         List<FileUploadResult> fileUploadResults = [];
@@ -32,11 +29,43 @@ public class BlobStorageService : IStorageService
 
         await containerClient.CreateIfNotExistsAsync();
 
+        var userDelegationKey = await blobServiceClient.GetUserDelegationKeyAsync(null, DateTimeOffset.UtcNow.AddDays(this.configuration.ExpirationDays));
+        
         foreach (var file in files)
         {
-            Response<BlobContentInfo>? response = await containerClient.UploadBlobAsync(file.FileName, file.OpenReadStream());
+            var blobName = file.FileName.ToLower();
             
-            fileUploadResults.Add(new FileUploadResult(response.HasValue, response.Value.BlobSequenceNumber));
+            Response<BlobContentInfo>? response = await containerClient.UploadBlobAsync(blobName, file.OpenReadStream());
+
+            if (!response.HasValue)
+            {
+                fileUploadResults.Add(new FileUploadResult(response.HasValue, null));
+                continue;
+            }
+            
+            var sasBlobUrl = this.GenerateSasBlobUrl(blobServiceClient.AccountName, userDelegationKey, containerClient, blobName);
+            fileUploadResults.Add(new FileUploadResult(response.HasValue, sasBlobUrl));
         }
+
+        return fileUploadResults;
+    }
+
+    private string GenerateSasBlobUrl(string accountName, UserDelegationKey userDelegationKey, BlobContainerClient blobContainerClient, string blobName)
+    {
+        var sasBuilder = new BlobSasBuilder()
+        {
+            BlobContainerName = blobContainerClient.Name,
+            BlobName = blobName,
+            Resource = "b",
+            ExpiresOn = DateTimeOffset.UtcNow.AddDays(this.configuration.ExpirationDays)
+        };
+        sasBuilder.SetPermissions(BlobSasPermissions.Read);
+        var blobClient = blobContainerClient.GetBlobClient(blobName);
+        var blobUriBuilder = new BlobUriBuilder(blobClient.Uri)
+        {
+            Sas = sasBuilder.ToSasQueryParameters(userDelegationKey, accountName)
+        };
+
+        return blobUriBuilder.ToUri().AbsoluteUri;
     }
 }

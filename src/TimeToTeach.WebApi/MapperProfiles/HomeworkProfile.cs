@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using TimeToTeach.Core.Models.CourseBook;
+using TimeToTeach.Core.Models.Homework;
 using TimeToTeach.WebApi.Models.Dtos.Homework;
 
 namespace TimeToTeach.WebApi.MapperProfiles;

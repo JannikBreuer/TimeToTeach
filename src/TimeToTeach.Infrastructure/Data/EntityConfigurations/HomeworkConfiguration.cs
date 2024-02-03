@@ -9,6 +9,5 @@ public class HomeworkConfiguration: IEntityTypeConfiguration<Homework>
     public void Configure(EntityTypeBuilder<Homework> builder)
     {
         builder.Property(x => x.Title).IsRequired();
-        // Todo: Finish this one
     }
 }

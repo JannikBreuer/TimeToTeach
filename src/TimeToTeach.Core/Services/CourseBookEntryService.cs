@@ -4,7 +4,6 @@ using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
 using TimeToTeach.Core.Models.CourseBook;
 using TimeToTeach.Core.Models.Homework;
-using StudentAttendance = TimeToTeach.Core.Models.CourseBook.StudentAttendance;
 
 namespace TimeToTeach.Core.Services;
 
@@ -34,7 +33,7 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
             return null;
         }
 
-        return this.MapCourseBookEntryToCourseBookEntryModel(existingCourseBookEntry, await this.homeworkService.GetDueHomeworksAsync(existingCourseBookEntry.CourseId, existingCourseBookEntry.Date, existingCourseBookEntry.Hour, true));
+        return MapCourseBookEntryToCourseBookEntryModel(existingCourseBookEntry, await this.homeworkService.GetDueHomeworksAsync(existingCourseBookEntry.CourseId, existingCourseBookEntry.Date, existingCourseBookEntry.Hour, true));
     }
 
     public async Task<Result<CourseBookEntryModel>> UpdateAsync(UpdateCourseBookEntry request)
@@ -49,7 +48,6 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
 
         var dueHomeworks = await this.unitOfWork.HomeworkRepository.GetDueHomeworksAsync(existingCourseBookEntry.CourseId, existingCourseBookEntry.Hour, existingCourseBookEntry.Date, false);
 
-        // Todo: Check if save changes updates the values in the database
         var updateDueHomeworksResult = HomeworkService.UpdateDueHomeworks(dueHomeworks, request.DueHomeworks);
 
         if (!updateDueHomeworksResult.IsSuccess)
@@ -94,7 +92,7 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
 
         await this.unitOfWork.SaveChangesAsync();
 
-        return new Result<CourseBookEntryModel>(this.MapCourseBookEntryToCourseBookEntryModel(existingCourseBookEntry, HomeworkService.MapHomeworksToDueHomeworks(dueHomeworks)));
+        return new Result<CourseBookEntryModel>(MapCourseBookEntryToCourseBookEntryModel(existingCourseBookEntry, HomeworkService.MapHomeworksToDueHomeworks(dueHomeworks)));
     }
 
     public async Task DeleteAsync(int courseBookEntryId, int teacherId)
@@ -145,11 +143,10 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
             
         await this.unitOfWork.SaveChangesAsync();
             
-        // Todo: Check if all values are getting returned to backend
-        return new Result<CourseBookEntryModel>(this.MapCourseBookEntryToCourseBookEntryModel(addedCourseBookEntry, HomeworkService.MapHomeworksToDueHomeworks(dueHomeworksForCurrentCourseBookEntry)));
+        return new Result<CourseBookEntryModel>(MapCourseBookEntryToCourseBookEntryModel(addedCourseBookEntry, HomeworkService.MapHomeworksToDueHomeworks(dueHomeworksForCurrentCourseBookEntry)));
     }
 
-    private static Result UpdateStudentAttendance(CourseBookEntry courseBookEntry, List<StudentAttendance> updatedStudentAttendances)
+    private static Result UpdateStudentAttendance(CourseBookEntry courseBookEntry, List<Models.CourseBook.StudentAttendance> updatedStudentAttendances)
     {
         foreach (var studentAttendance in courseBookEntry.StudentAttendances)
         {
@@ -166,7 +163,7 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
         return Result.Success();
     }
 
-    private static void AddStudentAttendances(Course course, CourseBookEntry courseBookEntry, List<StudentAttendance> studentAttendances)
+    private static void AddStudentAttendances(Course course, CourseBookEntry courseBookEntry, List<Models.CourseBook.StudentAttendance> studentAttendances)
     {
         courseBookEntry.StudentAttendances = new List<Entities.StudentAttendance>();
         
@@ -189,9 +186,16 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
         {
             return;
         }
+        
+        // Todo: Upload Files to blob storage
+        
+        // If one fails just interrupt the saving process. We dont care if some files are in the blob storage. But we dont want to save the stuff in the database.
+        
+        
 
         courseBookEntry.PlannedHomeworks.AddRange(newPlannedHomeworks.Select(x => new Homework
         {
+            HomeworkFiles = x.Files.Select(x)
             PlannedHour = x.Hour,
             PlannedDate = x.Date,
             Title = x.Title,
@@ -203,7 +207,7 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
         }).ToList());
     }
 
-    private CourseBookEntryModel MapCourseBookEntryToCourseBookEntryModel(CourseBookEntry courseBookEntry, List<DueHomework> dueHomeworks)
+    private static CourseBookEntryModel MapCourseBookEntryToCourseBookEntryModel(CourseBookEntry courseBookEntry, List<DueHomework> dueHomeworks)
     {
         return new CourseBookEntryModel
         (
@@ -211,14 +215,11 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
             courseBookEntry.Title,
             courseBookEntry.Notes,
             courseBookEntry.Hour,
-            courseBookEntry.Date,
-            courseBookEntry.PlannedHomeworks.Count > 0
-                ? courseBookEntry.PlannedHomeworks.Select(x => new PlannedHomework(x.Id, x.Title, x.PlannedDate, x.PlannedHour)).ToList()
-                : new List<PlannedHomework>(),
+            courseBookEntry.Date, 
+            courseBookEntry.PlannedHomeworks
+                .Select(x => new PlannedHomework(x.Id, x.Title, x.PlannedDate, x.PlannedHour, x.HomeworkFiles.Select(h => new Models.Homework.HomeworkFile(h.Id, h.FileUrl, h.FileName)).ToList())).ToList(),
             dueHomeworks,
-            courseBookEntry.StudentAttendances.Count > 0
-                ? courseBookEntry.StudentAttendances.Select(x => new StudentAttendance(x.StudentId, x.Status)).ToList()
-                : new List<StudentAttendance>()
+            courseBookEntry.StudentAttendances.Select(x => new Models.CourseBook.StudentAttendance(x.StudentId, x.Status)).ToList()
         );
     }
 }

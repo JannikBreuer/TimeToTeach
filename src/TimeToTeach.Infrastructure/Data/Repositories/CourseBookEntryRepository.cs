@@ -24,7 +24,9 @@ public class CourseBookEntryRepository : BaseRepository<CourseBookEntry>, ICours
         return await this.GetQueryable(asNoTracking)
             .Include(x => x.StudentAttendances)
             .Include(x => x.PlannedHomeworks)
-            .ThenInclude(x => x.StudentHomeworks)
+            .ThenInclude(x => x.HomeworkFiles)
+            .Include(x => x.PlannedHomeworks)
+            .ThenInclude(x => x.HomeworkFiles)
             .FirstOrDefaultAsync(expression);
     }
 }

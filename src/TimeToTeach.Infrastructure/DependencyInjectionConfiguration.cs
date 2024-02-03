@@ -3,17 +3,19 @@ using Microsoft.Extensions.DependencyInjection;
 using TimeToTeach.Core.Interfaces;
 using TimeToTeach.Core.Interfaces.Repositories;
 using TimeToTeach.Core.Interfaces.Services;
+using TimeToTeach.Core.Interfaces.Storage;
 using TimeToTeach.Core.Services;
 using TimeToTeach.Infrastructure.Data;
 using TimeToTeach.Infrastructure.Data.Repositories;
 using TimeToTeach.Infrastructure.Interfaces.Services;
 using TimeToTeach.Infrastructure.Services;
+using TimeToTeach.Infrastructure.Storage;
 
 namespace TimeToTeach.Infrastructure;
 
 public static class DependencyInjectionConfiguration
 {
-    public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, string connectionString)
+    public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, string connectionString, StorageConfiguration storageConfiguration)
     {
         services.AddDbContext<TimeToTeachContext>(options =>
         {
@@ -27,7 +29,18 @@ public static class DependencyInjectionConfiguration
 
         services = AddServices(services);
 
+        services = AddStorageService(services, storageConfiguration);
+
         return services;
+    }
+
+    private static IServiceCollection AddStorageService(IServiceCollection serviceCollection, StorageConfiguration storageConfiguration)
+    {
+        serviceCollection.AddSingleton(storageConfiguration);
+        
+        serviceCollection.AddScoped<IStorageService, BlobStorageService>();
+
+        return serviceCollection;
     }
     
     private static IServiceCollection AddRepositories(IServiceCollection services)

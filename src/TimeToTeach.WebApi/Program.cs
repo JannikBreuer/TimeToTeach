@@ -5,6 +5,8 @@ using Microsoft.Net.Http.Headers;
 using TimeToTeach.Infrastructure;
 using TimeToTeach.WebApi.Models.Exceptions;
 using Sqids;
+using TimeToTeach.Infrastructure.Extensions.Configuration;
+using TimeToTeach.Infrastructure.Storage;
 using TimeToTeach.WebApi.Json;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -47,7 +49,7 @@ if (connectionString == null)
     throw new ConfigKeyNotFoundException("ConnectionStrings.Database");
 }
 
-builder.Services.AddInfrastructureServices(connectionString);
+builder.Services.AddInfrastructureServices(connectionString, builder.Configuration.GetRequiredSection<StorageConfiguration>("Storage"));
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>

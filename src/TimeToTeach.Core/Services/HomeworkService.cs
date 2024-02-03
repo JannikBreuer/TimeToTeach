@@ -2,7 +2,6 @@
 using TimeToTeach.Core.Interfaces;
 using TimeToTeach.Core.Interfaces.Services;
 using TimeToTeach.Core.Models;
-using TimeToTeach.Core.Models.CourseBook;
 using TimeToTeach.Core.Models.Homework;
 
 namespace TimeToTeach.Core.Services
@@ -38,7 +37,7 @@ namespace TimeToTeach.Core.Services
         {
             return dueHomeworks.Select(x => new DueHomework(x.Title, x.Id, x.StudentHomeworks.Select(
                         sh => new StudentHomeworkModel(sh.StudentId, sh.CompletionStatus)
-                    ).ToList()
+                    ).ToList(), x.HomeworkFiles.Select(hf => new Models.Homework.HomeworkFile(hf.Id, hf.FileUrl, hf.FileName)).ToList()
                 )).ToList();
         }
 
