@@ -62,21 +62,18 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
             return new Result<CourseBookEntryModel>(updateStudentAttendanceResult.Status, updateStudentAttendanceResult.ErrorMessage!);
         }
         
-        existingCourseBookEntry.Title = request.Title;
-        existingCourseBookEntry.Notes = request.Notes;
-
-        this.homeworkService.UpdateHomeworkList(existingCourseBookEntry.PlannedHomeworks, request.PlannedHomeworks, request.NewPlannedHomeworks);
-
         var relatedCourse = await this.unitOfWork.CourseRepository.FindIncludeClassWithStudents(x => x.Id == existingCourseBookEntry.CourseId && x.TeacherId == request.TeacherId);
 
         if (relatedCourse == null)
         {
             return new Result<CourseBookEntryModel>(ResultStatus.Invalid, $"Couldn't find the related course with the id '{existingCourseBookEntry.CourseId}'");
         }
-
-        // add new planned homeworks
-        AddNewPlannedHomeworksAsync(existingCourseBookEntry, request.NewPlannedHomeworks, relatedCourse);
-
+        
+        existingCourseBookEntry.Title = request.Title;
+        existingCourseBookEntry.Notes = request.Notes;
+        
+        existingCourseBookEntry.PlannedHomeworks = await this.homeworkService.UpdateHomeworkListAsync(relatedCourse, request.TeacherId, existingCourseBookEntry.PlannedHomeworks, request.PlannedHomeworks, request.NewPlannedHomeworks);
+        
         await this.unitOfWork.SaveChangesAsync();
 
         return new Result<CourseBookEntryModel>(MapCourseBookEntryToCourseBookEntryModel(existingCourseBookEntry, HomeworkService.MapHomeworksToDueHomeworks(dueHomeworks)));
