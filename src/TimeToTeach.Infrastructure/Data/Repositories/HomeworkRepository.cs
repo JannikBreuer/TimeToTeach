@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TimeToTeach.Core.Entities;
 using TimeToTeach.Core.Interfaces.Repositories;
-using TimeToTeach.Core.Models.Homework;
 
 namespace TimeToTeach.Infrastructure.Data.Repositories;
 

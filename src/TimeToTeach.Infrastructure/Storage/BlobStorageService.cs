@@ -25,16 +25,14 @@ public class BlobStorageService : IStorageService
         }
 
         List<FileUploadResult> fileUploadResults = [];
-        var blobServiceClient = new BlobServiceClient(configuration.ConnectionString);
-        var containerClient = blobServiceClient.GetBlobContainerClient(containerName);
+        
+        var containerClient = new BlobContainerClient(configuration.ConnectionString, containerName);
 
         await containerClient.CreateIfNotExistsAsync();
-
-        var userDelegationKey = await blobServiceClient.GetUserDelegationKeyAsync(null, DateTimeOffset.UtcNow.AddDays(this.configuration.ExpirationDays));
         
         foreach (var file in files)
         {
-            var blobName = $"{file.FileName.ToLower()}-{DateTime.UtcNow}";
+            var blobName = $"{file.FileName}-{DateTime.UtcNow}";
             
             Response<BlobContentInfo>? response = await containerClient.UploadBlobAsync(blobName, file.OpenReadStream());
 
@@ -44,14 +42,14 @@ public class BlobStorageService : IStorageService
                 continue;
             }
             
-            var sasBlobUrl = this.GenerateSasBlobUrl(blobServiceClient.AccountName, userDelegationKey, containerClient, blobName);
+            var sasBlobUrl = this.GenerateSasBlobUrl(containerClient, blobName);
             fileUploadResults.Add(new FileUploadResult(response.HasValue, file.FileName, sasBlobUrl));
         }
 
         return fileUploadResults;
     }
 
-    private string GenerateSasBlobUrl(string accountName, UserDelegationKey userDelegationKey, BlobContainerClient blobContainerClient, string blobName)
+    private string GenerateSasBlobUrl(BlobContainerClient blobContainerClient, string blobName)
     {
         var sasBuilder = new BlobSasBuilder
         {
@@ -60,13 +58,11 @@ public class BlobStorageService : IStorageService
             Resource = "b",
             ExpiresOn = DateTimeOffset.UtcNow.AddDays(this.configuration.ExpirationDays)
         };
+        
         sasBuilder.SetPermissions(BlobSasPermissions.Read);
-        var blobClient = blobContainerClient.GetBlobClient(blobName);
-        var blobUriBuilder = new BlobUriBuilder(blobClient.Uri)
-        {
-            Sas = sasBuilder.ToSasQueryParameters(userDelegationKey, accountName)
-        };
-
-        return blobUriBuilder.ToUri().AbsoluteUri;
+        
+        return blobContainerClient.GetBlobClient(blobName).GenerateSasUri(
+            sasBuilder
+        ).AbsoluteUri;
     }
 }

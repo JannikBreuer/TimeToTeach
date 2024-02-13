@@ -1,6 +1,211 @@
-﻿namespace TimeToTeach.Infrastructure.Tests;
+﻿using Azure.Storage.Blobs;
+using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
+using Moq;
+using Testcontainers.Azurite;
+using TimeToTeach.Core.Entities;
+using TimeToTeach.Core.Interfaces;
+using TimeToTeach.Core.Interfaces.Storage;
+using TimeToTeach.Core.Models.Homework;
+using TimeToTeach.Core.Services;
+using TimeToTeach.Infrastructure.Data;
+using TimeToTeach.Infrastructure.Data.Repositories;
+using TimeToTeach.Infrastructure.Storage;
+using HomeworkFile = TimeToTeach.Core.Models.Homework.HomeworkFile;
 
-public class HomeworkServiceTests
+namespace TimeToTeach.Infrastructure.Tests;
+
+public class HomeworkServiceTests : IAsyncLifetime
 {
+    private HomeworkService sut = null!;
+
+    private TimeToTeachContext dbContext = null!;
+
+    private AzuriteContainer azuriteContainer = null!;
+
+    private StorageConfiguration storageConfiguration = null!;
+
+    [Fact]
+    public async Task GetNewPlannedHomeworksAsync_HomeworkWithFile_AddsFileToBlobStorageAndReturnsNewHomework()
+    {
+        // Arrange
+        const int teacherId = 1;
+
+        const string fileName = "anyFile.txt";
+        
+        var blobContainerClient = new BlobContainerClient(this.storageConfiguration.ConnectionString, $"teacher-{teacherId}");
+        
+        var course = new Course
+        {
+            Class = new Class
+            {
+                Students = new List<Student>
+                {
+                    new() { Id = 1 }
+                }
+            }
+        };
+        
+        var fileStream = new MemoryStream();
+        byte[] fileContent = [1];
+            fileStream.Write(fileContent, 0, fileContent.Length);
+        fileStream.Seek(0, SeekOrigin.Begin);
+
+        var newPlannedHomeworks = new List<NewPlannedHomework>
+        {
+            new("Test", DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1)), 1, new List<IFile>
+            {
+                new File(fileName, fileContent.Length, "text/plain", fileStream)
+            })
+        };
+        
+        // Act
+        var result = await this.sut.CreateNewPlannedHomeworksAsync(newPlannedHomeworks, course, teacherId);
+
+        // Assert
+        result.Count.Should().Be(1);
+
+        var homework = result.First();
+
+        homework.HomeworkFiles.Count.Should().Be(1);
+
+        (await blobContainerClient.ExistsAsync()).Value.Should().BeTrue();
+
+        var existingBlobs = blobContainerClient.GetBlobs().ToList();
+
+        existingBlobs.Count.Should().Be(1);
+
+        existingBlobs.First().Name.Should().Contain(fileName);
+    }
     
+    [Fact]
+    public async Task GetNewPlannedHomeworksAsync_ClassWithStudents_CreatesStudentHomeworksForAllStudentsOfTheClass()
+    {
+        // Arrange
+        const int teacherId = 1;
+
+        var course = new Course
+        {
+            Class = new Class
+            {
+                Students = new List<Student>
+                {
+                    new() { Id = 1 },
+                    new() { Id = 2 }
+                }
+            }
+        };
+        
+        var newPlannedHomeworks = new List<NewPlannedHomework>
+        {
+            new("Test", DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1)), 1, new List<IFile>())
+        };
+        
+        // Act
+        var result = await this.sut.CreateNewPlannedHomeworksAsync(newPlannedHomeworks, course, teacherId);
+
+        // Assert
+        result.Count.Should().Be(1);
+
+        var homework = result.First();
+
+        homework.HomeworkFiles.Count.Should().Be(0);
+
+        homework.StudentHomeworks.Count.Should().Be(course.Class.Students.Count);
+
+        homework.StudentHomeworks
+            .Select(x => x.CompletionStatus)
+            .All(x => x == HomeworkCompletionStatus.NotDone).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task UpdateHomeworkListAsync()
+    {
+        // Arrange
+        const int teacherId = 1;
+                
+        var course = new Course
+        {
+            Class = new Class
+            {
+                Students = new List<Student>
+                {
+                    new() { Id = 1 }
+                }
+            }
+        };
+
+        var existingPlannedHomeworks = new List<Homework>()
+        {
+            new Homework
+            {
+               Id = 1,
+               Title = "Test",
+               PlannedDate = DateOnly.FromDateTime(DateTime.UtcNow),
+               PlannedHour = 2
+            }
+        };
+
+        var updatedPlannedHomeworks = new List<UpdatedPlannedHomework>
+        {
+            
+        };
+
+        var expectedHomework = new UpdatedPlannedHomework(1, "UpdatedTitle", DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1)), 6, new List<HomeworkFile>(), null);
+        
+        // Act
+        var homeworks = await this.sut.UpdateHomeworkListAsync(course, teacherId, existingPlannedHomeworks, updatedPlannedHomeworks, new List<NewPlannedHomework>());
+        
+        // Assert
+        homeworks.Count.Should().Be(1);
+
+        var homework = homeworks.First();
+
+        homework.Title.Should().Be(expectedHomework.Title);
+        homework.PlannedHour.Should().Be(expectedHomework.PlannedHour);
+        homework.PlannedDate.Should().Be(expectedHomework.PlannedDate);
+    }
+
+    public async Task InitializeAsync()
+    {
+        await StartAzuriteContainerAsync();
+        
+        this.SetupSut();
+    }
+
+    private void SetupSut()
+    {
+        this.dbContext = new TimeToTeachContext(new DbContextOptionsBuilder<TimeToTeachContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+
+        var unitOfWorkMock = new Mock<IUnitOfWork>();
+
+        unitOfWorkMock.SetupGet(uow => uow.HomeworkRepository)
+            .Returns(new HomeworkRepository(this.dbContext));
+
+        unitOfWorkMock.SetupGet(uow => uow.StudentRepository)
+            .Returns(new StudentRepository(this.dbContext));
+
+        unitOfWorkMock.SetupGet(uow => uow.StudentHomeworkRepository)
+            .Returns(new StudentHomeworkRepository(this.dbContext));
+
+        this.sut = new HomeworkService(unitOfWorkMock.Object, new BlobStorageService(this.storageConfiguration));
+    }
+
+    private async Task StartAzuriteContainerAsync()
+    {
+        this.azuriteContainer = new AzuriteBuilder().Build();
+
+        await this.azuriteContainer.StartAsync();
+
+        this.storageConfiguration = new StorageConfiguration
+        {
+            ConnectionString = this.azuriteContainer.GetConnectionString(),
+            ExpirationDays = 365
+        };
+    }
+
+    public async Task DisposeAsync()
+    {
+        await this.azuriteContainer.DisposeAsync();
+    }
 }

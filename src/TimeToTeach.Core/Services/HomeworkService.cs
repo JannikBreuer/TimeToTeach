@@ -42,8 +42,8 @@ namespace TimeToTeach.Core.Services
                 var updatedPlannedHomework = updatedHomeworks.Single(x => x.HomeworkId == plannedHomework.Id);
 
                 plannedHomework.Title = updatedPlannedHomework.Title;
-                plannedHomework.PlannedDate = updatedPlannedHomework.Date;
-                plannedHomework.PlannedHour = updatedPlannedHomework.Hour;
+                plannedHomework.PlannedDate = updatedPlannedHomework.PlannedDate;
+                plannedHomework.PlannedHour = updatedPlannedHomework.PlannedHour;
 
                 homeworkFilesToRemove.AddRange(plannedHomework.HomeworkFiles.Where(x => updatedPlannedHomework.Files.All(f => x.Id != f.Id)));
 
@@ -64,12 +64,19 @@ namespace TimeToTeach.Core.Services
             }
 
             // Add new Homeworks:
-            existingHomeworks.AddRange(await GetNewPlannedHomeworksAsync(newPlannedHomeworks, course, teacherId));
+            existingHomeworks.AddRange(await CreateNewPlannedHomeworksAsync(newPlannedHomeworks, course, teacherId));
 
             return existingHomeworks;
         }
 
-        public async Task<List<Homework>> GetNewPlannedHomeworksAsync(List<NewPlannedHomework> newPlannedHomeworks,
+        /// <summary>
+        /// Creates new planned homework entities but doesn't save them database. It already uploads the files from the new homeworks.
+        /// </summary>
+        /// <param name="newPlannedHomeworks">The new planned homeworks which should be created</param>
+        /// <param name="course">Course for which the homeworks should be created</param>
+        /// <param name="teacherId">The corresponding teacher</param>
+        /// <returns>The new created homeworks</returns>
+        public async Task<List<Homework>> CreateNewPlannedHomeworksAsync(List<NewPlannedHomework> newPlannedHomeworks,
             Course course, int teacherId)
         {
             if (newPlannedHomeworks.Count == 0)
@@ -88,7 +95,7 @@ namespace TimeToTeach.Core.Services
                     Title = newPlannedHomework.Title,
                     StudentHomeworks = course.Class.Students.Select(s => new StudentHomework
                     {
-                        CompletionStatus = HomeworkCompletionStatus.Done,
+                        CompletionStatus = HomeworkCompletionStatus.NotDone,
                         StudentId = s.Id
                     }).ToList()
                 };
@@ -183,7 +190,7 @@ namespace TimeToTeach.Core.Services
         
         private static string GetHomeworkContainerName(int teacherId)
         {
-            return teacherId.ToString();
+            return $"teacher-{teacherId}";
         }
     }
 }

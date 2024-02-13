@@ -10,7 +10,7 @@ namespace TimeToTeach.Core.Interfaces.Services
             List<UpdatedPlannedHomework> updatedHomeworks,
             List<NewPlannedHomework> newPlannedHomeworks);
 
-        Task<List<Homework>> GetNewPlannedHomeworksAsync(List<NewPlannedHomework> newPlannedHomeworks,
+        Task<List<Homework>> CreateNewPlannedHomeworksAsync(List<NewPlannedHomework> newPlannedHomeworks,
             Course course, int teacherId);
         
         Task<List<DueHomework>> GetDueHomeworksAsync(int courseId, DateOnly date, int hour, bool asNoTracking);

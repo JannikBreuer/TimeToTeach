@@ -112,7 +112,7 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
             CourseId = request.CourseId,
             Notes = request.Notes,
             Title = request.Title,
-            PlannedHomeworks = await this.homeworkService.GetNewPlannedHomeworksAsync(request.PlannedHomeworks, relatedCourse, request.TeacherId)
+            PlannedHomeworks = await this.homeworkService.CreateNewPlannedHomeworksAsync(request.PlannedHomeworks, relatedCourse, request.TeacherId)
         };
 
         AddStudentAttendances(relatedCourse, newCourseBookEntry, request.StudentAttendances);

@@ -1,4 +1,4 @@
-﻿namespace TimeToTeach.Infrastructure.Storage;
+﻿namespace TimeToTeach.Core.Interfaces.Storage;
 
 public interface IFile
 {
