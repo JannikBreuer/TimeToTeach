@@ -22,6 +22,12 @@ public class CourseBookEntriesController : ApiControllerBase
         this.mapper = mapper;
     }
 
+    [HttpPatch("test")]
+    public ActionResult Test(IFormFile file)
+    {
+        return Ok();
+    }
+
     [HttpGet]
     public async Task<ActionResult> GetAllCourseBookEntries([ModelBinder(typeof(ShortIdModelBinder))] int courseId)
     {
@@ -44,7 +50,7 @@ public class CourseBookEntriesController : ApiControllerBase
     }
 
     [HttpPatch("{id}")]
-    public async Task<ActionResult> UpdateCourseBookEntry([ModelBinder(typeof(ShortIdModelBinder))] int id, UpdateCourseBookEntryRequest request)
+    public async Task<ActionResult> UpdateCourseBookEntry([ModelBinder(typeof(ShortIdModelBinder))] int id, [FromForm]UpdateCourseBookEntryRequest request)
     {
         var result = await this.courseBookEntryService
             .UpdateAsync(new UpdateCourseBookEntry(id, request.Title, this.TeacherUser.Id, request.Notes,

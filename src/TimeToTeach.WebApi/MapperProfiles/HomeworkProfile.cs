@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using TimeToTeach.Core.Models.Homework;
 using TimeToTeach.WebApi.Models.Dtos.Homework;
+using File = TimeToTeach.Core.Models.File.File;
 
 namespace TimeToTeach.WebApi.MapperProfiles;
 
@@ -10,7 +11,9 @@ public class HomeworkProfile : Profile
     {
         this.CreateMap<NewPlannedHomework, NewPlannedHomeworkDto>();
         
-        this.CreateMap<NewPlannedHomeworkDto, NewPlannedHomework>();
+        this.CreateMap<NewPlannedHomeworkDto, NewPlannedHomework>()
+            .ForMember(x => x.NewFiles, c => 
+                c.MapFrom(y => y.NewFiles.Select(nf => new File(nf.FileName, nf.OpenReadStream(), nf.Length, nf.ContentType))));
         
         this.CreateMap<PlannedHomework, PlannedHomeworkDto>();
 
@@ -24,6 +27,8 @@ public class HomeworkProfile : Profile
         
         this.CreateMap<DueHomeworkDto, DueHomework>();
         
-        this.CreateMap<UpdatedPlannedHomeworkDto, UpdatedPlannedHomework>();
+        this.CreateMap<UpdatedPlannedHomeworkDto, UpdatedPlannedHomework>()
+            .ForMember(x => x.NewFiles, c => 
+                c.MapFrom(y => (y.NewFiles ?? new List<IFormFile>()).Select(nf => new File(nf.FileName, nf.OpenReadStream(), nf.Length, nf.ContentType))));
     }
 }

@@ -3,6 +3,7 @@ import { CourseBookEntry } from '../types/my/courseBook/courseBookEntry';
 import { CourseBookEntryInfo } from '../types/my/courseBook/courseBookEntryInfo';
 import { CreateCourseBookEntryProps } from '../hooks/mutation/CourseBookEntry/useCreateCourseBookEntry';
 import { UpdateCourseBookEntryProps } from '../hooks/mutation/CourseBookEntry/useUpdateCourseBookEntry';
+import { objectToFormData } from '../helpers/formDataHelper';
 
 export function getAllCourseBookEntries(courseId: string) {
   return httpClient.get<CourseBookEntryInfo[]>(
@@ -48,25 +49,13 @@ export function createCourseBookEntry(request: CreateCourseBookEntryProps) {
 }
 
 export function updateCourseBookEntry(request: UpdateCourseBookEntryProps) {
+  const formData = objectToFormData(request);
+
   return httpClient.patch<CourseBookEntry>(
     `${getCourseBookEntryBaseUrl(request.courseId)}/${
       request.courseBookEntryId
     }`,
-    {
-      title: request.title,
-      notes: request.notes,
-      plannedHomeworks: request.plannedHomeworks.map((x) => ({
-        ...x,
-        plannedDate: x.plannedDate.formatDateOnly(),
-      })),
-      newPlannedHomeworks: request.newPlannedHomeworks.map((x) => ({
-        title: x.title,
-        plannedHour: x.plannedHour,
-        plannedDate: x.plannedDate.formatDateOnly(),
-      })),
-      dueHomeworks: request.dueHomeworks,
-      studentAttendances: request.studentAttendances,
-    },
+    formData,
     {
       headers: {
         'Content-Type': 'multipart/form-data',

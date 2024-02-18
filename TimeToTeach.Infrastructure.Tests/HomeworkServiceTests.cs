@@ -55,7 +55,7 @@ public class HomeworkServiceTests : IAsyncLifetime
         {
             new("Test", DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1)), 1, new List<IFile>
             {
-                new File(fileName, fileContent.Length, "text/plain", fileStream)
+                new Core.Models.File.File(fileName, fileStream, fileContent.Length, "text/plain")
             })
         };
         
@@ -223,7 +223,7 @@ public class HomeworkServiceTests : IAsyncLifetime
         
         var expectedHomework = new UpdatedPlannedHomework(1, "Test", DateOnly.FromDateTime(DateTime.UtcNow), 2, new List<HomeworkFile>(), new List<IFile>
         {
-            new File(fileName, fileContent.Length, "text/plain", fileStream)
+            new Core.Models.File.File(fileName, fileStream, fileContent.Length, "text/plain")
         });
         
         var updatedPlannedHomeworks = new List<UpdatedPlannedHomework>

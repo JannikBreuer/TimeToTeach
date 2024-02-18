@@ -1,6 +1,6 @@
 ﻿using TimeToTeach.Core.Interfaces.Storage;
 
-namespace TimeToTeach.Infrastructure.Tests;
+namespace TimeToTeach.Core.Models.File;
 
 public class File : IFile
 {
@@ -11,15 +11,15 @@ public class File : IFile
     public long Length { get; }
 
     public string ContentType { get; }
-    
-    public File(string fileName, long length, string contentType, Stream fileStream)
+
+    public File(string fileName, Stream fileStream, long length, string contentType)
     {
         this.FileName = fileName;
+        this.FileStream = fileStream;
         this.Length = length;
         this.ContentType = contentType;
-        this.FileStream = fileStream;
     }
-
+    
     public Stream OpenReadStream()
     {
         return this.FileStream;
