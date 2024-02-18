@@ -19,7 +19,6 @@ public class CourseBookEntryService(IUnitOfWork unitOfWork, IHomeworkService hom
     /// <returns></returns>
     public async Task<List<CourseBookEntryInfo>> GetAllCourseBookEntriesAsync(int courseId, int teacherId)
     {
-        // Todo: Maybe add check for teacher
         return await this.unitOfWork.CourseBookEntryRepository.GetAllFromCourseAsync(courseId, teacherId);
     }
 

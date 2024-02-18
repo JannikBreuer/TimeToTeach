@@ -19,12 +19,13 @@ import {
 } from '../../Common/Lists/RadioGroupList';
 import { StudentAttendanceStatus } from '../../../types/my/student/studentAttendanceStatus';
 import { getStudentAttendanceStatusDisplayText } from '../../../enum/enumDisplayText';
+import { UpdatedCourseBookEntry } from '../../../types/my/courseBook/updatedCourseBookEntry';
 
 type StudentAttendancesSectionProps = {
   studentAttendances: StudentAttendance[];
   students: Student[];
   handleUpdateCourseBookEntry: (
-    updatedEntry: Partial<CourseBookEntry>,
+    updatedEntry: Partial<UpdatedCourseBookEntry>,
     prevEntry?: CourseBookEntry,
   ) => void;
 };

@@ -1,6 +1,7 @@
 import {
   Alert,
   Box,
+  Button,
   Divider,
   IconButton,
   Stack,
@@ -21,15 +22,14 @@ import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
 import { BackdropLoadingSpinner } from '../../Common/Loading/BackdropLoadingSpinner';
 import { useStudentsByClass } from '../../../hooks/queries/Student/useStudentsByClass';
 import { Course } from '../../../types/my/course/course';
-import { CourseBookEntry } from '../../../types/my/courseBook/courseBookEntry';
 import { useDueHomeworks } from '../../../hooks/queries/CourseBookEntry/useDueHomeworks';
 import { useDeleteCourseBookEntry } from '../../../hooks/mutation/CourseBookEntry/useDeleteCourseBookEntry';
 import { StudentAttendanceStatus } from '../../../types/my/student/studentAttendanceStatus';
-import { getEnumKeyByValue } from '../../../helpers/enumHelper';
+import { UpdatedCourseBookEntry } from '../../../types/my/courseBook/updatedCourseBookEntry';
 
 import { DueHomeworkItemsSection } from './DueHomeworkItemsSection';
 import { StudentAttendancesSection } from './StudentAttendanceSection';
-import { PlannedHomeworksSection } from './PlannedHomeworksSection';
+import { PlannedHomeworksSection } from './PlannedHomework/PlannedHomeworksSection';
 
 type CreateOrEditScheduleEventDialogProps = {
   courseBookEntryId: string | undefined;
@@ -43,7 +43,7 @@ type CreateOrEditCourseBookEntryFormData = {
   notes: string | undefined;
 };
 
-const defaultCourseBookEntry: CourseBookEntry = {
+const defaultCourseBookEntry: UpdatedCourseBookEntry = {
   id: '', // Provide a suitable default value or generate a unique ID
   hour: 0,
   date: dayjs(), // Provide a default date or handle this case as needed
@@ -120,10 +120,10 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
   } = useForm<CreateOrEditCourseBookEntryFormData>({});
 
   const [updatedCourseBookEntry, setUpdatedCourseBookEntry] =
-    useState<CourseBookEntry>(defaultCourseBookEntry);
+    useState<UpdatedCourseBookEntry>(defaultCourseBookEntry);
 
   const handleUpdateCourseBookEntry = useCallback(
-    (updatedEntry: Partial<CourseBookEntry>) => {
+    (updatedEntry: Partial<UpdatedCourseBookEntry>) => {
       setUpdatedCourseBookEntry((prevEntry) => ({
         ...prevEntry,
         ...updatedEntry,
@@ -145,6 +145,10 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
       if (courseBookEntry) {
         setUpdatedCourseBookEntry({
           ...courseBookEntry,
+          plannedHomeworks: courseBookEntry.plannedHomeworks.map((x) => ({
+            ...x,
+            newFiles: [],
+          })),
           newPlannedHomeworks: [],
         });
       }
@@ -176,7 +180,6 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
         hour,
         notes: data.notes,
         title: data.title!,
-        plannedHomeworks: updatedCourseBookEntry.plannedHomeworks,
         newPlannedHomeworks: updatedCourseBookEntry.newPlannedHomeworks,
         studentAttendances: updatedCourseBookEntry.studentAttendances,
         dueHomeworks: updatedCourseBookEntry.dueHomeworks,
@@ -245,9 +248,11 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
         <Typography>{`(${day.getDayOfWeek()}, ${day.formatDateOnly()}, Hour: ${hour})`}</Typography>
       </Box>
       {!isCreating && (
-        <Box sx={{ display: 'flex', flexDirection: 'row-reverse' }}>
-          <IconButton
+        <Box sx={{ mb: 2, display: 'flex', flexDirection: 'row-reverse' }}>
+          <Button
             color="error"
+            startIcon={<DeleteIcon />}
+            variant="contained"
             onClick={() =>
               deleteCourseBookEntry({
                 courseId: currentCourse.id,
@@ -255,8 +260,8 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
               })
             }
           >
-            <DeleteIcon />
-          </IconButton>
+            Delete Entry
+          </Button>
         </Box>
       )}
       <Stack direction="column" spacing={2}>

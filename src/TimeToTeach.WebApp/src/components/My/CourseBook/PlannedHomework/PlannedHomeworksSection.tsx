@@ -11,20 +11,23 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { FunctionComponent, useCallback } from 'react';
 import { Dayjs } from 'dayjs';
 
-import { PlannedHomework } from '../../../types/my/homework/plannedHomework';
-import { useActiveSchedule } from '../../../hooks/queries/Schedule/useActiveSchedule';
-import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
-import { CourseBookEntry } from '../../../types/my/courseBook/courseBookEntry';
+import { useActiveSchedule } from '../../../../hooks/queries/Schedule/useActiveSchedule';
+import { ContentLoadingError } from '../../../Common/Error/ContentLoadingError';
+import { CourseBookEntry } from '../../../../types/my/courseBook/courseBookEntry';
+import { NewPlannedHomework } from '../../../../types/my/homework/newPlannedHomework';
+import { UpdatedCourseBookEntry } from '../../../../types/my/courseBook/updatedCourseBookEntry';
+import { UpdatedPlannedHomework } from '../../../../types/my/homework/updatedPlannedHomework';
 
 import { PlannedHomeworkEntry } from './PlannedHomeworkEntry';
+import { AddNewPlannedHomeworkEntry } from './AddNewPlannedHomeworkEntry';
 import { NewPlannedHomeworkEntry } from './NewPlannedHomeworkEntry';
 
 type PlannedHomeworksSectionProps = {
   courseId: string;
-  plannedHomeworks: PlannedHomework[];
-  newPlannedHomeworks: PlannedHomework[];
+  plannedHomeworks: UpdatedPlannedHomework[];
+  newPlannedHomeworks: NewPlannedHomework[];
   handleUpdateCourseBookEntry: (
-    updatedEntry: Partial<CourseBookEntry>,
+    updatedEntry: Partial<UpdatedCourseBookEntry>,
     prevEntry?: CourseBookEntry,
   ) => void;
   selectedCourseBookEntryDay: Dayjs;
@@ -46,7 +49,7 @@ export const PlannedHomeworksSection: FunctionComponent<
   } = useActiveSchedule(courseId);
 
   const handleAddNewPlannedHomework = useCallback(
-    (newPlannedHomework: PlannedHomework) => {
+    (newPlannedHomework: NewPlannedHomework) => {
       handleUpdateCourseBookEntry({
         newPlannedHomeworks: [...newPlannedHomeworks, newPlannedHomework],
       });
@@ -55,7 +58,7 @@ export const PlannedHomeworksSection: FunctionComponent<
   );
 
   const handlePlannedHomeworksChange = useCallback(
-    (updatedPlannedHomework: PlannedHomework) => {
+    (updatedPlannedHomework: UpdatedPlannedHomework) => {
       const index = plannedHomeworks.findIndex(
         (plannedHomework) =>
           plannedHomework.homeworkId === updatedPlannedHomework.homeworkId,
@@ -74,16 +77,16 @@ export const PlannedHomeworksSection: FunctionComponent<
   );
 
   const handleNewPlannedHomeworksChange = useCallback(
-    (updatedPlannedHomework: PlannedHomework) => {
+    (updatedNewPlannedHomework: NewPlannedHomework) => {
       const index = newPlannedHomeworks.findIndex(
         (plannedHomework) =>
-          plannedHomework.homeworkId === updatedPlannedHomework.homeworkId,
+          plannedHomework.homeworkId === updatedNewPlannedHomework.homeworkId,
       );
 
       const newArray = [...newPlannedHomeworks];
 
       if (index !== -1) {
-        newArray[index] = updatedPlannedHomework;
+        newArray[index] = updatedNewPlannedHomework;
       } else {
         throw new Error('Could not find the homework to update!');
       }
@@ -142,7 +145,7 @@ export const PlannedHomeworksSection: FunctionComponent<
             />
           ))}
           {newPlannedHomeworks?.map((newPlannedHomework) => (
-            <PlannedHomeworkEntry
+            <NewPlannedHomeworkEntry
               key={newPlannedHomework.homeworkId}
               activeSchedule={activeSchedule}
               handlePlannedHomeworkChanged={handleNewPlannedHomeworksChange}
@@ -152,7 +155,7 @@ export const PlannedHomeworksSection: FunctionComponent<
             />
           ))}
           <Divider />
-          <NewPlannedHomeworkEntry
+          <AddNewPlannedHomeworkEntry
             activeSchedule={activeSchedule}
             selectedCourseBookEntryDay={selectedCourseBookEntryDay}
             onSubmit={handleAddNewPlannedHomework}

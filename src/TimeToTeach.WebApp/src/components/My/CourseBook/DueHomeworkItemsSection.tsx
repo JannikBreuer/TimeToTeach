@@ -18,6 +18,7 @@ import { Student } from '../../../types/my/student/student';
 import { getStudentNameLabel } from '../../../helpers/studentHelper';
 import { CourseBookEntry } from '../../../types/my/courseBook/courseBookEntry';
 import { getHomeworkStatusDisplayText } from '../../../enum/enumDisplayText';
+import { UpdatedCourseBookEntry } from '../../../types/my/courseBook/updatedCourseBookEntry';
 
 type DueHomeworkItemProps = {
   dueHomework: DueHomework;
@@ -95,7 +96,7 @@ type DueHomeworkItemsSectionProps = {
   dueHomeworks: DueHomework[];
   students: Student[];
   handleUpdateCourseBookEntry: (
-    updatedEntry: Partial<CourseBookEntry>,
+    updatedEntry: Partial<UpdatedCourseBookEntry>,
     prevEntry?: CourseBookEntry,
   ) => void;
 };

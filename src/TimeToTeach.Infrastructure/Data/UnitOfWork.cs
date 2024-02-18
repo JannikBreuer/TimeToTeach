@@ -1,4 +1,5 @@
-﻿using TimeToTeach.Core.Interfaces;
+﻿using Microsoft.EntityFrameworkCore.Storage;
+using TimeToTeach.Core.Interfaces;
 using TimeToTeach.Core.Interfaces.Repositories;
 
 namespace TimeToTeach.Infrastructure.Data;
@@ -75,6 +76,11 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
     public async Task<int> SaveChangesAsync()
     {
         return await this.timeToTeachContext.SaveChangesAsync();
+    }
+
+    public async Task<IDbContextTransaction> BeginTransactionAsync()
+    {
+        return await this.timeToTeachContext.Database.BeginTransactionAsync();
     }
 
     public void Dispose()

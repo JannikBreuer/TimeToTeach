@@ -12,7 +12,6 @@ export type CourseBookEntry = {
   notes: string | undefined;
   // Homeworks, which were created in this schedule
   plannedHomeworks: PlannedHomework[];
-  newPlannedHomeworks: PlannedHomework[];
   // Homeworks, which should be done in this course book entry
   dueHomeworks: DueHomework[];
   studentAttendances: StudentAttendance[];

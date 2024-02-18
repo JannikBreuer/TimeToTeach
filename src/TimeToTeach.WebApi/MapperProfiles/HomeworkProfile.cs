@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using TimeToTeach.Core.Models.CourseBook;
 using TimeToTeach.Core.Models.Homework;
 using TimeToTeach.WebApi.Models.Dtos.Homework;
 
@@ -11,18 +10,20 @@ public class HomeworkProfile : Profile
     {
         this.CreateMap<NewPlannedHomework, NewPlannedHomeworkDto>();
         
-        this.CreateMap<PlannedHomework, PlannedHomeworkDto>();
-
-        this.CreateMap<DueHomework, DueHomeworkDto>();
-
-        this.CreateMap<StudentHomeworkModel, StudentHomeworkDto>();
-        
         this.CreateMap<NewPlannedHomeworkDto, NewPlannedHomework>();
         
-        this.CreateMap<PlannedHomeworkDto, PlannedHomework>();
+        this.CreateMap<PlannedHomework, PlannedHomeworkDto>();
 
-        this.CreateMap<DueHomeworkDto, DueHomework>();
+        this.CreateMap<HomeworkFile, HomeworkFileDto>();
+
+        this.CreateMap<StudentHomeworkModel, StudentHomeworkDto>();
 
         this.CreateMap<StudentHomeworkDto, StudentHomeworkModel>();
+        
+        this.CreateMap<DueHomework, DueHomeworkDto>();
+        
+        this.CreateMap<DueHomeworkDto, DueHomework>();
+        
+        this.CreateMap<UpdatedPlannedHomeworkDto, UpdatedPlannedHomework>();
     }
 }

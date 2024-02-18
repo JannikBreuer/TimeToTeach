@@ -1,8 +1,6 @@
-import { Dayjs } from 'dayjs';
+import { HomeworkFile } from './homeworkFile';
+import { PlannedHomeworkBase } from './plannedHomeworkBase';
 
-export type PlannedHomework = {
-  homeworkId: string;
-  title: string;
-  date: Dayjs;
-  hour: number;
+export type PlannedHomework = PlannedHomeworkBase & {
+  files: HomeworkFile[];
 };

@@ -17,7 +17,7 @@ namespace TimeToTeach.Migrations.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.0")
+                .HasAnnotation("ProductVersion", "8.0.1")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -280,6 +280,39 @@ namespace TimeToTeach.Migrations.Migrations
                     b.HasIndex("CourseBookEntryId");
 
                     b.ToTable("Homework");
+                });
+
+            modelBuilder.Entity("TimeToTeach.Core.Entities.HomeworkFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Delete")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
+
+                    b.Property<string>("FileUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("HomeworkId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HomeworkId");
+
+                    b.ToTable("HomeworkFile");
                 });
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.IdentityUser", b =>
@@ -617,6 +650,15 @@ namespace TimeToTeach.Migrations.Migrations
                     b.Navigation("CourseBookEntry");
                 });
 
+            modelBuilder.Entity("TimeToTeach.Core.Entities.HomeworkFile", b =>
+                {
+                    b.HasOne("TimeToTeach.Core.Entities.Homework", "Homework")
+                        .WithMany("HomeworkFiles")
+                        .HasForeignKey("HomeworkId");
+
+                    b.Navigation("Homework");
+                });
+
             modelBuilder.Entity("TimeToTeach.Core.Entities.IdentityUser", b =>
                 {
                     b.HasOne("TimeToTeach.Core.Entities.Teacher", "Teacher")
@@ -723,6 +765,8 @@ namespace TimeToTeach.Migrations.Migrations
 
             modelBuilder.Entity("TimeToTeach.Core.Entities.Homework", b =>
                 {
+                    b.Navigation("HomeworkFiles");
+
                     b.Navigation("StudentHomeworks");
                 });
 

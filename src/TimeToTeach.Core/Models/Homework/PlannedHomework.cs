@@ -3,4 +3,4 @@
 /// <summary>
 /// Is used for adding new homeworks in a schedule
 /// </summary>
-public record PlannedHomework(int HomeworkId, string Title, DateOnly Date, int Hour, List<HomeworkFile> Files);
+public record PlannedHomework(int HomeworkId, string Title, DateOnly PlannedDate, int PlannedHour, List<HomeworkFile> Files);

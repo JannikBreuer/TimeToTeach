@@ -15,28 +15,27 @@ import CheckIcon from '@mui/icons-material/Check';
 import CancelIcon from '@mui/icons-material/Cancel';
 import AddIcon from '@mui/icons-material/Add';
 
-import { SchoolHours } from '../../../constants/SchoolHours';
-import { CourseSchedule } from '../../../types/my/schedule/schedule';
-import { DatePicker } from '../../Common/Picker/DatePicker';
-import { PlannedHomework } from '../../../types/my/homework/plannedHomework';
+import { SchoolHours } from '../../../../constants/SchoolHours';
+import { CourseSchedule } from '../../../../types/my/schedule/schedule';
+import { DatePicker } from '../../../Common/Picker/DatePicker';
+import { NewPlannedHomework } from '../../../../types/my/homework/newPlannedHomework';
+import { StyledDay } from '../StyledDaySelection';
+import { StyledSchoolHourMenuItem } from '../StyledSchoolHourMenuItem';
 
-import { StyledDay } from './StyledDaySelection';
-import { StyledSchoolHourMenuItem } from './StyledSchoolHourMenuItem';
-
-type NewPlannedHomeworkEntryProps = {
-  onSubmit: (newPlannedHomework: PlannedHomework) => void;
+type AddNewPlannedHomeworkEntryProps = {
+  onSubmit: (newPlannedHomework: NewPlannedHomework) => void;
   activeSchedule: CourseSchedule;
   selectedCourseBookEntryDay: Dayjs;
 };
 
-type NewPlannedHomework = {
+type NewPlannedHomeworkDto = {
   newPlannedHomeworkTitle: string;
-  hour: number;
-  date: Dayjs;
+  plannedHour: number;
+  plannedDate: Dayjs;
 };
 
-export const NewPlannedHomeworkEntry: FunctionComponent<
-  NewPlannedHomeworkEntryProps
+export const AddNewPlannedHomeworkEntry: FunctionComponent<
+  AddNewPlannedHomeworkEntryProps
 > = ({ onSubmit, activeSchedule, selectedCourseBookEntryDay }) => {
   const [isAddingNewPlannedHomework, setIsAddingNewPlannedHomework] =
     useState<boolean>(false);
@@ -45,9 +44,9 @@ export const NewPlannedHomeworkEntry: FunctionComponent<
     return activeSchedule.scheduleEntries.map((x) => x.dayOfWeek);
   }, [activeSchedule]);
 
-  const defaultValues: DefaultValues<NewPlannedHomework> = {
-    date: dayjs(),
-    hour: 1,
+  const defaultValues: DefaultValues<NewPlannedHomeworkDto> = {
+    plannedDate: dayjs(),
+    plannedHour: 1,
   };
 
   const {
@@ -56,11 +55,11 @@ export const NewPlannedHomeworkEntry: FunctionComponent<
     control,
     reset,
     formState: { errors },
-  } = useForm<NewPlannedHomework>({ defaultValues });
+  } = useForm<NewPlannedHomeworkDto>({ defaultValues });
 
   const dateInputValue = useWatch({
     control,
-    name: 'date',
+    name: 'plannedDate',
   });
 
   const saveNewPlannedHomeworkEntry = handleSubmit((data) => {
@@ -69,6 +68,7 @@ export const NewPlannedHomeworkEntry: FunctionComponent<
       title: data.newPlannedHomeworkTitle,
       // just generate a rndom uuid so you can edit the homework later on befor saving it
       homeworkId: crypto.randomUUID(),
+      newFiles: [],
     });
 
     setIsAddingNewPlannedHomework(false);
@@ -99,7 +99,7 @@ export const NewPlannedHomeworkEntry: FunctionComponent<
               <Stack direction="row" spacing={1}>
                 <Controller
                   control={control}
-                  name="date"
+                  name="plannedDate"
                   render={({ field: { value, onChange } }) => (
                     <DatePicker
                       shouldDisableDate={(date) =>
@@ -118,14 +118,14 @@ export const NewPlannedHomeworkEntry: FunctionComponent<
                     />
                   )}
                 />
-                {errors.date && (
-                  <Alert severity="error">{errors.date.message}</Alert>
+                {errors.plannedDate && (
+                  <Alert severity="error">{errors.plannedDate.message}</Alert>
                 )}
                 <FormControl fullWidth>
                   <InputLabel id="hour-select-label">Hour</InputLabel>
                   <Controller
                     control={control}
-                    name="hour"
+                    name="plannedHour"
                     render={({ field: { value, onChange } }) => (
                       <Select
                         disabled={!dateInputValue}
@@ -146,8 +146,8 @@ export const NewPlannedHomeworkEntry: FunctionComponent<
                       </Select>
                     )}
                   />
-                  {errors.hour && (
-                    <Alert severity="error">{errors.hour.message}</Alert>
+                  {errors.plannedHour && (
+                    <Alert severity="error">{errors.plannedHour.message}</Alert>
                   )}
                 </FormControl>
               </Stack>

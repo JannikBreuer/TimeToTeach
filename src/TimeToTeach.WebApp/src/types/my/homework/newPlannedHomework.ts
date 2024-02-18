@@ -1,5 +1,3 @@
-import { PlannedHomework } from './plannedHomework';
+import { PlannedHomeworkEditOrCreateBase } from './plannedHomeworkEditOrCreateBase';
 
-export type NewPlannedHomework = PlannedHomework & {
-  uploadedFiles: File[];
-};
+export type NewPlannedHomework = PlannedHomeworkEditOrCreateBase & {};

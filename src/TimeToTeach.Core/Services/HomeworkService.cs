@@ -5,20 +5,17 @@ using TimeToTeach.Core.Interfaces.Storage;
 using TimeToTeach.Core.Models;
 using TimeToTeach.Core.Models.Homework;
 using TimeToTeach.Core.Models.Storage;
+using HomeworkFile = TimeToTeach.Core.Entities.HomeworkFile;
 
 namespace TimeToTeach.Core.Services
 {
     public class HomeworkService(IUnitOfWork unitOfWork, IStorageService storageService) : IHomeworkService
     {
-        public IStorageService StorageService { get; } = storageService;
-        private readonly IUnitOfWork unitOfWork = unitOfWork;
-
-
         public async Task<List<DueHomework>> GetDueHomeworksAsync(int courseId, DateOnly date, int hour,
             bool asNoTracking)
         {
             var dueHomeworks =
-                await this.unitOfWork.HomeworkRepository.GetDueHomeworksAsync(courseId, hour, date, asNoTracking);
+                await unitOfWork.HomeworkRepository.GetDueHomeworksAsync(courseId, hour, date, asNoTracking);
 
             return MapHomeworksToDueHomeworks(dueHomeworks);
         }
@@ -33,8 +30,9 @@ namespace TimeToTeach.Core.Services
             // Remove homeworks which got deleted
             plannedHomeworksToRemove.ForEach(x => existingHomeworks.Remove(x));
 
-            var homeworkFilesToRemove =
-                plannedHomeworksToRemove.SelectMany(x => x.HomeworkFiles).ToList();
+
+
+            var homeworkFilesToRemove = plannedHomeworksToRemove.SelectMany(x => x.HomeworkFiles).ToList();
 
             // Update all planned homeworks
             foreach (var plannedHomework in existingHomeworks)
@@ -50,7 +48,7 @@ namespace TimeToTeach.Core.Services
                 // Add new files from existing homeworks
                 if (updatedPlannedHomework.NewFiles != null && updatedPlannedHomework.NewFiles.Count != 0)
                 {
-                    var fileUploadResults = await this.StorageService.UploadFilesAsync(GetHomeworkContainerName(teacherId), updatedPlannedHomework.NewFiles);
+                    var fileUploadResults = await storageService.UploadFilesAsync(GetHomeworkContainerName(teacherId), updatedPlannedHomework.NewFiles);
                     
                     plannedHomework.HomeworkFiles.AddRange(GetHomeworkFiles(fileUploadResults));
                 }
@@ -65,7 +63,7 @@ namespace TimeToTeach.Core.Services
 
             // Add new Homeworks:
             existingHomeworks.AddRange(await CreateNewPlannedHomeworksAsync(newPlannedHomeworks, course, teacherId));
-
+            
             return existingHomeworks;
         }
 
@@ -90,8 +88,8 @@ namespace TimeToTeach.Core.Services
             {
                 var newHomework = new Homework
                 {
-                    PlannedHour = newPlannedHomework.Hour,
-                    PlannedDate = newPlannedHomework.Date,
+                    PlannedHour = newPlannedHomework.PlannedHour,
+                    PlannedDate = newPlannedHomework.PlannedDate,
                     Title = newPlannedHomework.Title,
                     StudentHomeworks = course.Class.Students.Select(s => new StudentHomework
                     {
@@ -100,7 +98,7 @@ namespace TimeToTeach.Core.Services
                     }).ToList()
                 };
 
-                var fileUploadResults = await this.StorageService.UploadFilesAsync(GetHomeworkContainerName(teacherId), newPlannedHomework.Files);
+                var fileUploadResults = await storageService.UploadFilesAsync(GetHomeworkContainerName(teacherId), newPlannedHomework.NewFiles);
 
                 // If one fails just interrupt the saving process. We dont care if some files are in the blob storage. But we dont want to save the stuff in the database.
                 newHomework.HomeworkFiles = GetHomeworkFiles(fileUploadResults);
@@ -114,7 +112,7 @@ namespace TimeToTeach.Core.Services
             int studentId, int courseId, DateOnly from, DateOnly to)
         {
             var student =
-                await this.unitOfWork.StudentRepository.FindAsync(x => x.Id == studentId && x.TeacherId == teacherId,
+                await unitOfWork.StudentRepository.FindAsync(x => x.Id == studentId && x.TeacherId == teacherId,
                     true);
 
             if (student == null)
@@ -124,7 +122,7 @@ namespace TimeToTeach.Core.Services
             }
 
             var studentHomeworkStatistic =
-                await this.unitOfWork.StudentHomeworkRepository.GetStudentHomeworkStatistic(studentId, teacherId, from,
+                await unitOfWork.StudentHomeworkRepository.GetStudentHomeworkStatistic(studentId, teacherId, from,
                     to);
 
             return new Result<Dictionary<HomeworkCompletionStatus, int>>(studentHomeworkStatistic);
@@ -176,11 +174,11 @@ namespace TimeToTeach.Core.Services
 
             return new Result<List<Homework>>(oldDueHomeworks);
         }
-
-        private static List<Entities.HomeworkFile> GetHomeworkFiles(List<FileUploadResult> fileUploadResults)
+        
+        private static List<HomeworkFile> GetHomeworkFiles(List<FileUploadResult> fileUploadResults)
         {
             return fileUploadResults.Where(x => x.Successful).Select(f =>
-                new Entities.HomeworkFile
+                new HomeworkFile
                 {
                     Delete = false,
                     FileName = f.FileName,

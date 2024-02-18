@@ -1,7 +1,7 @@
 import { QueryFunction, useQuery } from '@tanstack/react-query';
 import { Dayjs } from 'dayjs';
 
-import * as homeworkApi from '../../../services/homeworkSerive';
+import * as homeworkApi from '../../../services/homeworkService';
 
 type StudentHomeworkStatisticQueryKey = [
   key: string,

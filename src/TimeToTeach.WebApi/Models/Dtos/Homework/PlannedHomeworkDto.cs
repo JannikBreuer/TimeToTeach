@@ -10,7 +10,9 @@ public class PlannedHomeworkDto
 
     public string Title { get; set; } = null!;
     
-    public DateOnly Date { get; set; } 
+    public DateOnly PlannedDate { get; set; } 
     
-    public int Hour { get; set; } 
+    public int PlannedHour { get; set; }
+
+    public List<HomeworkFileDto> Files { get; set; } = new();
 }

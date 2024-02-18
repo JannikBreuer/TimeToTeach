@@ -4,4 +4,17 @@ using TimeToTeach.WebApi.Models.Dtos.Student;
 
 namespace TimeToTeach.WebApi.Models.Requests.CourseBook;
 
-public record UpdateCourseBookEntryRequest([Required] string Title, string? Notes, List<PlannedHomeworkDto> PlannedHomeworks, List<NewPlannedHomeworkDto> NewPlannedHomeworks, List<DueHomeworkDto> DueHomeworks, List<StudentAttendanceDto> StudentAttendances);
+public class UpdateCourseBookEntryRequest
+{
+    [Required] public string Title { get; set; } = null!;
+
+    public string? Notes { get; set; }
+
+    public List<UpdatedPlannedHomeworkDto> PlannedHomeworks { get; set; } = [];
+
+    public List<NewPlannedHomeworkDto> NewPlannedHomeworks { get; set; } = [];
+
+    public List<StudentAttendanceDto> StudentAttendances { get; set; } = [];
+
+    public List<DueHomeworkDto> DueHomeworks = [];
+}

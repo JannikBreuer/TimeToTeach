@@ -25,11 +25,6 @@ public class ClassController : ApiControllerBase
         this.classService = classService;
         this.mapper = mapper;
     }
-
-    public void Test(IFormFile  test)
-    {
-        
-    }
     
     [HttpPost]
     public async Task<ActionResult> Create(CreateClassRequest request)

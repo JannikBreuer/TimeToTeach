@@ -48,7 +48,7 @@ public class CourseBookEntriesController : ApiControllerBase
     {
         var result = await this.courseBookEntryService
             .UpdateAsync(new UpdateCourseBookEntry(id, request.Title, this.TeacherUser.Id, request.Notes,
-                this.mapper.Map<List<PlannedHomework>>(request.PlannedHomeworks), this.mapper.Map<List<NewPlannedHomework>>(request.NewPlannedHomeworks), this.mapper.Map<List<DueHomework>>(request.DueHomeworks), this.mapper.Map<List<StudentAttendance>>(request.StudentAttendances)));
+                this.mapper.Map<List<UpdatedPlannedHomework>>(request.PlannedHomeworks), this.mapper.Map<List<NewPlannedHomework>>(request.NewPlannedHomeworks), this.mapper.Map<List<DueHomework>>(request.DueHomeworks), this.mapper.Map<List<StudentAttendance>>(request.StudentAttendances)));
 
         return this.GetActionResultFromResult(result.Map(this.mapper.Map<CourseBookEntryModel, CourseBookEntryDto>));
     }

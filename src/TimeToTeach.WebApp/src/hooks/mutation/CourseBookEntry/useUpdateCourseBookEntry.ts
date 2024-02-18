@@ -3,19 +3,20 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as courseBookEntryApi from '../../../services/courseBookEntryService';
 import { CourseBookEntry } from '../../../types/my/courseBook/courseBookEntry';
 import { CourseBookEntryInfo } from '../../../types/my/courseBook/courseBookEntryInfo';
-import { PlannedHomework } from '../../../types/my/homework/plannedHomework';
 import { DueHomework } from '../../../types/my/homework/dueHomework';
 import { StudentAttendance } from '../../../types/my/student/studentAttendance';
+import { NewPlannedHomework } from '../../../types/my/homework/newPlannedHomework';
+import { UpdatedPlannedHomework } from '../../../types/my/homework/updatedPlannedHomework';
 
 export type UpdateCourseBookEntryProps = {
   courseBookEntryId: string;
   courseId: string;
   title: string;
   notes: string | undefined;
-  plannedHomeworks: PlannedHomework[];
+  plannedHomeworks: UpdatedPlannedHomework[];
   dueHomeworks: DueHomework[];
   studentAttendances: StudentAttendance[];
-  newPlannedHomeworks: PlannedHomework[];
+  newPlannedHomeworks: NewPlannedHomework[];
 };
 
 const updateCourseBookEntry = async (props: UpdateCourseBookEntryProps) => {

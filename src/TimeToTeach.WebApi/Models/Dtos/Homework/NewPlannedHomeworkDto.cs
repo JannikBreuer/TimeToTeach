@@ -1,10 +1,17 @@
-﻿namespace TimeToTeach.WebApi.Models.Dtos.Homework;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace TimeToTeach.WebApi.Models.Dtos.Homework;
 
 public class NewPlannedHomeworkDto
 {
+    [Required]
     public string Title { get; set; } = null!;
     
-    public DateOnly Date { get; set; } 
+    [Required]
+    public DateOnly PlannedDate { get; set; } 
     
-    public int Hour { get; set; } 
+    [Required]
+    public int PlannedHour { get; set; }
+
+    public List<IFormFile> NewFiles { get; set; } = [];
 }

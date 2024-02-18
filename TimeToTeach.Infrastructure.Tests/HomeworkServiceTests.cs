@@ -119,7 +119,7 @@ public class HomeworkServiceTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task UpdateHomeworkListAsync()
+    public async Task UpdateHomeworkListAsync_HomeworkEntryWithAllPropertiesUpdated_ReturnsHomeworkWithAllPropertiesUpdated()
     {
         // Arrange
         const int teacherId = 1;
@@ -137,21 +137,30 @@ public class HomeworkServiceTests : IAsyncLifetime
 
         var existingPlannedHomeworks = new List<Homework>()
         {
-            new Homework
+            new()
             {
                Id = 1,
                Title = "Test",
                PlannedDate = DateOnly.FromDateTime(DateTime.UtcNow),
-               PlannedHour = 2
+               PlannedHour = 2,
+               HomeworkFiles = new List<Core.Entities.HomeworkFile>
+               {
+                   new()
+                   {
+                       Delete = false,
+                       FileName = "test",
+                       FileUrl = "any",
+                   }
+               }
             }
         };
 
+        var expectedHomework = new UpdatedPlannedHomework(1, "UpdatedTitle", DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1)), 6, new List<HomeworkFile>(), null);
+        
         var updatedPlannedHomeworks = new List<UpdatedPlannedHomework>
         {
-            
+          expectedHomework  
         };
-
-        var expectedHomework = new UpdatedPlannedHomework(1, "UpdatedTitle", DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1)), 6, new List<HomeworkFile>(), null);
         
         // Act
         var homeworks = await this.sut.UpdateHomeworkListAsync(course, teacherId, existingPlannedHomeworks, updatedPlannedHomeworks, new List<NewPlannedHomework>());
@@ -164,8 +173,90 @@ public class HomeworkServiceTests : IAsyncLifetime
         homework.Title.Should().Be(expectedHomework.Title);
         homework.PlannedHour.Should().Be(expectedHomework.PlannedHour);
         homework.PlannedDate.Should().Be(expectedHomework.PlannedDate);
+
+        // They will get removed from ef after saving changes
+        homework.HomeworkFiles.Count.Should().Be(1);
+
+        var homeworkFile = homework.HomeworkFiles.First();
+
+        homeworkFile.Delete.Should().BeTrue();
+        homeworkFile.HomeworkId.Should().BeNull();
     }
 
+    [Fact]
+    public async Task UpdateHomeworkListAsync_UpdatedHomeworkWithNewFile_UploadsNewFileAndReturnsHomeworkWithNewFile()
+    {
+        // Arrange
+        const int teacherId = 1;
+                
+        var course = new Course
+        {
+            Class = new Class
+            {
+                Students = new List<Student>
+                {
+                    new() { Id = 1 }
+                }
+            }
+        };
+
+        var existingPlannedHomeworks = new List<Homework>()
+        {
+            new()
+            {
+                Id = 1,
+                Title = "Test",
+                PlannedDate = DateOnly.FromDateTime(DateTime.UtcNow),
+                PlannedHour = 2,
+                HomeworkFiles = []
+            }
+        };
+        
+        const string fileName = "anyFile.txt";
+        
+        var blobContainerClient = new BlobContainerClient(this.storageConfiguration.ConnectionString, $"teacher-{teacherId}");
+
+        var fileStream = new MemoryStream();
+        byte[] fileContent = [1];
+        fileStream.Write(fileContent, 0, fileContent.Length);
+        fileStream.Seek(0, SeekOrigin.Begin);
+        
+        var expectedHomework = new UpdatedPlannedHomework(1, "Test", DateOnly.FromDateTime(DateTime.UtcNow), 2, new List<HomeworkFile>(), new List<IFile>
+        {
+            new File(fileName, fileContent.Length, "text/plain", fileStream)
+        });
+        
+        var updatedPlannedHomeworks = new List<UpdatedPlannedHomework>
+        {
+            expectedHomework  
+        };
+        
+        // Act
+        var homeworks = await this.sut.UpdateHomeworkListAsync(course, teacherId, existingPlannedHomeworks, updatedPlannedHomeworks, new List<NewPlannedHomework>());
+
+        // Assert
+
+        homeworks.Count.Should().Be(1);
+
+        var homework = homeworks.First();
+
+        homework.HomeworkFiles.Count.Should().Be(1);
+
+        var homeworkFile = homework.HomeworkFiles.First();
+
+        homeworkFile.Delete = false;
+
+        homeworkFile.FileName.Should().Be(fileName);
+        
+        (await blobContainerClient.ExistsAsync()).Value.Should().BeTrue();
+
+        var existingBlobs = blobContainerClient.GetBlobs().ToList();
+
+        existingBlobs.Count.Should().Be(1);
+
+        existingBlobs.First().Name.Should().Contain(fileName);
+    }
+    
     public async Task InitializeAsync()
     {
         await StartAzuriteContainerAsync();

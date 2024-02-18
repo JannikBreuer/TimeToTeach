@@ -6,34 +6,45 @@ import {
   Select,
   Stack,
   TextField,
+  Tooltip,
 } from '@mui/material';
 import { FunctionComponent, useCallback, useMemo, useState } from 'react';
 import { Dayjs } from 'dayjs';
-import DeleteIcon from '@mui/icons-material/Delete';
+import {
+  CloudUpload as CloudUploadIcon,
+  Delete as DeleteIcon,
+  Article as ArticleIcon,
+} from '@mui/icons-material';
 
-import { DatePicker } from '../../Common/Picker/DatePicker';
-import { PlannedHomework } from '../../../types/my/homework/plannedHomework';
-import { CourseSchedule } from '../../../types/my/schedule/schedule';
-import { SchoolHours } from '../../../constants/SchoolHours';
-
-import { StyledSchoolHourMenuItem } from './StyledSchoolHourMenuItem';
-import { StyledDay } from './StyledDaySelection';
+import { DatePicker } from '../../../Common/Picker/DatePicker';
+import { CourseSchedule } from '../../../../types/my/schedule/schedule';
+import { SchoolHours } from '../../../../constants/SchoolHours';
+import { StyledSchoolHourMenuItem } from '../StyledSchoolHourMenuItem';
+import { StyledDay } from '../StyledDaySelection';
+import { PlannedHomeworkBase } from '../../../../types/my/homework/plannedHomeworkBase';
+import { VisuallyHiddenInput } from '../../../Common/Input/VisuallyHiddenInput';
+import { PlannedHomeworkEditOrCreateBase } from '../../../../types/my/homework/plannedHomeworkEditOrCreateBase';
 
 type PlannedHomeworkProps = {
   selectedCourseBookEntryDay: Dayjs;
-  plannedHomework: PlannedHomework;
+  plannedHomework: PlannedHomeworkEditOrCreateBase;
   activeSchedule: CourseSchedule;
-  handlePlannedHomeworkChanged: (plannedHomework: PlannedHomework) => void;
+  handlePlannedHomeworkChanged: (plannedHomework: PlannedHomeworkBase) => void;
+
   handlePlannedHomeworkDelete: (homeworkId: string) => void;
 };
 
-export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
+export const PlannedHomeworkEntryBase: FunctionComponent<
+  PlannedHomeworkProps
+> = ({
   plannedHomework,
   selectedCourseBookEntryDay,
   activeSchedule,
   handlePlannedHomeworkChanged,
   handlePlannedHomeworkDelete,
 }) => {
+  const maxUploadedFilesCount = 3;
+
   const [updatedTitle, setUpdatedTitleValue] = useState(plannedHomework.title);
 
   const highlightedWeekDays = useMemo(() => {
@@ -45,9 +56,34 @@ export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
       const updatedPlannedHomework = plannedHomework;
 
       if (day) {
-        updatedPlannedHomework.date = day;
+        updatedPlannedHomework.plannedDate = day;
 
         handlePlannedHomeworkChanged(updatedPlannedHomework);
+      }
+    },
+    [handlePlannedHomeworkChanged, plannedHomework],
+  );
+
+  const handleFileUpload = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const uploadedFiles = event.target.files;
+
+      if (uploadedFiles) {
+        const files = Array.from(uploadedFiles);
+
+        // Check for file size etc...
+
+        if (
+          files.length + plannedHomework.newFiles.length <=
+          maxUploadedFilesCount
+        ) {
+          const updatedPlannedHomework = plannedHomework;
+
+          updatedPlannedHomework.newFiles.push(...files);
+          handlePlannedHomeworkChanged(updatedPlannedHomework);
+        } else {
+          // Todo: Show error message
+        }
       }
     },
     [handlePlannedHomeworkChanged, plannedHomework],
@@ -57,7 +93,7 @@ export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
     (hour: number) => {
       const updatedPlannedHomework = plannedHomework;
 
-      updatedPlannedHomework.hour = hour;
+      updatedPlannedHomework.plannedHour = hour;
 
       handlePlannedHomeworkChanged(updatedPlannedHomework);
     },
@@ -89,7 +125,7 @@ export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
           slots={{
             day: StyledDay,
           }}
-          value={plannedHomework.date}
+          value={plannedHomework.plannedDate}
           onChange={(day) => handleDateChange(day)}
         />
         <FormControl sx={{ width: '40%' }}>
@@ -98,14 +134,14 @@ export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
             id="hour-select"
             label="Hour"
             labelId="hour-select-label"
-            value={plannedHomework.hour}
+            value={plannedHomework.plannedHour}
             onChange={(hour) => handleHourChange(hour.target.value as number)}
           >
             {SchoolHours.map((hour) =>
               StyledSchoolHourMenuItem(
                 activeSchedule,
                 hour,
-                plannedHomework.date,
+                plannedHomework.plannedDate,
               ),
             )}
           </Select>
@@ -117,13 +153,36 @@ export const PlannedHomeworkEntry: FunctionComponent<PlannedHomeworkProps> = ({
           onBlur={handleTitleChange}
           onChange={(event) => setUpdatedTitleValue(event.target.value)}
         />
-        <IconButton
-          onClick={() =>
-            handlePlannedHomeworkDelete(plannedHomework.homeworkId)
-          }
-        >
-          <DeleteIcon />
+        {}
+        <IconButton color="primary">
+          <ArticleIcon />
         </IconButton>
+        <Tooltip title="Upload homework file">
+          <IconButton
+            color="primary"
+            component="label"
+            disabled={plannedHomework.newFiles.length > 2}
+            role={undefined}
+            tabIndex={-1}
+          >
+            <VisuallyHiddenInput
+              type="file"
+              multiple
+              onChange={handleFileUpload}
+            />
+            <CloudUploadIcon />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title="Delete homework">
+          <IconButton
+            color="error"
+            onClick={() =>
+              handlePlannedHomeworkDelete(plannedHomework.homeworkId)
+            }
+          >
+            <DeleteIcon />
+          </IconButton>
+        </Tooltip>
       </Stack>
     </Box>
   );

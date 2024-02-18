@@ -36,14 +36,10 @@ export function createCourseBookEntry(request: CreateCourseBookEntryProps) {
       hour: request.hour,
       notes: request.notes,
       title: request.title,
-      plannedHomeworks: request.plannedHomeworks.map((x) => ({
-        ...x,
-        date: x.date.formatDateOnly(),
-      })),
       newPlannedHomeworks: request.newPlannedHomeworks.map((x) => ({
         title: x.title,
-        hour: x.hour,
-        date: x.date.formatDateOnly(),
+        plannedHour: x.plannedHour,
+        plannedDate: x.plannedDate.formatDateOnly(),
       })),
       dueHomeworks: request.dueHomeworks,
       studentAttendances: request.studentAttendances,
@@ -61,15 +57,20 @@ export function updateCourseBookEntry(request: UpdateCourseBookEntryProps) {
       notes: request.notes,
       plannedHomeworks: request.plannedHomeworks.map((x) => ({
         ...x,
-        date: x.date.formatDateOnly(),
+        plannedDate: x.plannedDate.formatDateOnly(),
       })),
       newPlannedHomeworks: request.newPlannedHomeworks.map((x) => ({
         title: x.title,
-        hour: x.hour,
-        date: x.date.formatDateOnly(),
+        plannedHour: x.plannedHour,
+        plannedDate: x.plannedDate.formatDateOnly(),
       })),
       dueHomeworks: request.dueHomeworks,
       studentAttendances: request.studentAttendances,
+    },
+    {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
     },
   );
 }
