@@ -22,12 +22,6 @@ public class CourseBookEntriesController : ApiControllerBase
         this.mapper = mapper;
     }
 
-    [HttpPatch("test")]
-    public ActionResult Test(IFormFile file)
-    {
-        return Ok();
-    }
-
     [HttpGet]
     public async Task<ActionResult> GetAllCourseBookEntries([ModelBinder(typeof(ShortIdModelBinder))] int courseId)
     {

@@ -9,7 +9,7 @@ public class HomeworkFileConfiguration: IEntityTypeConfiguration<HomeworkFile>
 
     public void Configure(EntityTypeBuilder<HomeworkFile> builder)
     {
-        builder.Property(x => x.FileName).HasMaxLength(25);
+        builder.Property(x => x.FileName).HasMaxLength(70);
 
         builder.HasOne(x => x.Homework).WithMany(x => x.HomeworkFiles);
     }

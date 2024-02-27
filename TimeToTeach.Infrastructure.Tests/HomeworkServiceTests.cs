@@ -26,7 +26,7 @@ public class HomeworkServiceTests : IAsyncLifetime
     private StorageConfiguration storageConfiguration = null!;
 
     [Fact]
-    public async Task GetNewPlannedHomeworksAsync_HomeworkWithFile_AddsFileToBlobStorageAndReturnsNewHomework()
+    public async Task CreateNewPlannedHomeworksAsync_HomeworkWithFile_AddsFileToBlobStorageAndReturnsNewHomework()
     {
         // Arrange
         const int teacherId = 1;
@@ -79,7 +79,7 @@ public class HomeworkServiceTests : IAsyncLifetime
     }
     
     [Fact]
-    public async Task GetNewPlannedHomeworksAsync_ClassWithStudents_CreatesStudentHomeworksForAllStudentsOfTheClass()
+    public async Task CreateNewPlannedHomeworksAsync_ClassWithStudents_CreatesStudentHomeworksForAllStudentsOfTheClass()
     {
         // Arrange
         const int teacherId = 1;
@@ -254,7 +254,7 @@ public class HomeworkServiceTests : IAsyncLifetime
 
         existingBlobs.Count.Should().Be(1);
 
-        existingBlobs.First().Name.Should().Contain(fileName);
+        existingBlobs.First().Name.Should().EndWith(".txt");
     }
     
     public async Task InitializeAsync()

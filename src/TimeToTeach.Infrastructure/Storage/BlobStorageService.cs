@@ -32,7 +32,9 @@ public class BlobStorageService : IStorageService
         
         foreach (var file in files)
         {
-            var blobName = $"{file.FileName}-{DateTime.UtcNow}";
+            var fileExtension = Path.GetExtension(file.FileName);
+            
+            var blobName = $"{Guid.NewGuid()}{fileExtension}";
             
             Response<BlobContentInfo>? response = await containerClient.UploadBlobAsync(blobName, file.OpenReadStream());
 

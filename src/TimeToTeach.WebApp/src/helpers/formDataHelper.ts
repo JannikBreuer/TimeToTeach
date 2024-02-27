@@ -1,3 +1,5 @@
+import dayjs, { Dayjs } from 'dayjs';
+
 export function objectToFormData(obj: any) {
   const formData = new FormData();
 
@@ -27,10 +29,24 @@ function appendFormData(
     for (const key in data) {
       // eslint-disable-next-line no-prototype-builtins
       if (data.hasOwnProperty(key)) {
+        const dataProp = data[key];
+
         if (root === '') {
-          appendFormData(formData, data[key], key);
+          if (dayjs.isDayjs(dataProp)) {
+            appendFormData(formData, dataProp.formatDateOnly(), key);
+          } else {
+            appendFormData(formData, dataProp, key);
+          }
         } else {
-          appendFormData(formData, data[key], `${root}.${key}`);
+          if (dayjs.isDayjs(dataProp)) {
+            appendFormData(
+              formData,
+              dataProp.formatDateOnly(),
+              `${root}.${key}`,
+            );
+          } else {
+            appendFormData(formData, dataProp, `${root}.${key}`);
+          }
         }
       }
     }

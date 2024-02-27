@@ -10,7 +10,8 @@ public class UpdatedPlannedHomeworkDto
     [ModelBinder(typeof(ShortIdModelBinder))]
     public int HomeworkId { get; set; }
 
-    [Required] public string Title { get; set; } = null!;
+    [Required] 
+    public string Title { get; set; } = null!;
     
     [Required] 
     public DateOnly PlannedDate { get; set; }
