@@ -47,7 +47,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
   const [columns, setColumns] = useState<GridColDef[]>([]);
 
   const {
-    isLoading: isLoadingAverageGrades,
+    isPending: isLoadingAverageGrades,
     isError: isErrorLoadingAverageGrades,
     data: averageGrades,
   } = useAverageGrades({
@@ -58,7 +58,7 @@ export const GradeGrid: FunctionComponent<GradeGridProps> = ({
   });
 
   const {
-    isLoading: isLoadingPerformances,
+    isPending: isLoadingPerformances,
     data: performances,
     isError: isErrorLoadingPerformances,
   } = usePerformancesByGradeType({

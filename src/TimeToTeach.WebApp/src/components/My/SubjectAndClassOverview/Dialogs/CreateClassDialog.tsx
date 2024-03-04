@@ -54,7 +54,7 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
     closeDialog();
   };
 
-  const { isLoading, mutate: createClass } = useCreateClass({
+  const { isPending, mutate: createClass } = useCreateClass({
     onSuccessCallback: onSuccess,
   });
 
@@ -79,7 +79,7 @@ export const CreateClassDialog: FunctionComponent<CreateClassDialogProps> = ({
   return (
     <SimpleFormDialog
       dialogTitle="Create class"
-      isLoading={isLoading}
+      isLoading={isPending}
       onClose={closeDialog}
       onSubmit={onSubmit}
     >

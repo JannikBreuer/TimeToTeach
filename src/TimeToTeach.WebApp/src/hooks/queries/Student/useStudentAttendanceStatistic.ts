@@ -36,8 +36,8 @@ export const useStudentAttendanceStatistic = (
   from: Dayjs,
   to: Dayjs,
 ) => {
-  return useQuery(
-    ['studentAttendanceStatistic', { studentId, courseId, from, to }],
-    fetchStudentAttendanceStatistic,
-  );
+  return useQuery({
+    queryKey: ['studentAttendanceStatistic', { studentId, courseId, from, to }],
+    queryFn: fetchStudentAttendanceStatistic,
+  });
 };

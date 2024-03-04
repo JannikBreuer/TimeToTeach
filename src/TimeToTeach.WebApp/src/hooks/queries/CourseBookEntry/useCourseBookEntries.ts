@@ -17,5 +17,8 @@ const fetchCourseBookEntries: QueryFunction<
 };
 
 export const useCourseBookEntries = (courseId: string) => {
-  return useQuery(['courseBookEntries', { courseId }], fetchCourseBookEntries);
+  return useQuery({
+    queryKey: ['courseBookEntries', { courseId }],
+    queryFn: fetchCourseBookEntries,
+  });
 };

@@ -43,7 +43,7 @@ export const PlannedHomeworksSection: FunctionComponent<
   selectedCourseBookEntryDay,
 }) => {
   const {
-    isLoading: isLoadingActiveSchedule,
+    isPending: isLoadingActiveSchedule,
     isError: errorLoadingActiveSchedule,
     data: activeSchedule,
   } = useActiveSchedule(courseId);

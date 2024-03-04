@@ -20,7 +20,7 @@ export const DeleteCourseDialog: FunctionComponent<DeleteCourseProps> = ({
     closeDialog();
   };
 
-  const { mutate: deleteCourse, isLoading } = useDeleteCourse({
+  const { mutate: deleteCourse, isPending } = useDeleteCourse({
     onSuccessCallback: onSuccess,
   });
 
@@ -32,7 +32,7 @@ export const DeleteCourseDialog: FunctionComponent<DeleteCourseProps> = ({
     <SimpleFormDialog
       dialogContentText={`Are you sure you want to remove the class '${course.class.name}' from the subject '${course.subject.name}'?`}
       dialogTitle="Remove class from subject"
-      isLoading={isLoading}
+      isLoading={isPending}
       onClose={closeDialog}
       onSubmit={onSubmit}
     />

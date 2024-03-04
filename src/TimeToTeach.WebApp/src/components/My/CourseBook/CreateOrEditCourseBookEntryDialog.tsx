@@ -3,7 +3,6 @@ import {
   Box,
   Button,
   Divider,
-  IconButton,
   Stack,
   TextField,
   Typography,
@@ -63,21 +62,21 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
   const { closeDialog } = useDialog();
 
   const {
-    isLoading: isLoadingCourseBookEntry,
+    isPending: isLoadingCourseBookEntry,
     isError: errorLoadingCourseBookEntry,
     data: courseBookEntry,
     fetchStatus: courseBookEntryFetchStatus,
   } = useCourseBookEntry(currentCourse.id, courseBookEntryId);
 
   const {
-    isLoading: isLoadingDueHomeworks,
+    isPending: isLoadingDueHomeworks,
     isError: errorLoadingDueHomeworks,
     data: loadedDueHomeworks,
     fetchStatus: dueHomeworksFetchStatus,
   } = useDueHomeworks(currentCourse.id, day, hour, isCreating);
 
   const {
-    isLoading: isLoadingStudents,
+    isPending: isLoadingStudents,
     isError: errorLoadingStudents,
     data: students,
   } = useStudentsByClass(currentCourse.class.name);
@@ -90,7 +89,7 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
 
   const {
     mutate: createCourseBookEntry,
-    isLoading: isCreatingCourseBookEntry,
+    isPending: isCreatingCourseBookEntry,
   } = useCreateCourseBookEntry({
     onSuccessCallback: onSuccessFullyUpdatedOrCreatedCourseBookEntry,
   });
@@ -101,14 +100,14 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
 
   const {
     mutate: deleteCourseBookEntry,
-    isLoading: isDeletingCourseBookEntry,
+    isPending: isDeletingCourseBookEntry,
   } = useDeleteCourseBookEntry({
     onSuccessCallback: onSuccessfullyDeletedCourseBookEntry,
   });
 
   const {
     mutate: updateCourseBookEntry,
-    isLoading: isUpdatingCourseBookEntry,
+    isPending: isUpdatingCourseBookEntry,
   } = useUpdateCourseBookEntry({
     onSuccessCallback: onSuccessFullyUpdatedOrCreatedCourseBookEntry,
   });

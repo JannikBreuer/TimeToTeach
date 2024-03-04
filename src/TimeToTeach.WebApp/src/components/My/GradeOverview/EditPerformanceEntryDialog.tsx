@@ -24,7 +24,7 @@ export const EditPerformanceEntryDialog: FunctionComponent<
 
   const {
     mutate: updatePerformanceEntry,
-    isLoading: isUpdatingPerformanceEntry,
+    isPending: isUpdatingPerformanceEntry,
   } = useUpdatePerformanceEntry({
     onSuccessCallback: onSuccess,
   });

@@ -28,7 +28,7 @@ export const AddSubjectDialog: FunctionComponent<AddSubjectDialogProps> = ({
     closeDialog();
   };
 
-  const { mutate: createSubject, isLoading } = useCreateSubject({
+  const { mutate: createSubject, isPending } = useCreateSubject({
     onSuccessCallback: onSuccess,
   });
 
@@ -41,7 +41,7 @@ export const AddSubjectDialog: FunctionComponent<AddSubjectDialogProps> = ({
     <SimpleFormDialog
       dialogContentText="Please enter a subject name that currently does not exists."
       dialogTitle="Add a new subject"
-      isLoading={isLoading}
+      isLoading={isPending}
       onClose={closeDialog}
       onSubmit={onSubmit}
     >

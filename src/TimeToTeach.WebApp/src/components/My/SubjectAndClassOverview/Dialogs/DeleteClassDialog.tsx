@@ -19,7 +19,7 @@ export const DeleteClassDialog: FunctionComponent<DeleteClassModalProps> = ({
     closeDialog();
   };
 
-  const { mutate: deleteClass, isLoading } = useDeleteClass({
+  const { mutate: deleteClass, isPending } = useDeleteClass({
     onSuccessCallback: onSuccess,
   });
 
@@ -31,7 +31,7 @@ export const DeleteClassDialog: FunctionComponent<DeleteClassModalProps> = ({
     <SimpleFormDialog
       dialogContentText={`Are you sure you want to delete the class '${className}'?`}
       dialogTitle="Delete class"
-      isLoading={isLoading}
+      isLoading={isPending}
       onClose={closeDialog}
       onSubmit={onSubmit}
     />

@@ -35,7 +35,7 @@ export const GradeStatistic: FunctionComponent<GradeStatisticProps> = ({
 }) => {
   const {
     isError: isErrorLoadingGradeSummary,
-    isLoading: isLoadingGradeSummary,
+    isPending: isLoadingGradeSummary,
     data: gradeSummary,
   } = useGradeSummary({
     courseId,

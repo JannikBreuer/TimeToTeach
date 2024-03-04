@@ -51,15 +51,14 @@ export const useUpdateClass = (props?: UseUpdateClassProps) => {
       });
 
       // Todo: Maybe find a way to update the data from the query directly.
-      queryClient.invalidateQueries([
-        'studentsByClass',
-        { className: request.currentClassName },
-      ]);
+      queryClient.invalidateQueries({
+        queryKey: ['studentsByClass', { className: request.currentClassName }],
+      });
 
-      queryClient.invalidateQueries(['students']);
+      queryClient.invalidateQueries({ queryKey: ['students'] });
 
       // Invalidate gradeSummaries if grade weight change. (Maybe also if the students have changed)
-      queryClient.invalidateQueries(['gradeSummaries']);
+      queryClient.invalidateQueries({ queryKey: ['gradeSummaries'] });
     },
   });
 };

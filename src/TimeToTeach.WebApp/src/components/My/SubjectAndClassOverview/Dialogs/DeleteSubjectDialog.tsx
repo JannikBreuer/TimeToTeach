@@ -19,7 +19,7 @@ export const DeleteSubjectDialog: FunctionComponent<
     closeDialog();
   };
 
-  const { mutate: deleteSubject, isLoading } = useDeleteSubject({
+  const { mutate: deleteSubject, isPending } = useDeleteSubject({
     onSuccessCallback: onSuccess,
   });
 
@@ -31,7 +31,7 @@ export const DeleteSubjectDialog: FunctionComponent<
     <SimpleFormDialog
       dialogContentText={`Are you sure you want to delete the subject '${subjectName}'?`}
       dialogTitle="Delete subject"
-      isLoading={isLoading}
+      isLoading={isPending}
       onClose={closeDialog}
       onSubmit={onSubmit}
     />

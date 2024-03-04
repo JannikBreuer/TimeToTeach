@@ -72,19 +72,23 @@ export const useUpdateCourseBookEntry = (
         },
       );
 
-      queryClient.invalidateQueries([
-        'studentHomeworkStatistic',
-        {
-          courseId: request.courseId,
-        },
-      ]);
+      queryClient.invalidateQueries({
+        queryKey: [
+          'studentHomeworkStatistic',
+          {
+            courseId: request.courseId,
+          },
+        ],
+      });
 
-      queryClient.invalidateQueries([
-        'studentAttendanceStatistic',
-        {
-          courseId: request.courseId,
-        },
-      ]);
+      queryClient.invalidateQueries({
+        queryKey: [
+          'studentAttendanceStatistic',
+          {
+            courseId: request.courseId,
+          },
+        ],
+      });
     },
   });
 };

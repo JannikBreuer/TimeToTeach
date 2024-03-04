@@ -39,8 +39,8 @@ const fetchAverageGrades: QueryFunction<
 };
 
 export const useAverageGrades = (props: UseAverageGradesProps) => {
-  return useQuery(
-    [
+  return useQuery({
+    queryKey: [
       'averageGrades',
       {
         courseId: props.courseId,
@@ -49,6 +49,6 @@ export const useAverageGrades = (props: UseAverageGradesProps) => {
         to: props.to.formatDateOnly(),
       },
     ],
-    fetchAverageGrades,
-  );
+    queryFn: fetchAverageGrades,
+  });
 };

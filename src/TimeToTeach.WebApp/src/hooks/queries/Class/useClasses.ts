@@ -11,5 +11,5 @@ const fetchClasses: QueryFunction<ClassDetail[]> = async () => {
 
 // Returns all exisiting classes for a teacher.
 export const useClasses = () => {
-  return useQuery(['classes'], fetchClasses);
+  return useQuery({ queryKey: ['classes'], queryFn: fetchClasses });
 };

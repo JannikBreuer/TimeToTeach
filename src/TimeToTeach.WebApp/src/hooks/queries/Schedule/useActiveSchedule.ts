@@ -16,5 +16,8 @@ const fetchActiveSchedule: QueryFunction<CourseSchedule, ScheduleKey> = async ({
 };
 
 export const useActiveSchedule = (courseId: string) => {
-  return useQuery(['activeSchedule', { courseId }], fetchActiveSchedule);
+  return useQuery({
+    queryKey: ['activeSchedule', { courseId }],
+    queryFn: fetchActiveSchedule,
+  });
 };

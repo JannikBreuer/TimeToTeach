@@ -44,7 +44,7 @@ export const GradeOverview = () => {
   };
 
   const {
-    isLoading: isLoadingStudents,
+    isPending: isLoadingStudents,
     data: retrievedStudents,
     isError: isErrorLoadingStudents,
   } = useStudentsByClass(currentCourse.class.name);

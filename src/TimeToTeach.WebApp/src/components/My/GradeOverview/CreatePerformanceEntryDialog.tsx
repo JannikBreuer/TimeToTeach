@@ -20,7 +20,7 @@ export const CreatePerformanceEntryDialog: FunctionComponent<
     closeDialog();
   };
 
-  const { mutate: createPerformanceEntry, isLoading } =
+  const { mutate: createPerformanceEntry, isPending } =
     useCreatePerformanceEntry({
       onSuccessCallback: onSuccess,
     });
@@ -30,7 +30,7 @@ export const CreatePerformanceEntryDialog: FunctionComponent<
       courseId={courseId}
       dialogTitle="Create new grade row"
       gradeType={gradeType}
-      isLoading={isLoading}
+      isLoading={isPending}
       onClose={closeDialog}
       onSubmitPerformance={createPerformanceEntry}
     />

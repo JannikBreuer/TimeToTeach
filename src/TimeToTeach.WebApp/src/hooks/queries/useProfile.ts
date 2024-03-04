@@ -10,5 +10,5 @@ const fetchProfile: QueryFunction<UserProfile> = async () => {
 };
 
 export const useProfile = () => {
-  return useQuery(['profile'], fetchProfile);
+  return useQuery({ queryKey: ['profile'], queryFn: fetchProfile });
 };

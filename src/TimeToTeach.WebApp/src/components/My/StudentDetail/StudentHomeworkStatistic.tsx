@@ -28,7 +28,7 @@ export const StudentHomeworkStatistic: FunctionComponent<
 > = ({ filterDateRange, courseId, studentId }) => {
   const {
     isError: isErrorLoadingStudentHomeworkStatistic,
-    isLoading: isLoadingStudentHomeworkStatistic,
+    isPending: isLoadingStudentHomeworkStatistic,
     data: studentHomeworkStatistic,
   } = useStudentHomeworkStatistic(
     courseId,

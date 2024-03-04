@@ -97,7 +97,7 @@ export const GradeGraph: FunctionComponent<GradeGraphProps> = ({
 
   const {
     isError: isErrorLoadingPerformances,
-    isLoading: isLoadingPerformances,
+    isPending: isLoadingPerformances,
     data: performances,
   } = UsePerformancesByGradeTypeAndStudent({
     courseId,

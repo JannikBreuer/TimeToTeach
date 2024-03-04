@@ -40,7 +40,7 @@ export const GradeGridColumnHeader: FunctionComponent<
 
   const {
     mutate: deletePerformanceEntry,
-    isLoading: isDeletingPerformanceEntry,
+    isPending: isDeletingPerformanceEntry,
   } = useDeletePerformanceEntry();
 
   if (colDef.field != 'name' && colDef.field != 'avgGrade') {

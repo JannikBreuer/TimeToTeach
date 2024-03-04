@@ -27,7 +27,7 @@ export const CreateCoursesDialog: FunctionComponent<
     closeDialog();
   };
 
-  const { mutate: createCourses, isLoading } = useCreateCoursesForOneSubject({
+  const { mutate: createCourses, isPending } = useCreateCoursesForOneSubject({
     onSuccessCallback: onSuccess,
   });
 
@@ -49,7 +49,7 @@ export const CreateCoursesDialog: FunctionComponent<
     <SimpleFormDialog
       dialogTitle={`Add classes to the subject '${subject.name}'`}
       disableSubmitButton={selectedClasses.length <= 0}
-      isLoading={isLoading}
+      isLoading={isPending}
       onClose={closeDialog}
       onSubmit={onSubmit}
     >

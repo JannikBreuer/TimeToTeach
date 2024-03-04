@@ -41,16 +41,19 @@ export const useDeleteClass = (props?: useDeleteClassProps) => {
         queryKey: ['classByName', { className: request.name }],
       });
 
-      queryClient.setQueriesData<Course[]>(['courses'], (oldData) => {
-        if (!oldData) {
-          return;
-        }
+      queryClient.setQueriesData<Course[]>(
+        { queryKey: ['courses'] },
+        (oldData) => {
+          if (!oldData) {
+            return;
+          }
 
-        return oldData.filter((x) => x.class.name != request.name);
-      });
+          return oldData.filter((x) => x.class.name != request.name);
+        },
+      );
 
       queryClient.setQueriesData<StudentWithClassNames[]>(
-        ['students'],
+        { queryKey: ['students'] },
         (oldData) => {
           if (!oldData) {
             return;

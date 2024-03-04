@@ -9,13 +9,13 @@ import { SubjectItem } from './SubjectItem';
 export const SubjectOverview = () => {
   const {
     data: subjects,
-    isLoading: isLoadingSubjects,
+    isPending: isLoadingSubjects,
     isError: isErrorLoadingSubjects,
   } = useSubjects();
 
   const {
     data: classes,
-    isLoading: isLoadingClasses,
+    isPending: isLoadingClasses,
     isError: isErrorLoadingClasses,
   } = useClasses();
 

@@ -41,7 +41,7 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
   // Not sure if we should get every course in the subject or in the overview? The query is cached so it shouldn't matter.
   const {
     data: courses,
-    isLoading: isLoadingCourses,
+    isPending: isLoadingCourses,
     isError: isErrorLoadingCourses,
   } = useCourses();
 

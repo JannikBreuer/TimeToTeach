@@ -10,5 +10,5 @@ const fetchCourses: QueryFunction<Course[]> = async () => {
 };
 
 export const useCourses = () => {
-  return useQuery(['courses'], fetchCourses);
+  return useQuery({ queryKey: ['courses'], queryFn: fetchCourses });
 };

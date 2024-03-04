@@ -24,7 +24,7 @@ export const EndGradeGrid: FunctionComponent<EndGradeGridProps> = ({
   const { currentCourse } = useCourse();
 
   const {
-    isLoading: isLoadingGradeSummaries,
+    isPending: isLoadingGradeSummaries,
     isError: isErrorLoadingGradeSummaries,
     data: gradeSummaries,
   } = useGradeSummaries({

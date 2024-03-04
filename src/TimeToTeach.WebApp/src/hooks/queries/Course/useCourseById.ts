@@ -22,6 +22,9 @@ const fetchCourse: QueryFunction<Course, CourseKey> = async ({ queryKey }) => {
   return data;
 };
 
-export const UseCourseById = (props: UseCourseById) => {
-  return useQuery(['courseById', { courseId: props.courseId }], fetchCourse);
+export const useCourseById = (props: UseCourseById) => {
+  return useQuery({
+    queryKey: ['courseById', { courseId: props.courseId }],
+    queryFn: fetchCourse,
+  });
 };

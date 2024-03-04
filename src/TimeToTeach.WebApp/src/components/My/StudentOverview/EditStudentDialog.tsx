@@ -37,7 +37,7 @@ export const EditStudentDialog: FunctionComponent<CreateStudentDialogProps> = ({
     closeDialog();
   };
 
-  const { mutate: updateStudent, isLoading } = useUpdateStudent({
+  const { mutate: updateStudent, isPending } = useUpdateStudent({
     onSuccessCallback: onSuccess,
   });
 
@@ -76,7 +76,7 @@ export const EditStudentDialog: FunctionComponent<CreateStudentDialogProps> = ({
       dialogTitle="Edit Student"
       displayedValidationErrorMessage={displayedValidationErrorMessage}
       existingClasses={existingClasses}
-      isLoading={isLoading}
+      isLoading={isPending}
       preSelectedClasses={selectedClassOptions}
       onClose={closeDialog}
       onSubmitStudent={onSubmit}

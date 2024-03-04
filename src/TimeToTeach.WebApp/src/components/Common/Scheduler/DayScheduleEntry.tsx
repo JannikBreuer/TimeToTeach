@@ -39,10 +39,10 @@ export const DayScheduleEntry: FunctionComponent<DayScheduleEntryProps> = ({
   alreadyTakenDays,
   scheduleId,
 }) => {
-  const { isLoading: isCreatingScheduleEntry, mutate: createScheduleEntry } =
+  const { isPending: isCreatingScheduleEntry, mutate: createScheduleEntry } =
     useCreateScheduleEntry();
 
-  const { isLoading: isDeletingScheduleEntry, mutate: deleteScheduleEntry } =
+  const { isPending: isDeletingScheduleEntry, mutate: deleteScheduleEntry } =
     useDeleteScheduleEntry();
 
   const alreadyTakenDayNames = alreadyTakenDays?.map((x) => x.toString());

@@ -10,5 +10,5 @@ const fetchSubjects: QueryFunction<Subject[]> = async () => {
 };
 
 export const useSubjects = () => {
-  return useQuery(['subjects'], fetchSubjects);
+  return useQuery({ queryKey: ['subjects'], queryFn: fetchSubjects });
 };

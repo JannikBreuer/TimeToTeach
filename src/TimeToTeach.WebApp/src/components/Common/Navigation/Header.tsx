@@ -1,4 +1,4 @@
-import { Box, Link, AppBar, Toolbar, Backdrop } from '@mui/material';
+import { Box, Link, AppBar, Toolbar } from '@mui/material';
 
 import { routes } from '../../../routes';
 import { useAuthentication } from '../../../providers/AuthenticationContext';
@@ -8,7 +8,7 @@ import { BackdropLoadingSpinner } from '../Loading/BackdropLoadingSpinner';
 export const Header = () => {
   const { userProfile } = useAuthentication();
 
-  const { mutate: signOut, isLoading } = useSignOut();
+  const { mutate: signOut, isPending } = useSignOut();
 
   return (
     <>
@@ -53,7 +53,7 @@ export const Header = () => {
           </Box>
         </Toolbar>
       </AppBar>
-      <BackdropLoadingSpinner isLoading={isLoading} />
+      <BackdropLoadingSpinner isLoading={isPending} />
     </>
   );
 };

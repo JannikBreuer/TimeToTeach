@@ -16,7 +16,7 @@ const overviewColumns = {
 export const SubjectAndClassOverview = () => {
   const {
     data: subjects,
-    isLoading: isLoadingSubjects,
+    isPending: isLoadingSubjects,
     isError: isErrorLoadingSubjects,
   } = useSubjects();
 

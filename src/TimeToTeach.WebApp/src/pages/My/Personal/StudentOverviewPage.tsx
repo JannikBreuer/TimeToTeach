@@ -23,13 +23,13 @@ import { BackdropLoadingSpinner } from '../../../components/Common/Loading/Backd
 export const StudentOverview = () => {
   const {
     data: classes,
-    isLoading: isLoadingClasses,
+    isPending: isLoadingClasses,
     isError: isErrorLoadingClasses,
   } = useClasses();
 
   const {
     data: students,
-    isLoading: isLoadingStudents,
+    isPending: isLoadingStudents,
     isError: isErrorLoadingStudents,
   } = useStudents();
 
@@ -37,7 +37,7 @@ export const StudentOverview = () => {
 
   const { handleSubmit } = useForm();
 
-  const { isLoading: isDeletingStudents, mutate: deleteStudents } =
+  const { isPending: isDeletingStudents, mutate: deleteStudents } =
     useDeleteStudents({
       onSuccessCallback: () => {
         closeDialog();

@@ -45,8 +45,8 @@ const fetchPerformances: QueryFunction<
 export const UsePerformancesByGradeTypeAndStudent = (
   props: UsePerformancesByGradeTypeAndStudentProps,
 ) => {
-  return useQuery(
-    [
+  return useQuery({
+    queryKey: [
       'performancesByGradeTypeAndStudent',
       {
         courseId: props.courseId,
@@ -56,6 +56,6 @@ export const UsePerformancesByGradeTypeAndStudent = (
         to: props.to.formatDateOnly(),
       },
     ],
-    fetchPerformances,
-  );
+    queryFn: fetchPerformances,
+  });
 };

@@ -28,7 +28,7 @@ export const StudentAttendanceStatistic: FunctionComponent<
 > = ({ filterDateRange, studentId, courseId }) => {
   const {
     isError: isErrorLoadingStudentAttendanceStatistic,
-    isLoading: isLoadingStudentAttendanceStatistic,
+    isPending: isLoadingStudentAttendanceStatistic,
     data: studentAttendanceStatistic,
   } = useStudentAttendanceStatistic(
     courseId,

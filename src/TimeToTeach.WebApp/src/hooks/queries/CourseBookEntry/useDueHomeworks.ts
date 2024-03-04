@@ -26,13 +26,10 @@ export const useDueHomeworks = (
   hour: number,
   enabled: boolean,
 ) => {
-  return useQuery(
-    ['dueHomeworks', { courseId, hour, date }],
-    fetchDueHomeworks,
-    {
-      // disable caching
-      cacheTime: 0,
-      enabled,
-    },
-  );
+  return useQuery({
+    queryKey: ['dueHomeworks', { courseId, hour, date }],
+    queryFn: fetchDueHomeworks,
+    gcTime: 0,
+    enabled,
+  });
 };

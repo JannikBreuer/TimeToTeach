@@ -10,5 +10,5 @@ const fetchStudents: QueryFunction<StudentWithClassNames[]> = async () => {
 };
 
 export const useStudents = () => {
-  return useQuery(['students'], fetchStudents);
+  return useQuery({ queryKey: ['students'], queryFn: fetchStudents });
 };

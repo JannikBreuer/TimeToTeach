@@ -18,7 +18,7 @@ export const SignIn = () => {
   } = useForm<User>();
 
   const { userProfile } = useAuthentication();
-  const { mutate: signIn, isLoading, isError, error } = useSignIn();
+  const { mutate: signIn, isPending, isError, error } = useSignIn();
 
   if (userProfile?.isAuthenticated) {
     return <Navigate to={routes.my.root} />;
@@ -70,7 +70,7 @@ export const SignIn = () => {
           <ContentLink>Forgot password?</ContentLink>
         </Box>
       </AuthenticationForm>
-      <BackdropLoadingSpinner isLoading={isLoading} />
+      <BackdropLoadingSpinner isLoading={isPending} />
     </>
   );
 };

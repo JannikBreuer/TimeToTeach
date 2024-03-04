@@ -30,11 +30,11 @@ export const ScheduleConfiguration = () => {
 
   const {
     data: schedule,
-    isLoading: isLoadingSchedule,
+    isPending: isLoadingSchedule,
     isError: isErrorLoadingSchedule,
   } = useSchedule(currentCourse.id, multiWeeklyChecked);
 
-  const { mutate: updateScheduleDate, isLoading: isUpdatingStartDate } =
+  const { mutate: updateScheduleDate, isPending: isUpdatingStartDate } =
     useUpdateScheduleStartDate();
 
   const handleStartDateChange = (newDate: Dayjs | null) => {

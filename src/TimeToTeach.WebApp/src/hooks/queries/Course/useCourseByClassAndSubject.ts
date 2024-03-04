@@ -30,11 +30,11 @@ const fetchCourse: QueryFunction<Course, CourseKey> = async ({ queryKey }) => {
 export const useCourseByClassAndSubject = (
   props: UseCourseByClassAndSubjectProps,
 ) => {
-  return useQuery(
-    [
+  return useQuery({
+    queryKey: [
       'courseByClassAndSubject',
       { classId: props.classId, subjectId: props.subjectId },
     ],
-    fetchCourse,
-  );
+    queryFn: fetchCourse,
+  });
 };

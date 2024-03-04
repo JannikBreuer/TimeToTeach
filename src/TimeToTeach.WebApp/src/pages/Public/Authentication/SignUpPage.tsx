@@ -17,7 +17,7 @@ export const SignUp = () => {
   } = useForm<User>();
 
   const { userProfile } = useAuthentication();
-  const { mutate: signUp, isError, error, isLoading } = useSignUp();
+  const { mutate: signUp, isError, error, isPending } = useSignUp();
 
   if (userProfile?.isAuthenticated) {
     return <Navigate to={routes.my.root} />;
@@ -67,7 +67,7 @@ export const SignUp = () => {
           <Alert severity="error">{errors.password.message}</Alert>
         )}
       </AuthenticationForm>
-      <BackdropLoadingSpinner isLoading={isLoading} />
+      <BackdropLoadingSpinner isLoading={isPending} />
     </>
   );
 };

@@ -19,5 +19,8 @@ const fetchSchedule: QueryFunction<CourseSchedule, ScheduleKey> = async ({
 };
 
 export const useSchedule = (courseId: string, multiWeekSchedule: boolean) => {
-  return useQuery(['schedule', { courseId, multiWeekSchedule }], fetchSchedule);
+  return useQuery({
+    queryKey: ['schedule', { courseId, multiWeekSchedule }],
+    queryFn: fetchSchedule,
+  });
 };

@@ -4,9 +4,11 @@ import {
   PropsWithChildren,
   useContext,
 } from 'react';
+import { Typography } from '@mui/material';
 
 import { useProfile } from '../hooks/queries/useProfile';
 import { UserProfile } from '../types/public/user';
+import { BackdropLoadingSpinner } from '../components/Common/Loading/BackdropLoadingSpinner';
 
 const defaultProfile: UserProfile = {
   isAuthenticated: false,
@@ -36,13 +38,17 @@ export function useAuthentication(): AuthenticationContextProps {
 export const AuthenticationProvider: FunctionComponent<PropsWithChildren> = ({
   children,
 }) => {
-  const { data, isLoading } = useProfile();
+  const { data, isPending, isError } = useProfile();
 
   return (
     <AuthenticationContext.Provider
       value={{ userProfile: (data as UserProfile) ?? defaultProfile }}
     >
-      {!isLoading && children}
+      {isError && (
+        <Typography>Something went wrong while loading the profile</Typography>
+      )}
+
+      {isPending ? <BackdropLoadingSpinner isLoading /> : children}
     </AuthenticationContext.Provider>
   );
 };

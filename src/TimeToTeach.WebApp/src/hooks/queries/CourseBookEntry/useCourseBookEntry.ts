@@ -32,11 +32,9 @@ export const useCourseBookEntry = (
   courseId: string,
   courseBookEntryId: string | undefined,
 ) => {
-  return useQuery(
-    ['courseBookEntry', { courseId, courseBookEntryId }],
-    fetchCourseBookEntry,
-    {
-      enabled: courseBookEntryId !== null && courseBookEntryId !== undefined,
-    },
-  );
+  return useQuery({
+    queryKey: ['courseBookEntry', { courseId, courseBookEntryId }],
+    queryFn: fetchCourseBookEntry,
+    enabled: courseBookEntryId !== null && courseBookEntryId !== undefined,
+  });
 };

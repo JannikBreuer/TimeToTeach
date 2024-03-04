@@ -34,7 +34,7 @@ export const CreateStudentDialog: FunctionComponent<
     closeDialog();
   };
 
-  const { mutate: createStudent, isLoading } = useCreateStudent({
+  const { mutate: createStudent, isPending } = useCreateStudent({
     onSuccessCallback: onSuccess,
   });
 
@@ -59,7 +59,7 @@ export const CreateStudentDialog: FunctionComponent<
       dialogTitle="Create Student"
       displayedValidationErrorMessage={displayedValidationErrorMessage}
       existingClasses={existingClasses}
-      isLoading={isLoading}
+      isLoading={isPending}
       onClose={closeDialog}
       onSubmitStudent={onSubmit}
     />

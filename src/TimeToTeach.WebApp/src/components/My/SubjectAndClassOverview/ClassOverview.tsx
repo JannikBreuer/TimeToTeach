@@ -33,19 +33,19 @@ const classGridColumns = {
 export const ClassOverview = () => {
   const {
     data: classes,
-    isLoading: isLoadingClasses,
+    isPending: isLoadingClasses,
     isError: isErrorLoadingClasses,
   } = useClasses();
 
   const {
     data: subjects,
-    isLoading: isLoadingSubjects,
+    isPending: isLoadingSubjects,
     isError: isErrorLoadingSubjects,
   } = useSubjects();
 
   const {
     data: students,
-    isLoading: isLoadingStudents,
+    isPending: isLoadingStudents,
     isError: isErrorLoadingStudents,
   } = useStudents();
 

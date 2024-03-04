@@ -29,7 +29,7 @@ export const RenameSubjectDialog: FunctionComponent<
     closeDialog();
   };
 
-  const { isLoading, mutate: renameSubject } = useRenameSubject({
+  const { isPending, mutate: renameSubject } = useRenameSubject({
     onSuccessCallback: onSuccess,
   });
 
@@ -43,7 +43,7 @@ export const RenameSubjectDialog: FunctionComponent<
     <SimpleFormDialog
       dialogContentText={`Rename subject '${currentSubjectName}' to:`}
       dialogTitle="Rename subject"
-      isLoading={isLoading}
+      isLoading={isPending}
       onClose={closeDialog}
       onSubmit={onSubmit}
     >

@@ -35,8 +35,8 @@ const fetchGradeSummaries: QueryFunction<
 };
 
 export const useGradeSummaries = (props: UseGradeSummariesProps) => {
-  return useQuery(
-    [
+  return useQuery({
+    queryKey: [
       'gradeSummaries',
       {
         courseId: props.courseId,
@@ -44,6 +44,6 @@ export const useGradeSummaries = (props: UseGradeSummariesProps) => {
         to: props.to.formatDateOnly(),
       },
     ],
-    fetchGradeSummaries,
-  );
+    queryFn: fetchGradeSummaries,
+  });
 };

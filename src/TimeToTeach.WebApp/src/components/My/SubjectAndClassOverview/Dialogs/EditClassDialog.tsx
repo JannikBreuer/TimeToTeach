@@ -52,7 +52,7 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
     closeDialog();
   };
 
-  const { isLoading, mutate: updateClass } = useUpdateClass({
+  const { isPending, mutate: updateClass } = useUpdateClass({
     onSuccessCallback: onSuccess,
   });
 
@@ -81,7 +81,7 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
   return (
     <SimpleFormDialog
       dialogTitle="Edit class"
-      isLoading={isLoading}
+      isLoading={isPending}
       onClose={closeDialog}
       onSubmit={onSubmit}
     >

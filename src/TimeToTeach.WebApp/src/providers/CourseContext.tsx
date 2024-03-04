@@ -7,7 +7,7 @@ import {
 import { useParams } from 'react-router-dom';
 
 import { Course } from '../types/my/course/course';
-import { UseCourseById } from '../hooks/queries/Course/useCourseById';
+import { useCourseById } from '../hooks/queries/Course/useCourseById';
 import { BackdropLoadingSpinner } from '../components/Common/Loading/BackdropLoadingSpinner';
 
 type CourseContextProps = {
@@ -44,7 +44,7 @@ export const CourseProvider: FunctionComponent<PropsWithChildren> = ({
     );
   }
 
-  const { data: receivedCourse, isLoading: isLoadingCourse } = UseCourseById({
+  const { data: receivedCourse, isPending: isLoadingCourse } = useCourseById({
     courseId,
   });
 
