@@ -91,7 +91,7 @@ export const GradeGraph: FunctionComponent<GradeGraphProps> = ({
     GradeType.Written,
   );
 
-  const handleGradeGraphTypeChanged = (newGradeGraphType: any) => {
+  const handleGradeGraphTypeChanged = (newGradeGraphType: unknown) => {
     setGradeGraphType(newGradeGraphType as GradeType);
   };
 

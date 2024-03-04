@@ -1,3 +1,4 @@
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import dayjs from 'dayjs';
 
 import { DayOfWeek } from '../types/global/DayOfWeek';

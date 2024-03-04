@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import axios from 'axios';
+import { isAxiosError } from 'axios';
 import { useNavigate } from 'react-router-dom';
 
 import { routes } from '../../routes';
@@ -10,7 +10,7 @@ const signUp = async (userData: User) => {
   const response = authenticationApi.register(userData);
 
   const data = await response.catch((err) => {
-    if (axios.isAxiosError(err)) {
+    if (isAxiosError(err)) {
       if (err.response && err.response.status == 409) {
         throw 'The email address you have entered is already registered. Please enter a different email address.';
       } else {

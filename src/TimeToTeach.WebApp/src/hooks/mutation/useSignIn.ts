@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import axios, { AxiosResponse } from 'axios';
+import { isAxiosError, AxiosResponse } from 'axios';
 import { useNavigate } from 'react-router-dom';
 
 import { routes } from '../../routes';
@@ -10,7 +10,7 @@ const signIn = async (userData: User) => {
   const response = authenticationApi.login(userData);
 
   const data = await response.catch((err) => {
-    if (axios.isAxiosError(err)) {
+    if (isAxiosError(err)) {
       if (err.response && err.response.status == 401) {
         throw 'The entered email address or password is incorrect.';
       } else {

@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/consistent-type-definitions */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { TypographyVariants } from '@mui/material/styles';
 
 declare module '@mui/material/styles' {
