@@ -1,4 +1,5 @@
-import { FunctionComponent } from 'react';
+import React, { FunctionComponent } from 'react';
+import { Box } from '@mui/material';
 
 import { HomeworkFile } from '../../../types/my/homework/homeworkFile';
 
@@ -7,9 +8,8 @@ type HomeworkFileListProps = {
   newHomeworkFiles: File[] | undefined;
 };
 
-export const HomeworkFileList: FunctionComponent<
-  HomeworkFileListProps
-> = ({uploadedHomeworkFiles}) => {
-  return (<Box>{uploadedHomeworkFiles.map(x => )}</Box>
-  );
+export const HomeworkFileList: FunctionComponent<HomeworkFileListProps> = ({
+  uploadedHomeworkFiles,
+}) => {
+  return <Box />;
 };
