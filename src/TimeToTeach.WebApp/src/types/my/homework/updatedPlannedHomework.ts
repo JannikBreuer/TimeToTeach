@@ -1,6 +1,6 @@
 import { HomeworkFile } from './homeworkFile';
-import { PlannedHomeworkEditOrCreateBase } from './plannedHomeworkEditOrCreateBase';
+import { PlannedHomeworkEditOrCreate } from './plannedHomeworkEditOrCreateBase';
 
-export type UpdatedPlannedHomework = PlannedHomeworkEditOrCreateBase & {
+export type UpdatedPlannedHomework = PlannedHomeworkEditOrCreate & {
   files: HomeworkFile[];
 };

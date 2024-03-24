@@ -1,9 +1,11 @@
 import { Dayjs } from 'dayjs';
 import { FunctionComponent } from 'react';
+import { Box } from '@mui/material';
 
 import { NewPlannedHomework } from '../../../../types/my/homework/newPlannedHomework';
 import { PlannedHomeworkBase } from '../../../../types/my/homework/plannedHomeworkBase';
 import { CourseSchedule } from '../../../../types/my/schedule/schedule';
+import { EditableHomeworkFileList } from '../FileList/HomeworkFileList';
 
 import { PlannedHomeworkEntryBase } from './PlannedHomeworkEntryBase';
 
@@ -26,14 +28,16 @@ export const NewPlannedHomeworkEntry: FunctionComponent<
   handlePlannedHomeworkDelete,
 }) => {
   return (
-    <PlannedHomeworkEntryBase
-      activeSchedule={activeSchedule}
-      handlePlannedHomeworkChanged={(plannedHomework: PlannedHomeworkBase) => {
-        handlePlannedHomeworkChanged(plannedHomework as NewPlannedHomework);
-      }}
-      handlePlannedHomeworkDelete={handlePlannedHomeworkDelete}
-      plannedHomework={plannedHomework}
-      selectedCourseBookEntryDay={selectedCourseBookEntryDay}
-    />
+    <Box>
+      <PlannedHomeworkEntryBase
+        activeSchedule={activeSchedule}
+        handlePlannedHomeworkChanged={(plannedHomework) => {
+          handlePlannedHomeworkChanged(plannedHomework as NewPlannedHomework);
+        }}
+        handlePlannedHomeworkDelete={handlePlannedHomeworkDelete}
+        plannedHomework={plannedHomework}
+        selectedCourseBookEntryDay={selectedCourseBookEntryDay}
+      />
+    </Box>
   );
 };

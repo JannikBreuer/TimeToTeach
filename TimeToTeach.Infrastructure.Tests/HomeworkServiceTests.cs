@@ -155,7 +155,15 @@ public class HomeworkServiceTests : IAsyncLifetime
             }
         };
 
-        var expectedHomework = new UpdatedPlannedHomework(1, "UpdatedTitle", DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1)), 6, new List<HomeworkFile>(), null);
+        var expectedHomework = new UpdatedPlannedHomework
+            {
+                HomeworkId = 1,
+                Title = "UpdatedTitle", 
+                PlannedDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1)),
+                PlannedHour = 6, 
+                Files = new List<HomeworkFile>(), 
+                NewFiles = null
+            };
         
         var updatedPlannedHomeworks = new List<UpdatedPlannedHomework>
         {
@@ -221,10 +229,19 @@ public class HomeworkServiceTests : IAsyncLifetime
         fileStream.Write(fileContent, 0, fileContent.Length);
         fileStream.Seek(0, SeekOrigin.Begin);
         
-        var expectedHomework = new UpdatedPlannedHomework(1, "Test", DateOnly.FromDateTime(DateTime.UtcNow), 2, new List<HomeworkFile>(), new List<IFile>
+        var expectedHomework = new UpdatedPlannedHomework
+        {
+            HomeworkId = 1, 
+            Title = "Test", 
+            PlannedDate = DateOnly.FromDateTime(DateTime.UtcNow), 
+            PlannedHour = 2, 
+            Files = new List<HomeworkFile>(), 
+            NewFiles = new List<IFile>
         {
             new Core.Models.File.File(fileName, fileStream, fileContent.Length, "text/plain")
-        });
+        }
+            
+        };
         
         var updatedPlannedHomeworks = new List<UpdatedPlannedHomework>
         {

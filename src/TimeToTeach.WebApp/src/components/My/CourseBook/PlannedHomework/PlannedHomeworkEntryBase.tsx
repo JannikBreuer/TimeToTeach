@@ -13,21 +13,24 @@ import { Dayjs } from 'dayjs';
 import {
   CloudUpload as CloudUploadIcon,
   Delete as DeleteIcon,
-  Article as ArticleIcon,
 } from '@mui/icons-material';
 
+import { PlannedHomeworkBase } from '../../../../types/my/homework/plannedHomeworkBase';
 import { DatePicker } from '../../../Common/Picker/DatePicker';
 import { CourseSchedule } from '../../../../types/my/schedule/schedule';
 import { SchoolHours } from '../../../../constants/SchoolHours';
 import { StyledSchoolHourMenuItem } from '../StyledSchoolHourMenuItem';
 import { StyledDay } from '../StyledDaySelection';
-import { PlannedHomeworkBase } from '../../../../types/my/homework/plannedHomeworkBase';
 import { VisuallyHiddenInput } from '../../../Common/Input/VisuallyHiddenInput';
-import { PlannedHomeworkEditOrCreateBase } from '../../../../types/my/homework/plannedHomeworkEditOrCreateBase';
+import { PlannedHomeworkEditOrCreate } from '../../../../types/my/homework/plannedHomeworkEditOrCreateBase';
+import {
+  NOTIFICATION_TYPE,
+  useNotification,
+} from '../../../../providers/NotificationContext';
 
 type PlannedHomeworkProps = {
   selectedCourseBookEntryDay: Dayjs;
-  plannedHomework: PlannedHomeworkEditOrCreateBase;
+  plannedHomework: PlannedHomeworkEditOrCreate;
   activeSchedule: CourseSchedule;
   handlePlannedHomeworkChanged: (plannedHomework: PlannedHomeworkBase) => void;
 
@@ -43,6 +46,8 @@ export const PlannedHomeworkEntryBase: FunctionComponent<
   handlePlannedHomeworkChanged,
   handlePlannedHomeworkDelete,
 }) => {
+  const { createNotification } = useNotification();
+
   const maxUploadedFilesCount = 3;
 
   const [updatedTitle, setUpdatedTitleValue] = useState(plannedHomework.title);
@@ -64,6 +69,10 @@ export const PlannedHomeworkEntryBase: FunctionComponent<
     [handlePlannedHomeworkChanged, plannedHomework],
   );
 
+  const currentFileCount =
+    plannedHomework.newFiles.length +
+    (plannedHomework.existingFiles?.length ?? 0);
+
   const handleFileUpload = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
       const uploadedFiles = event.target.files;
@@ -73,20 +82,25 @@ export const PlannedHomeworkEntryBase: FunctionComponent<
 
         // Check for file size etc...
 
-        if (
-          files.length + plannedHomework.newFiles.length <=
-          maxUploadedFilesCount
-        ) {
+        if (files.length + currentFileCount <= maxUploadedFilesCount) {
           const updatedPlannedHomework = plannedHomework;
 
           updatedPlannedHomework.newFiles.push(...files);
           handlePlannedHomeworkChanged(updatedPlannedHomework);
         } else {
-          // Todo: Show error message
+          createNotification(
+            `Uploaded to many files. Maximum files ${maxUploadedFilesCount}`,
+            NOTIFICATION_TYPE.ERROR,
+          );
         }
       }
     },
-    [handlePlannedHomeworkChanged, plannedHomework],
+    [
+      createNotification,
+      currentFileCount,
+      handlePlannedHomeworkChanged,
+      plannedHomework,
+    ],
   );
 
   const handleHourChange = useCallback(
@@ -153,19 +167,16 @@ export const PlannedHomeworkEntryBase: FunctionComponent<
           onBlur={handleTitleChange}
           onChange={(event) => setUpdatedTitleValue(event.target.value)}
         />
-        {}
-        <IconButton color="primary">
-          <ArticleIcon />
-        </IconButton>
         <Tooltip title="Upload homework file">
           <IconButton
             color="primary"
             component="label"
-            disabled={plannedHomework.newFiles.length > 2}
+            disabled={currentFileCount === maxUploadedFilesCount}
             role={undefined}
             tabIndex={-1}
           >
             <VisuallyHiddenInput
+              disabled={currentFileCount === maxUploadedFilesCount}
               type="file"
               multiple
               onChange={handleFileUpload}

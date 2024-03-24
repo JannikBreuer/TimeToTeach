@@ -18,6 +18,8 @@ public class HomeworkProfile : Profile
         this.CreateMap<PlannedHomework, PlannedHomeworkDto>();
 
         this.CreateMap<HomeworkFile, HomeworkFileDto>();
+        
+        this.CreateMap<HomeworkFileDto, HomeworkFile>();
 
         this.CreateMap<StudentHomeworkModel, StudentHomeworkDto>();
 
@@ -29,6 +31,6 @@ public class HomeworkProfile : Profile
         
         this.CreateMap<UpdatedPlannedHomeworkDto, UpdatedPlannedHomework>()
             .ForMember(x => x.NewFiles, c => 
-                c.MapFrom(y => (y.NewFiles ?? new List<IFormFile>()).Select(nf => new File(nf.FileName, nf.OpenReadStream(), nf.Length, nf.ContentType))));
+                c.MapFrom(y => y.NewFiles.Select(nf => new File(nf.FileName, nf.OpenReadStream(), nf.Length, nf.ContentType))));
     }
 }

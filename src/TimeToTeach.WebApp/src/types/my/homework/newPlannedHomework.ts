@@ -1,3 +1,3 @@
-import { PlannedHomeworkEditOrCreateBase } from './plannedHomeworkEditOrCreateBase';
+import { PlannedHomeworkEditOrCreate } from './plannedHomeworkEditOrCreateBase';
 
-export type NewPlannedHomework = PlannedHomeworkEditOrCreateBase;
+export type NewPlannedHomework = PlannedHomeworkEditOrCreate;

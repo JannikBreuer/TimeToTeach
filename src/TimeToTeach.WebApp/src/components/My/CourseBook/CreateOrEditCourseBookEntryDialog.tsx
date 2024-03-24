@@ -146,6 +146,7 @@ export const CreateOrEditCourseBookEntryDialog: FunctionComponent<
           ...courseBookEntry,
           plannedHomeworks: courseBookEntry.plannedHomeworks.map((x) => ({
             ...x,
+            existingFiles: x.files,
             newFiles: [],
           })),
           newPlannedHomeworks: [],
