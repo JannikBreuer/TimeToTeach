@@ -79,7 +79,7 @@ export const StudentAttendancesSection: FunctionComponent<
   return (
     <Accordion elevation={0}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <Typography variant="h6">Student Attendances</Typography>
+        <Typography variant="h6">Student Attendances:</Typography>
       </AccordionSummary>
       <AccordionDetails>
         <List

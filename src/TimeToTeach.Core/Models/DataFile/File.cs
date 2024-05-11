@@ -1,6 +1,6 @@
 ﻿using TimeToTeach.Core.Interfaces.Storage;
 
-namespace TimeToTeach.Core.Models.File;
+namespace TimeToTeach.Core.Models.DataFile;
 
 public class File : IFile
 {

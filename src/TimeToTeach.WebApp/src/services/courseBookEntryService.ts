@@ -30,20 +30,15 @@ export function deleteCourseBookEntry(
 }
 
 export function createCourseBookEntry(request: CreateCourseBookEntryProps) {
+  const formData = objectToFormData(request);
+
   return httpClient.post<CourseBookEntry>(
     getCourseBookEntryBaseUrl(request.courseId),
+    formData,
     {
-      date: request.date.formatDateOnly(),
-      hour: request.hour,
-      notes: request.notes,
-      title: request.title,
-      newPlannedHomeworks: request.newPlannedHomeworks.map((x) => ({
-        title: x.title,
-        plannedHour: x.plannedHour,
-        plannedDate: x.plannedDate.formatDateOnly(),
-      })),
-      dueHomeworks: request.dueHomeworks,
-      studentAttendances: request.studentAttendances,
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
     },
   );
 }

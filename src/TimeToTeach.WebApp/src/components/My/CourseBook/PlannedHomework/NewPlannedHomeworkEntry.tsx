@@ -3,9 +3,8 @@ import { FunctionComponent } from 'react';
 import { Box } from '@mui/material';
 
 import { NewPlannedHomework } from '../../../../types/my/homework/newPlannedHomework';
-import { PlannedHomeworkBase } from '../../../../types/my/homework/plannedHomeworkBase';
 import { CourseSchedule } from '../../../../types/my/schedule/schedule';
-import { EditableHomeworkFileList } from '../FileList/HomeworkFileList';
+import { EditableHomeworkFileList } from '../FileList/EditableHomeworkFileList';
 
 import { PlannedHomeworkEntryBase } from './PlannedHomeworkEntryBase';
 
@@ -37,6 +36,11 @@ export const NewPlannedHomeworkEntry: FunctionComponent<
         handlePlannedHomeworkDelete={handlePlannedHomeworkDelete}
         plannedHomework={plannedHomework}
         selectedCourseBookEntryDay={selectedCourseBookEntryDay}
+      />
+
+      <EditableHomeworkFileList
+        handlePlannedHomeworkChanged={handlePlannedHomeworkChanged}
+        plannedHomework={{ ...plannedHomework, files: [] }}
       />
     </Box>
   );

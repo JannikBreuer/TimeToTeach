@@ -93,7 +93,7 @@ namespace TimeToTeach.Core.Services
                     Title = newPlannedHomework.Title,
                     StudentHomeworks = course.Class.Students.Select(s => new StudentHomework
                     {
-                        CompletionStatus = HomeworkCompletionStatus.NotDone,
+                        CompletionStatus = HomeworkCompletionStatus.Done,
                         StudentId = s.Id
                     }).ToList()
                 };

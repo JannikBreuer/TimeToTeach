@@ -5,7 +5,7 @@ import { Box } from '@mui/material';
 import { CourseSchedule } from '../../../../types/my/schedule/schedule';
 import { UpdatedPlannedHomework } from '../../../../types/my/homework/updatedPlannedHomework';
 import { PlannedHomeworkBase } from '../../../../types/my/homework/plannedHomeworkBase';
-import { EditableHomeworkFileList } from '../FileList/HomeworkFileList';
+import { EditableHomeworkFileList } from '../FileList/EditableHomeworkFileList';
 
 import { PlannedHomeworkEntryBase } from './PlannedHomeworkEntryBase';
 

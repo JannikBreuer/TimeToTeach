@@ -11,9 +11,9 @@ public class Homework : BaseEntity
 
     public string Title { get; set; } = null!;
 
-    public List<StudentHomework> StudentHomeworks { get; set; } = null!;
+    public List<StudentHomework> StudentHomeworks { get; set; } = new();
 
-    public List<HomeworkFile> HomeworkFiles { get; set; } = null!;
+    public List<HomeworkFile> HomeworkFiles { get; set; } = new();
     
     // Via 'PlannedHour' and 'PlannedData' we find out for which CourseBookEntry this homework was planned ofr
     public int PlannedHour { get; set; }

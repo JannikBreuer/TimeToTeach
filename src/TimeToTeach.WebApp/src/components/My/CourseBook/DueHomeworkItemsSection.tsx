@@ -20,6 +20,8 @@ import { CourseBookEntry } from '../../../types/my/courseBook/courseBookEntry';
 import { getHomeworkStatusDisplayText } from '../../../enum/enumDisplayText';
 import { UpdatedCourseBookEntry } from '../../../types/my/courseBook/updatedCourseBookEntry';
 
+import { HomeworkFileList } from './FileList/HomeworkFileList';
+
 type DueHomeworkItemProps = {
   dueHomework: DueHomework;
   students: Student[];
@@ -87,6 +89,7 @@ const DueHomeworkItem: FunctionComponent<DueHomeworkItemProps> = ({
           valueLabel="Status"
           scrollable
         />
+        <HomeworkFileList files={dueHomework.files} />
       </AccordionDetails>
     </Accordion>
   );
@@ -126,7 +129,7 @@ export const DueHomeworkItemsSection: FunctionComponent<
     <Box>
       <Accordion elevation={0}>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography variant="h6">Due Homeworks</Typography>
+          <Typography variant="h6">Due Homeworks:</Typography>
         </AccordionSummary>
         <AccordionDetails>
           {dueHomeworks.map((dueHomework) => (

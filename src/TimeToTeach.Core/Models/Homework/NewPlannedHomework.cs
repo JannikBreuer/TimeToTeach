@@ -22,5 +22,5 @@ public class NewPlannedHomework
     
     public int PlannedHour { get; set; }
 
-    public List<IFile> NewFiles { get; set; } = new();
+    public List<IFile> NewFiles { get; set; } = [];
 }

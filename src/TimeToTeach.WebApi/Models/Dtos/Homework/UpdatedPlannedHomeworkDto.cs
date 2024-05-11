@@ -22,7 +22,7 @@ public class UpdatedPlannedHomeworkDto
     [Required] 
     public int PlannedHour { get; set; }
     
-    public List<HomeworkFileDto> Files { get; set; } = new();
+    public List<HomeworkFileDto> Files { get; set; } = [];
 
-    public List<IFormFile> NewFiles { get; set; } = new();
+    public List<IFormFile> NewFiles { get; set; } = [];
 }

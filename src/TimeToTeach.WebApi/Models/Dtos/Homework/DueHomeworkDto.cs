@@ -15,5 +15,7 @@ public class DueHomeworkDto
     [ModelBinder(typeof(ShortIdModelBinder))]
     public int HomeworkId { get; set; }
 
-    public List<StudentHomeworkDto> StudentHomeworks { get; set; } = new();
+    public List<StudentHomeworkDto> StudentHomeworks { get; set; } = [];
+    
+    public List<HomeworkFileDto> Files { get; set; } = [];
 }

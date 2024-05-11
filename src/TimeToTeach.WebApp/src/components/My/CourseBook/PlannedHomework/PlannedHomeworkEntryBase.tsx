@@ -8,7 +8,13 @@ import {
   TextField,
   Tooltip,
 } from '@mui/material';
-import { FunctionComponent, useCallback, useMemo, useState } from 'react';
+import {
+  FunctionComponent,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Dayjs } from 'dayjs';
 import {
   CloudUpload as CloudUploadIcon,
@@ -48,6 +54,8 @@ export const PlannedHomeworkEntryBase: FunctionComponent<
 }) => {
   const { createNotification } = useNotification();
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const maxUploadedFilesCount = 3;
 
   const [updatedTitle, setUpdatedTitleValue] = useState(plannedHomework.title);
@@ -78,20 +86,39 @@ export const PlannedHomeworkEntryBase: FunctionComponent<
       const uploadedFiles = event.target.files;
 
       if (uploadedFiles) {
-        const files = Array.from(uploadedFiles);
+        const newFiles = Array.from(uploadedFiles);
 
         // Check for file size etc...
 
-        if (files.length + currentFileCount <= maxUploadedFilesCount) {
+        if (
+          plannedHomework.existingFiles?.some((x) =>
+            newFiles.some((f) => f.name == x.fileName),
+          )
+        ) {
+          createNotification(
+            `A file with the same name already exists`,
+            NOTIFICATION_TYPE.ERROR,
+          );
+
+          // Reset file input value
+          fileInputRef.current!.value = '';
+
+          return;
+        }
+
+        if (newFiles.length + currentFileCount <= maxUploadedFilesCount) {
           const updatedPlannedHomework = plannedHomework;
 
-          updatedPlannedHomework.newFiles.push(...files);
+          updatedPlannedHomework.newFiles.push(...newFiles);
           handlePlannedHomeworkChanged(updatedPlannedHomework);
         } else {
           createNotification(
             `Uploaded to many files. Maximum files ${maxUploadedFilesCount}`,
             NOTIFICATION_TYPE.ERROR,
           );
+
+          // Reset file input value
+          fileInputRef.current!.value = '';
         }
       }
     },
@@ -176,6 +203,7 @@ export const PlannedHomeworkEntryBase: FunctionComponent<
             tabIndex={-1}
           >
             <VisuallyHiddenInput
+              ref={fileInputRef}
               disabled={currentFileCount === maxUploadedFilesCount}
               type="file"
               multiple

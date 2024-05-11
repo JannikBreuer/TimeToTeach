@@ -62,7 +62,7 @@ public class CourseBookEntriesController : ApiControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult> CreateCourseBookEntry([ModelBinder(typeof(ShortIdModelBinder))] int courseId, CreateCourseBookEntryRequest request)
+    public async Task<ActionResult> CreateCourseBookEntry([ModelBinder(typeof(ShortIdModelBinder))] int courseId, [FromForm]CreateCourseBookEntryRequest request)
     {
         var result = await this.courseBookEntryService
             .CreateAsync(new CreateCourseBookEntry(this.TeacherUser.Id, courseId, request.Date, request.Hour,

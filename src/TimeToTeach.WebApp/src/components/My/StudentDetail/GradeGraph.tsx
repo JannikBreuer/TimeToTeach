@@ -39,7 +39,7 @@ function calculateAverageGrades(
   const monthlyAverages: Record<string, { sum: number; count: number }> = {};
 
   const orderedPerformances = performances.sort((a, b) =>
-    a.createdAtFilterDate.isAfter(b.createdAtFilterDate) ? 1 : -1,
+    a.createdAtFilterDate.isBefore(b.createdAtFilterDate) ? 1 : -1,
   );
 
   orderedPerformances.forEach((performance) => {
@@ -50,7 +50,7 @@ function calculateAverageGrades(
     }
 
     const accumulatedMonth = Object.keys(monthlyAverages).filter(
-      (m) => parseInt(m) <= month,
+      (m) => parseInt(m) >= month,
     );
 
     accumulatedMonth.forEach((accMonth) => {

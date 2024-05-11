@@ -11,6 +11,7 @@ import { ScheduleEvent } from '../../../components/Common/Scheduler/ScheduleEven
 export const CourseBook = () => {
   const { currentCourse } = useCourse();
 
+  // Todo: Not sure if this is performant. Its better to load only a range of months around the current day
   const {
     isLoading: isLoadingCourseBookEntries,
     isError: isErrorLoadingCourseBookEntries,

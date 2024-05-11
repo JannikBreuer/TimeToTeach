@@ -11,6 +11,7 @@ using TimeToTeach.Core.Services;
 using TimeToTeach.Infrastructure.Data;
 using TimeToTeach.Infrastructure.Data.Repositories;
 using TimeToTeach.Infrastructure.Storage;
+using File = TimeToTeach.Core.Models.DataFile.File;
 using HomeworkFile = TimeToTeach.Core.Models.Homework.HomeworkFile;
 
 namespace TimeToTeach.Infrastructure.Tests;
@@ -55,7 +56,7 @@ public class HomeworkServiceTests : IAsyncLifetime
         {
             new("Test", DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1)), 1, new List<IFile>
             {
-                new Core.Models.File.File(fileName, fileStream, fileContent.Length, "text/plain")
+                new File(fileName, fileStream, fileContent.Length, "text/plain")
             })
         };
         
@@ -238,7 +239,7 @@ public class HomeworkServiceTests : IAsyncLifetime
             Files = new List<HomeworkFile>(), 
             NewFiles = new List<IFile>
         {
-            new Core.Models.File.File(fileName, fileStream, fileContent.Length, "text/plain")
+            new File(fileName, fileStream, fileContent.Length, "text/plain")
         }
             
         };
