@@ -12,6 +12,8 @@ import { DialogProvider } from './providers/DialogContext';
 import { NotificationProvider } from './providers/NotificationContext';
 import { configureDayjs } from './helpers/dayjshelper';
 
+import './styles.css';
+
 configureDayjs();
 
 const root = createRoot(document.getElementById('root') as HTMLElement);

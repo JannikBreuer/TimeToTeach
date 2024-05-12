@@ -15,7 +15,7 @@ export const Footer = () => {
 
   return (
     <footer style={{ marginTop: 'auto' }}>
-      <Box id="footer" sx={{ backgroundColor: 'primary.dark' }}>
+      <Box id="footer">
         <Container
           sx={{
             display: 'grid',

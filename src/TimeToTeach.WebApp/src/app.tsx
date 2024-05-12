@@ -27,7 +27,7 @@ export const App = () => {
       }}
     >
       <Header />
-      <Box sx={{ display: 'flex', flexGrow: 1, width: '100%' }}>
+      <Box sx={{ display: '-webkit-box', flexGrow: 1, width: '100%' }}>
         <Routes>
           <Route element={<LandingPage />} path={routes.public.root} index />
           <Route element={<SignIn />} path={routes.public.signIn} />

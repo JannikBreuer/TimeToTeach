@@ -14,7 +14,6 @@ export const Header = () => {
     <>
       <AppBar
         sx={{
-          backgroundColor: 'primary.dark',
           display: 'flex',
           position: 'relative',
         }}
