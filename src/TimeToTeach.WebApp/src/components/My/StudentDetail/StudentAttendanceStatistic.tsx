@@ -31,15 +31,15 @@ export const StudentAttendanceStatistic: FunctionComponent<
     isPending: isLoadingStudentAttendanceStatistic,
     data: studentAttendanceStatistic,
   } = useStudentAttendanceStatistic(
-    courseId,
     studentId,
+    courseId,
     filterDateRange.from,
     filterDateRange.to,
   );
 
   if (isErrorLoadingStudentAttendanceStatistic) {
     return (
-      <ContentLoadingError errorMessage="Error loading homework statistic" />
+      <ContentLoadingError errorMessage="Error loading student attendance statistic" />
     );
   }
 

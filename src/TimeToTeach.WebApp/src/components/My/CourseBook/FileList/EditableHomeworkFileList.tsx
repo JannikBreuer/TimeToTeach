@@ -46,12 +46,23 @@ export const EditableHomeworkFileList: FunctionComponent<
   return (
     <Box sx={{ ml: 3, mt: 1 }}>
       <Typography variant="h6">Uploaded Files:</Typography>
-      {plannedHomework.files.length > 0 ? (
+      {plannedHomework.files.length > 0 ||
+      plannedHomework.newFiles.length > 0 ? (
         <Stack direction="row" sx={{ ml: 3 }}>
           {plannedHomework.files.map((f) => (
             <Stack key={f.id} alignItems="center" direction="row" spacing={3}>
               <ContentLink href={f.fileUrl}>{f.fileName}</ContentLink>
-              <IconButton onClick={() => handleDeleteFile(f)}>
+              <IconButton color="error" onClick={() => handleDeleteFile(f)}>
+                <DeleteIcon />
+              </IconButton>
+            </Stack>
+          ))}
+
+          {/* Show not safed files */}
+          {plannedHomework.newFiles.map((f) => (
+            <Stack key={f.name} alignItems="center" direction="row" spacing={3}>
+              <Typography>{f.name}</Typography>
+              <IconButton color="error" onClick={() => handleDeleteNewFile(f)}>
                 <DeleteIcon />
               </IconButton>
             </Stack>
@@ -62,26 +73,6 @@ export const EditableHomeworkFileList: FunctionComponent<
           <Typography sx={{ textAlign: 'center' }} variant="subtitle2">
             No files uploaded
           </Typography>
-        </Box>
-      )}
-      {plannedHomework.newFiles.length > 0 && (
-        <Box>
-          <Typography variant="h6">Unsaved Files:</Typography>
-          <Stack direction="row" sx={{ ml: 3 }}>
-            {plannedHomework.newFiles.map((f) => (
-              <Stack
-                key={f.name}
-                alignItems="center"
-                direction="row"
-                spacing={3}
-              >
-                <Typography>{f.name}</Typography>
-                <IconButton onClick={() => handleDeleteNewFile(f)}>
-                  <DeleteIcon />
-                </IconButton>
-              </Stack>
-            ))}
-          </Stack>
         </Box>
       )}
     </Box>

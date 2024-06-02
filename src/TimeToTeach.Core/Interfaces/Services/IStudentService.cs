@@ -22,5 +22,5 @@ public interface IStudentService
 
     Task<Result<Student>> GetStudentAsync(int id, int teacherId);
 
-    Task<Result<Dictionary<StudentAttendanceStatus, int>>> GetAttendanceStatisticAsync(int studentId, int teacherId, int courseId, DateOnly from, DateOnly to);
+    Task<Result<Dictionary<StudentAttendanceStatus, int>>> GetAttendanceStatisticAsync(int studentId, int courseId, int teacherId, DateOnly from, DateOnly to);
 }

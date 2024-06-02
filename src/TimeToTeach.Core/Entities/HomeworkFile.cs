@@ -10,6 +10,4 @@ public class HomeworkFile : BaseEntity
 
     // We marked Homework as nullable since we want to delete the files via job
     public Homework? Homework { get; set; }
-    
-    public bool Delete { get; set; }
 }

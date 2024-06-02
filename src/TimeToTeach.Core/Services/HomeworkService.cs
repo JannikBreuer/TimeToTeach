@@ -57,7 +57,6 @@ namespace TimeToTeach.Core.Services
             // Flag all homeworkFiles which should be removed via a job run
             foreach (var homeworkFileToRemove in homeworkFilesToRemove)
             {
-                homeworkFileToRemove.Delete = true;
                 homeworkFileToRemove.HomeworkId = null;
             }
 
@@ -180,7 +179,6 @@ namespace TimeToTeach.Core.Services
             return fileUploadResults.Where(x => x.Successful).Select(f =>
                 new HomeworkFile
                 {
-                    Delete = false,
                     FileName = f.FileName,
                     FileUrl = f.FileUrl!
                 }).ToList();

@@ -17,7 +17,7 @@ namespace TimeToTeach.Migrations.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.1")
+                .HasAnnotation("ProductVersion", "8.0.6")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -293,9 +293,6 @@ namespace TimeToTeach.Migrations.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<bool>("Delete")
-                        .HasColumnType("bit");
-
                     b.Property<string>("FileName")
                         .IsRequired()
                         .HasMaxLength(70)
@@ -430,8 +427,9 @@ namespace TimeToTeach.Migrations.Migrations
                     b.Property<int>("Id")
                         .HasColumnType("int");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("StudentId", "CourseBookEntryId");
 
@@ -654,7 +652,8 @@ namespace TimeToTeach.Migrations.Migrations
                 {
                     b.HasOne("TimeToTeach.Core.Entities.Homework", "Homework")
                         .WithMany("HomeworkFiles")
-                        .HasForeignKey("HomeworkId");
+                        .HasForeignKey("HomeworkId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Homework");
                 });

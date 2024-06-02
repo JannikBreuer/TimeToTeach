@@ -108,6 +108,7 @@ export const SubjectItem: FunctionComponent<SubjectItemProps> = ({
               </Tooltip>
               <Tooltip title="Delete subject">
                 <IconButton
+                  color="error"
                   size="small"
                   onClick={() => {
                     setDialog({

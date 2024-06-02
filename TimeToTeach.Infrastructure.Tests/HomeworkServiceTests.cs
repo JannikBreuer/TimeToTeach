@@ -148,7 +148,6 @@ public class HomeworkServiceTests : IAsyncLifetime
                {
                    new()
                    {
-                       Delete = false,
                        FileName = "test",
                        FileUrl = "any",
                    }
@@ -188,7 +187,6 @@ public class HomeworkServiceTests : IAsyncLifetime
 
         var homeworkFile = homework.HomeworkFiles.First();
 
-        homeworkFile.Delete.Should().BeTrue();
         homeworkFile.HomeworkId.Should().BeNull();
     }
 
@@ -261,9 +259,7 @@ public class HomeworkServiceTests : IAsyncLifetime
         homework.HomeworkFiles.Count.Should().Be(1);
 
         var homeworkFile = homework.HomeworkFiles.First();
-
-        homeworkFile.Delete = false;
-
+        
         homeworkFile.FileName.Should().Be(fileName);
         
         (await blobContainerClient.ExistsAsync()).Value.Should().BeTrue();
