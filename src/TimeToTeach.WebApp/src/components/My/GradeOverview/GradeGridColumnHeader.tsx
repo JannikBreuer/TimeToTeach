@@ -30,10 +30,6 @@ export const GradeGridColumnHeader: FunctionComponent<
 
   const selectedPerformance = performances.find((x) => x.id == performanceId);
 
-  if (!selectedPerformance) {
-    throw new Error("Couldn't find the performance");
-  }
-
   const { setDialog } = useDialog();
 
   const { currentCourse } = useCourse();
@@ -43,7 +39,7 @@ export const GradeGridColumnHeader: FunctionComponent<
     isPending: isDeletingPerformanceEntry,
   } = useDeletePerformanceEntry();
 
-  if (colDef.field != 'name' && colDef.field != 'avgGrade') {
+  if (colDef.field != 'studentName' && colDef.field != 'avgGrade') {
     return (
       <GridColumnMenu
         {...props}

@@ -11,6 +11,10 @@ public class HomeworkFileConfiguration: IEntityTypeConfiguration<HomeworkFile>
     {
         builder.Property(x => x.FileName).HasMaxLength(70);
 
-        builder.HasOne(x => x.Homework).WithMany(x => x.HomeworkFiles);
+        builder
+            .HasOne(x => x.Homework)
+            .WithMany(x => x.HomeworkFiles)
+            .HasForeignKey(x => x.HomeworkId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

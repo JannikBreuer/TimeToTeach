@@ -82,6 +82,7 @@ export const ScheduleConfiguration = () => {
                 <Typography>Weekly</Typography>
                 <Switch
                   checked={multiWeeklyChecked}
+                  disabled
                   onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
                     // Todo: Maybe disable the switch if one configuration is added
                     setMultiWeeklyChecked(event.target.checked)

@@ -1,10 +1,5 @@
-import { Box, Button, Skeleton, Stack } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
+import { Box } from '@mui/material';
 
-import { useSubjects } from '../../../hooks/queries/Subject/useSubjects';
-import { ContentLoadingError } from '../../../components/Common/Error/ContentLoadingError';
-import { AddSubjectDialog } from '../../../components/My/SubjectAndClassOverview/Dialogs/AddSubjectDialog';
-import { useDialog } from '../../../providers/DialogContext';
 import { PersonalContainer } from '../../../components/Common/Container/PersonalContainer';
 import { SubjectOverview } from '../../../components/My/SubjectAndClassOverview/SubjectOverview';
 import { ClassOverview } from '../../../components/My/SubjectAndClassOverview/ClassOverview';
@@ -14,60 +9,20 @@ const overviewColumns = {
 };
 
 export const SubjectAndClassOverview = () => {
-  const {
-    data: subjects,
-    isPending: isLoadingSubjects,
-    isError: isErrorLoadingSubjects,
-  } = useSubjects();
-
-  const { setDialog } = useDialog();
-
-  if (isErrorLoadingSubjects) {
-    return (
-      <ContentLoadingError errorMessage="Something went wrong while loading the subjects" />
-    );
-  }
-
   return (
     <PersonalContainer title="Subjects & Classes">
-      {isLoadingSubjects ? (
-        <Skeleton />
-      ) : (
-        <Box>
-          <Box sx={{ mb: 1 }}>
-            <Stack
-              direction="row"
-              spacing={1}
-              sx={{ justifyContent: 'flex-end' }}
-            >
-              <Button
-                endIcon={<AddIcon />}
-                variant="contained"
-                onClick={() => {
-                  setDialog({
-                    dialogComponent: AddSubjectDialog,
-                    params: {
-                      existingSubjectNames: subjects.map((x) => x.name),
-                    },
-                  });
-                }}
-              >
-                Create Subject
-              </Button>
-            </Stack>
-          </Box>
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: overviewColumns,
-              gap: 2,
-            }}
-          >
-            <SubjectOverview />
-            <ClassOverview />
-          </Box>
+      <Box>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: overviewColumns,
+            gap: 2,
+          }}
+        >
+          <SubjectOverview />
+          <ClassOverview />
         </Box>
-      )}
+      </Box>
     </PersonalContainer>
   );
 };

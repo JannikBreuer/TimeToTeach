@@ -45,7 +45,7 @@ export const AddNewPlannedHomeworkEntry: FunctionComponent<
   }, [activeSchedule]);
 
   const defaultValues: DefaultValues<NewPlannedHomeworkDto> = {
-    plannedDate: dayjs().add(1, 'day'),
+    plannedDate: selectedCourseBookEntryDay.add(1, 'day'),
     plannedHour: 1,
   };
 
@@ -103,17 +103,6 @@ export const AddNewPlannedHomeworkEntry: FunctionComponent<
                   name="plannedDate"
                   render={({ field: { value, onChange } }) => (
                     <DatePicker
-                      {...register('plannedDate', {
-                        required: {
-                          value: true,
-                          message: 'Please enter a date',
-                        },
-                        validate: {
-                          validDate: (date) =>
-                            date.isAfter(selectedCourseBookEntryDay) ||
-                            'Enter a future date',
-                        },
-                      })}
                       shouldDisableDate={(date) =>
                         date.isBefore(selectedCourseBookEntryDay)
                       }
@@ -129,6 +118,17 @@ export const AddNewPlannedHomeworkEntry: FunctionComponent<
                       onChange={onChange}
                     />
                   )}
+                  rules={{
+                    required: {
+                      value: true,
+                      message: 'Please enter a date',
+                    },
+                    validate: {
+                      validDate: (date) =>
+                        date.isAfter(selectedCourseBookEntryDay) ||
+                        'Enter a future date',
+                    },
+                  }}
                 />
                 <FormControl fullWidth>
                   <InputLabel id="hour-select-label">Hour</InputLabel>

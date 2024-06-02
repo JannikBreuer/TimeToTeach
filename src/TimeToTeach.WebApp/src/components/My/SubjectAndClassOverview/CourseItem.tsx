@@ -39,7 +39,10 @@ export const CourseItem: FunctionComponent<CourseItemProps> = ({ course }) => {
           component={LinkBehavior}
           href={`${routes.my.course.getAbsoluteRootUrl(course.id)}`}
         >
-          <ListItemText primary={course.class.name} />
+          <ListItemText
+            primary={course.class.name}
+            sx={{ color: 'primary.dark' }}
+          />
         </ListItemButton>
       </Box>
       <Box gridArea="actions">

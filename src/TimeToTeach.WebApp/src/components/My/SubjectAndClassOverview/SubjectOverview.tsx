@@ -1,8 +1,19 @@
-import { Box, Grid, Paper, Skeleton, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  Grid,
+  IconButton,
+  Paper,
+  Skeleton,
+  Typography,
+} from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
 
 import { useSubjects } from '../../../hooks/queries/Subject/useSubjects';
 import { ContentLoadingError } from '../../Common/Error/ContentLoadingError';
 import { useClasses } from '../../../hooks/queries/Class/useClasses';
+import { useDialog } from '../../../providers/DialogContext';
+import { AddSubjectDialog } from '../../../components/My/SubjectAndClassOverview/Dialogs/AddSubjectDialog';
 
 import { SubjectItem } from './SubjectItem';
 
@@ -19,11 +30,30 @@ export const SubjectOverview = () => {
     isError: isErrorLoadingClasses,
   } = useClasses();
 
+  const { setDialog } = useDialog();
+
   return (
     <Box>
-      <Typography sx={{ color: 'primary.dark', mb: 2 }} variant="h4">
-        Subjects:
-      </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
+        <Typography sx={{ color: 'primary.dark' }} variant="h4">
+          Subjects:
+        </Typography>{' '}
+        <IconButton
+          color="primary"
+          disabled={isLoadingClasses}
+          size="small"
+          onClick={() => {
+            setDialog({
+              dialogComponent: AddSubjectDialog,
+              params: {
+                existingSubjectNames: subjects?.map((x) => x.name),
+              },
+            });
+          }}
+        >
+          <AddIcon />
+        </IconButton>
+      </Box>
       {isLoadingSubjects || isLoadingClasses ? (
         <Skeleton />
       ) : isErrorLoadingSubjects || isErrorLoadingClasses ? (

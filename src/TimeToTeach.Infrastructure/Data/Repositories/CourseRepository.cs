@@ -36,6 +36,6 @@ public class CourseRepository : BaseRepository<Course>, ICourseRepository
         return await this.GetQueryable(true)
             .Include(x => x.Class)
             .ThenInclude(c => c.Students)
-            .FirstOrDefaultAsync();
+            .SingleOrDefaultAsync(expression);
     }
 }

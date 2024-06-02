@@ -5,6 +5,10 @@ import { useNavigate } from 'react-router-dom';
 import { routes } from '../../routes';
 import * as authenticationApi from '../../services/authenticationService';
 import { User } from '../../types/public/user';
+import {
+  NOTIFICATION_TYPE,
+  useNotification,
+} from '../../providers/NotificationContext';
 
 const signUp = async (userData: User) => {
   const response = authenticationApi.register(userData);
@@ -25,10 +29,17 @@ const signUp = async (userData: User) => {
 export const useSignUp = () => {
   const nav = useNavigate();
 
+  const { createNotification } = useNotification();
+
   return useMutation<unknown, string, User>({
     mutationFn: signUp,
     onSuccess: () => {
       nav(`${routes.public.root}${routes.public.signIn}`);
+
+      createNotification(
+        'Successfully created user',
+        NOTIFICATION_TYPE.SUCCESS,
+      );
     },
   });
 };

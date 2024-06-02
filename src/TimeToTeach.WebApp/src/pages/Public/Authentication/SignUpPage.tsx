@@ -24,7 +24,7 @@ export const SignUp = () => {
   }
 
   const onSubmit = handleSubmit(async (data) => {
-    await signUp(data);
+    signUp(data);
   });
 
   return (

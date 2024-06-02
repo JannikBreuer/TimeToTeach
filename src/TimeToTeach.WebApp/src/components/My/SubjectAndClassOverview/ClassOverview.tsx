@@ -55,9 +55,28 @@ export const ClassOverview = () => {
 
   return (
     <Box>
-      <Typography sx={{ color: 'primary.dark', mb: 2 }} variant="h4">
-        Classes:
-      </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
+        <Typography sx={{ color: 'primary.dark' }} variant="h4">
+          Classes:
+        </Typography>{' '}
+        <IconButton
+          color="primary"
+          disabled={isLoadingClasses}
+          size="small"
+          onClick={() => {
+            setDialog({
+              dialogComponent: CreateClassDialog,
+              params: {
+                existingSubjectNames: subjects?.map((x) => x.name),
+                existingClassNames,
+                existingStudents: students,
+              },
+            });
+          }}
+        >
+          <AddIcon />
+        </IconButton>
+      </Box>
       <Paper elevation={3}>
         <Box sx={{ p: 3 }}>
           <Typography sx={{ color: 'primary.dark', mb: 2 }} variant="h5">
