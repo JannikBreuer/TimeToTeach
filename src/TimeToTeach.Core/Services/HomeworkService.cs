@@ -129,11 +129,15 @@ namespace TimeToTeach.Core.Services
 
         public static List<DueHomework> MapHomeworksToDueHomeworks(List<Homework> dueHomeworks)
         {
-            return dueHomeworks.Select(x => new DueHomework(x.Title, x.Id, x.StudentHomeworks.Select(
+            return dueHomeworks.Select(x => new DueHomework
+            {
+                Title = x.Title, 
+                HomeworkId = x.Id, 
+                StudentHomeworks = x.StudentHomeworks.Select(
                     sh => new StudentHomeworkModel(sh.StudentId, sh.CompletionStatus)
                 ).ToList(),
-                x.HomeworkFiles.Select(hf => new Models.Homework.HomeworkFile(hf.Id, hf.FileUrl, hf.FileName)).ToList()
-            )).ToList();
+                HomeworkFiles = x.HomeworkFiles.Select(hf => new Models.Homework.HomeworkFile(hf.Id, hf.FileUrl, hf.FileName)).ToList()
+        }).ToList();
         }
 
         public static Result<List<Homework>> UpdateDueHomeworks(List<Homework> oldDueHomeworks,

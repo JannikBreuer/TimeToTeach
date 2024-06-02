@@ -185,3 +185,7 @@ f
 Usrc/TimeToTeach.Migrations/Migrations/20240602185320_StudentAttendanceEnumAsString.cs,7\c\7c99b4bf28ef06454fdd16bdc96e87bfc3942d51
 n
 >src/TimeToTeach.Core/Models/Student/StudentAttendanceStatus.cs,b\0\b07957c1790890a99c57012ff257f049e43899a9
+c
+3src/TimeToTeach.Core/Models/Homework/DueHomework.cs,8\5\8523dafd2fbca05da0fc269564ce1fdb1d7de18f
+h
+8src/TimeToTeach.WebApi/MapperProfiles/HomeworkProfile.cs,1\b\1be65697833e3758a9057c2b62cde1de147c7d7e

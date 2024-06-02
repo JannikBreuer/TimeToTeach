@@ -129,9 +129,7 @@ export const GradeGraph: FunctionComponent<GradeGraphProps> = ({
       const grade = getGradeWithSignByGradePoints(gradePoints!);
 
       return (
-        <Box
-          sx={{ background: '#fff', border: '1px solid #ccc', padding: '10px' }}
-        >
+        <Box sx={{ border: '1px solid #ccc', padding: '10px' }}>
           <Typography>{`Month: ${label}`}</Typography>
           <Typography>{`Grade: ${grade}`}</Typography>
         </Box>

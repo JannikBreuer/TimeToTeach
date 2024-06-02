@@ -26,7 +26,7 @@ public class HomeworkProfile : Profile
         
         this.CreateMap<DueHomework, DueHomeworkDto>()
             .ForMember(x => x.Files, c => c.MapFrom(f => f.HomeworkFiles));
-        
+
         this.CreateMap<DueHomeworkDto, DueHomework>();
         
         this.CreateMap<UpdatedPlannedHomeworkDto, UpdatedPlannedHomework>()

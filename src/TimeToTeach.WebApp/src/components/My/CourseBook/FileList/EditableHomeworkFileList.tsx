@@ -1,10 +1,11 @@
-import React, { FunctionComponent, useCallback } from 'react';
+import { FunctionComponent, useCallback } from 'react';
 import { Box, IconButton, Stack, Typography } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
 
 import { HomeworkFile } from '../../../../types/my/homework/homeworkFile';
 import { UpdatedPlannedHomework } from '../../../../types/my/homework/updatedPlannedHomework';
 import { ContentLink } from '../../../Common/Links/ContentLink';
+
+import { EditableHomeworkFileItem } from './EditableHomeworkFileItem';
 
 type EditableHomeworkFileListProps = {
   plannedHomework: UpdatedPlannedHomework;
@@ -50,22 +51,20 @@ export const EditableHomeworkFileList: FunctionComponent<
       plannedHomework.newFiles.length > 0 ? (
         <Stack direction="row" sx={{ ml: 3 }}>
           {plannedHomework.files.map((f) => (
-            <Stack key={f.id} alignItems="center" direction="row" spacing={3}>
-              <ContentLink href={f.fileUrl}>{f.fileName}</ContentLink>
-              <IconButton color="error" onClick={() => handleDeleteFile(f)}>
-                <DeleteIcon />
-              </IconButton>
-            </Stack>
+            <EditableHomeworkFileItem
+              key={f.fileName}
+              fileName={f.fileName}
+              handleDelete={() => handleDeleteFile(f)}
+            />
           ))}
 
           {/* Show not safed files */}
           {plannedHomework.newFiles.map((f) => (
-            <Stack key={f.name} alignItems="center" direction="row" spacing={3}>
-              <Typography>{f.name}</Typography>
-              <IconButton color="error" onClick={() => handleDeleteNewFile(f)}>
-                <DeleteIcon />
-              </IconButton>
-            </Stack>
+            <EditableHomeworkFileItem
+              key={f.name}
+              fileName={f.name}
+              handleDelete={() => handleDeleteNewFile(f)}
+            />
           ))}
         </Stack>
       ) : (
