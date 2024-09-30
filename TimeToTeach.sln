@@ -1,14 +1,17 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimeToTeach.WebApi", "src\TimeToTeach.WebApi\TimeToTeach.WebApi.csproj", "{3CC75808-8AAD-4386-8ADD-ABD2ECAEE6ED}"
+# Visual Studio Version 17
+VisualStudioVersion = 17.11.35312.102
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TimeToTeach.WebApi", "src\TimeToTeach.WebApi\TimeToTeach.WebApi.csproj", "{3CC75808-8AAD-4386-8ADD-ABD2ECAEE6ED}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimeToTeach.Core", "src\TimeToTeach.Core\TimeToTeach.Core.csproj", "{C43A9BB1-F6E6-4A15-94CA-057DD9A8BD37}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TimeToTeach.Core", "src\TimeToTeach.Core\TimeToTeach.Core.csproj", "{C43A9BB1-F6E6-4A15-94CA-057DD9A8BD37}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimeToTeach.Infrastructure", "src\TimeToTeach.Infrastructure\TimeToTeach.Infrastructure.csproj", "{0A104D5F-D2CA-47FF-BED1-1EB4419AF4E9}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TimeToTeach.Infrastructure", "src\TimeToTeach.Infrastructure\TimeToTeach.Infrastructure.csproj", "{0A104D5F-D2CA-47FF-BED1-1EB4419AF4E9}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimeToTeach.Migrations", "src\TimeToTeach.Migrations\TimeToTeach.Migrations.csproj", "{C6D1BA42-595E-4EEE-BB48-018C40F1DD0A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TimeToTeach.Migrations", "src\TimeToTeach.Migrations\TimeToTeach.Migrations.csproj", "{C6D1BA42-595E-4EEE-BB48-018C40F1DD0A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimeToTeach.Infrastructure.Tests", "TimeToTeach.Infrastructure.Tests\TimeToTeach.Infrastructure.Tests.csproj", "{FE3DC7A3-98D1-456A-82DB-656770DE57B5}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TimeToTeach.Infrastructure.Tests", "TimeToTeach.Infrastructure.Tests\TimeToTeach.Infrastructure.Tests.csproj", "{FE3DC7A3-98D1-456A-82DB-656770DE57B5}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{4777A23D-514F-4D96-B6C0-344D5CBD19B3}"
 EndProject
@@ -38,6 +41,9 @@ Global
 		{FE3DC7A3-98D1-456A-82DB-656770DE57B5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FE3DC7A3-98D1-456A-82DB-656770DE57B5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FE3DC7A3-98D1-456A-82DB-656770DE57B5}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{FE3DC7A3-98D1-456A-82DB-656770DE57B5} = {4777A23D-514F-4D96-B6C0-344D5CBD19B3}
