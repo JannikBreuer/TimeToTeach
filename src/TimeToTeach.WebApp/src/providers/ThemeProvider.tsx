@@ -77,8 +77,8 @@ export const ThemeProvider: FunctionComponent<PropsWithChildren> = ({
       },
       MuiLink: {
         defaultProps: {
-          component: 'a',
-        },
+          component: LinkBehavior,
+        } as LinkProps,
         styleOverrides: {
           root: {
             textDecoration: 'none',

@@ -2,7 +2,7 @@ import { Box, Button, IconButton, Skeleton, Typography } from '@mui/material';
 import {
   GridColDef,
   GridRowSelectionModel,
-  GridValueGetterParams,
+  GridRowParams,
 } from '@mui/x-data-grid';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
@@ -79,8 +79,8 @@ export const StudentOverview = () => {
       sortable: true,
       type: 'dateTime',
       minWidth: 200,
-      valueGetter: ({ row }) => {
-        const date = row.createdAt as Dayjs;
+      valueGetter: (row) => {
+        const date = row as Dayjs;
 
         return date.toDate();
       },
@@ -90,8 +90,7 @@ export const StudentOverview = () => {
       headerName: 'Classes',
       sortable: false,
       type: 'string',
-      valueGetter: (params: GridValueGetterParams) =>
-        params.row.classes.join(', '),
+      valueGetter: (classes: string[]) => classes.join(', '),
       minWidth: 200,
     },
     {

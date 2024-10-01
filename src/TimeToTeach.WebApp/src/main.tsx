@@ -16,6 +16,8 @@ import './styles.css';
 
 configureDayjs();
 
+console.log('hello');
+
 const root = createRoot(document.getElementById('root') as HTMLElement);
 
 const queryClient = new QueryClient({
