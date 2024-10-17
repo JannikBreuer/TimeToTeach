@@ -1,4 +1,11 @@
-import { Box, Button, IconButton, Skeleton, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  IconButton,
+  Skeleton,
+  Stack,
+  Typography,
+} from '@mui/material';
 import {
   GridColDef,
   GridRowSelectionModel,
@@ -6,6 +13,7 @@ import {
 } from '@mui/x-data-grid';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
+import ImportContactsIcon from '@mui/icons-material/ImportContacts';
 import { useForm } from 'react-hook-form';
 import { Dayjs } from 'dayjs';
 
@@ -19,6 +27,7 @@ import { EditStudentDialog } from '../../../components/My/StudentOverview/EditSt
 import { useDeleteStudents } from '../../../hooks/mutation/Student/useDeleteStudents';
 import { SimpleFormDialog } from '../../../components/Common/Dialog/SimpleFormDialog';
 import { BackdropLoadingSpinner } from '../../../components/Common/Loading/BackdropLoadingSpinner';
+import { ImportStudentsDialog } from '../../../components/My/StudentOverview/ImportStudentsDialog';
 
 export const StudentOverview = () => {
   const {
@@ -137,7 +146,7 @@ export const StudentOverview = () => {
         <Typography> Something went wrong while loading the classes</Typography>
       ) : (
         <Box>
-          <Box sx={{ mb: 1 }} textAlign="right">
+          <Stack direction="row" justifyContent="flex-end" spacing={2}>
             <Button
               endIcon={<AddIcon />}
               variant="contained"
@@ -153,7 +162,22 @@ export const StudentOverview = () => {
             >
               Add Student
             </Button>
-          </Box>
+            <Button
+              endIcon={<ImportContactsIcon />}
+              variant="contained"
+              onClick={() => {
+                setDialog({
+                  dialogComponent: ImportStudentsDialog,
+                  params: {
+                    existingClasses: classes,
+                    existingStudents: students,
+                  },
+                });
+              }}
+            >
+              Import Students
+            </Button>
+          </Stack>
           <TeachDataGrid
             columnVisibilityModel={{ id: false }}
             columns={columns}

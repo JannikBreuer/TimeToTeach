@@ -34,8 +34,8 @@
     "windowsAuthentication": false,
     "anonymousAuthentication": true,
     "iisExpress": {
-      "applicationUrl": "http://localhost:32012",
-      "sslPort": 44320
+      "applicationUrl": "http://localhost:60690/",
+      "sslPort": 44301
     }
   }
 }
