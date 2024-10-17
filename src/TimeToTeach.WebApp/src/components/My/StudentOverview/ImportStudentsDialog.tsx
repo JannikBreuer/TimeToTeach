@@ -1,5 +1,6 @@
-import { FunctionComponent, useState } from 'react';
+import { FunctionComponent, useCallback, useEffect, useState } from 'react';
 import { Box, Container, Stack, Typography } from '@mui/material';
+import Tesseract from 'tesseract.js';
 
 import { ClassGeneralInfo } from '../../../types/my/class/classGeneralInfo';
 import { StudentWithClassNames } from '../../../types/my/student/studentWithClassNames';
@@ -7,6 +8,13 @@ import { SimpleFormDialog } from '../../Common/Dialog/SimpleFormDialog';
 import { useDialog } from '../../../providers/DialogContext';
 import { MultiAutoComplete } from '../../Common/Autocomplete/MultiAutoComplete';
 import { StyledDropzone } from '../../Common/Input/StyledDropzone';
+import {
+  NOTIFICATION_TYPE,
+  useNotification,
+} from '../../../providers/NotificationContext';
+import { CreateOrUpdateStudent } from '../../../types/my/student/createOrUpdateStudent';
+
+import { StudentImportList } from './StudentImportList';
 
 type ImportStudentsDialogProps = {
   existingClasses: ClassGeneralInfo[];
@@ -18,16 +26,68 @@ export const ImportStudentsDialog: FunctionComponent<
 > = ({ existingClasses, existingStudents }) => {
   const { closeDialog } = useDialog();
 
+  const { createNotification } = useNotification();
+
+  const [uploadedFile, setUploadedFile] = useState<File>();
+  const [newStudents, setNewStudents] = useState<CreateOrUpdateStudent[]>();
+
   const [selectedClasses, setSelectedClasses] = useState<ClassGeneralInfo[]>(
     [],
   );
 
+  const submitButtonEnabled = newStudents && selectedClasses;
+
+  const extractStudents = useCallback(
+    async (file: File) => {
+      const nameRegex = /\b[A-Z][a-z]+\s[A-Z][a-z]+\b/g;
+
+      await Tesseract.recognize(file, 'deu')
+        .then(({ data: { text } }) => {
+          const names = text.match(nameRegex); // Match possible names
+
+          if (names) {
+            setNewStudents(
+              names.map((x) => {
+                const values = x.split(' ');
+
+                return {
+                  firstName: values.slice(0, -1).join(' '),
+                  lastName: values[values.length - 1],
+                  relatedClassNames: selectedClasses.map((x) => x.name),
+                  id: null,
+                };
+              }),
+            );
+          }
+        })
+        .catch((error) => {
+          createNotification('Something went wrong', NOTIFICATION_TYPE.ERROR);
+
+          return null;
+        });
+    },
+    [createNotification, selectedClasses],
+  );
+
+  useEffect(() => {
+    if (uploadedFile) {
+      extractStudents(uploadedFile);
+    }
+  }, [extractStudents, uploadedFile]);
+
+  const handleFileDrop = useCallback((acceptedFiles: File[]) => {
+    setUploadedFile(acceptedFiles[0]);
+  }, []);
+
   return (
     <SimpleFormDialog
       dialogTitle="Import Students"
+      disableSubmitButton={!submitButtonEnabled}
       isLoading={false}
       onClose={closeDialog}
-      onSubmit={() => {}}
+      onSubmit={() => {
+        console.log('Test');
+      }}
     >
       <Container>
         <Stack spacing={2}>
@@ -40,9 +100,18 @@ export const ImportStudentsDialog: FunctionComponent<
             setSelectedItems={setSelectedClasses}
           />
 
-          <StyledDropzone
-            acceptedFiles={{ 'image/*': ['.jpeg', '.jpg', '.png', '.gif'] }}
-          />
+          {newStudents ? (
+            // show a list of students which would get imported
+            <StudentImportList
+              existingStudents={existingStudents}
+              newStudents={newStudents}
+            />
+          ) : (
+            <StyledDropzone
+              acceptedFiles={{ 'image/*': ['.jpeg', '.jpg', '.png', '.gif'] }}
+              onDrop={handleFileDrop}
+            />
+          )}
         </Stack>
       </Container>
     </SimpleFormDialog>
