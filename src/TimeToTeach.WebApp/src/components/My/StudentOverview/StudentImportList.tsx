@@ -13,6 +13,7 @@ import {
 } from '@mui/x-data-grid';
 import { Alert, Box } from '@mui/material';
 import { makeStyles } from '@mui/styles';
+import DeleteIcon from '@mui/icons-material/DeleteOutlined';
 
 import { StudentWithClassNames } from '../../../types/my/student/studentWithClassNames';
 import { CreateOrUpdateStudent } from '../../../types/my/student/createOrUpdateStudent';
@@ -29,55 +30,63 @@ const useStyles = makeStyles(() => ({
   },
 }));
 
-const columns: GridColDef[] = [
-  {
-    field: 'firstName',
-    headerName: 'First Name',
-    editable: true,
-    preProcessEditCellProps: (params: GridPreProcessEditCellProps) => {
-      const hasError = params.props.value.length > 0;
-
-      return { ...params.props, error: hasError };
-    },
-  },
-  {
-    field: 'lastName',
-    headerName: 'Last Name',
-    editable: true,
-    preProcessEditCellProps: (params: GridPreProcessEditCellProps) => {
-      const hasError = params.props.value.length > 0;
-
-      return { ...params.props, error: hasError };
-    },
-  },
-  {
-    field: 'actions',
-    type: 'actions',
-    headerName: 'Actions',
-    width: 100,
-    cellClassName: 'actions',
-    getActions: ({ row }) => {
-      return [
-        <GridActionsCellItem
-          icon={<DeleteIcon />}
-          label="Delete"
-          onClick={handleDelete(row)}
-        />,
-      ];
-    },
-  },
-];
-
 export const StudentImportList: FunctionComponent<StudentImportListProps> = ({
   newStudents,
 }) => {
   const cellCssClasses = useStyles();
 
-  const [students, setStudents] = useState<CreateOrUpdateStudent>(newStudents);
+  const [students, setStudents] =
+    useState<CreateOrUpdateStudent[]>(newStudents);
 
-  const handleDelete = (row: GridRowParams) => {
-    setStudents();
+  const handleDelete = (row: any) => {
+    setStudents(
+      students.filter(
+        (x) => x.firstName != row.firstName || x.lastName != row.lastName,
+      ),
+    );
   };
+
+  const columns: GridColDef[] = [
+    {
+      field: 'firstName',
+      headerName: 'First Name',
+      editable: true,
+      flex: 1,
+      preProcessEditCellProps: (params: GridPreProcessEditCellProps) => {
+        const hasError = params.props.value.length > 0;
+
+        return { ...params.props, error: hasError };
+      },
+    },
+    {
+      field: 'lastName',
+      headerName: 'Last Name',
+      flex: 1,
+      editable: true,
+      preProcessEditCellProps: (params: GridPreProcessEditCellProps) => {
+        const hasError = params.props.value.length > 0;
+
+        return { ...params.props, error: hasError };
+      },
+    },
+    {
+      field: 'actions',
+      type: 'actions',
+      headerName: 'Actions',
+      cellClassName: 'actions',
+      flex: 0.5,
+      getActions: ({ row }) => {
+        return [
+          <GridActionsCellItem
+            key="Delete"
+            icon={<DeleteIcon />}
+            label="Delete"
+            onClick={() => handleDelete(row)}
+          />,
+        ];
+      },
+    },
+  ];
 
   return (
     <Box>
@@ -86,6 +95,7 @@ export const StudentImportList: FunctionComponent<StudentImportListProps> = ({
         editMode="row"
         getRowId={(row) => row.firstName + row.lastName}
         rows={students}
+        sx={{ mb: 2 }}
       />
       <Alert severity="warning">
         Studenten die bereits existieren werden nicht nochmal importiert.

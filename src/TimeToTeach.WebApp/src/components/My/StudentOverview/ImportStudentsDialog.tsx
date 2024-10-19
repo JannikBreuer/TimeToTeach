@@ -1,5 +1,5 @@
 import { FunctionComponent, useCallback, useEffect, useState } from 'react';
-import { Box, Container, Stack, Typography } from '@mui/material';
+import { Box, Container, Skeleton, Stack, Typography } from '@mui/material';
 import Tesseract from 'tesseract.js';
 
 import { ClassGeneralInfo } from '../../../types/my/class/classGeneralInfo';
@@ -26,6 +26,8 @@ export const ImportStudentsDialog: FunctionComponent<
 > = ({ existingClasses, existingStudents }) => {
   const { closeDialog } = useDialog();
 
+  const [isProcessingImage, setIsProcessingImage] = useState<boolean>(false);
+
   const { createNotification } = useNotification();
 
   const [uploadedFile, setUploadedFile] = useState<File>();
@@ -35,11 +37,13 @@ export const ImportStudentsDialog: FunctionComponent<
     [],
   );
 
-  const submitButtonEnabled = newStudents && selectedClasses;
+  const submitButtonEnabled = newStudents && selectedClasses?.length > 0;
 
   const extractStudents = useCallback(
     async (file: File) => {
       const nameRegex = /\b[A-Z][a-z]+\s[A-Z][a-z]+\b/g;
+
+      setIsProcessingImage(true);
 
       await Tesseract.recognize(file, 'deu')
         .then(({ data: { text } }) => {
@@ -64,6 +68,9 @@ export const ImportStudentsDialog: FunctionComponent<
           createNotification('Something went wrong', NOTIFICATION_TYPE.ERROR);
 
           return null;
+        })
+        .finally(() => {
+          setIsProcessingImage(false);
         });
     },
     [createNotification, selectedClasses],
@@ -99,8 +106,9 @@ export const ImportStudentsDialog: FunctionComponent<
             selectedItems={selectedClasses}
             setSelectedItems={setSelectedClasses}
           />
-
-          {newStudents ? (
+          {isProcessingImage ? (
+            <Skeleton />
+          ) : newStudents ? (
             // show a list of students which would get imported
             <StudentImportList
               existingStudents={existingStudents}
