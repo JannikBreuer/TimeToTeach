@@ -37,7 +37,20 @@ export const ImportStudentsDialog: FunctionComponent<
     [],
   );
 
-  const submitButtonEnabled = newStudents && selectedClasses?.length > 0;
+  const submitButtonEnabled =
+    newStudents &&
+    selectedClasses?.length > 0 &&
+    newStudents.every((x) => x.firstName.length > 0 && x.lastName.length > 0);
+
+  const updateStudent = useCallback(
+    (updatedStudent: CreateOrUpdateStudent) => {
+      setNewStudents([
+        ...newStudents!.filter((x) => x.id != updatedStudent.id),
+        updatedStudent,
+      ]);
+    },
+    [newStudents],
+  );
 
   const extractStudents = useCallback(
     async (file: File) => {
@@ -51,14 +64,14 @@ export const ImportStudentsDialog: FunctionComponent<
 
           if (names) {
             setNewStudents(
-              names.map((x) => {
+              names.map((x, index) => {
                 const values = x.split(' ');
 
                 return {
                   firstName: values.slice(0, -1).join(' '),
                   lastName: values[values.length - 1],
-                  relatedClassNames: selectedClasses.map((x) => x.name),
-                  id: null,
+                  relatedClassNames: [],
+                  id: index.toString(), // use placeholder id so we can edit the students. Ids will be removed before sending them to backend.
                 };
               }),
             );
@@ -73,7 +86,7 @@ export const ImportStudentsDialog: FunctionComponent<
           setIsProcessingImage(false);
         });
     },
-    [createNotification, selectedClasses],
+    [createNotification],
   );
 
   useEffect(() => {
@@ -113,6 +126,7 @@ export const ImportStudentsDialog: FunctionComponent<
             <StudentImportList
               existingStudents={existingStudents}
               newStudents={newStudents}
+              updateNewStudent={updateStudent}
             />
           ) : (
             <StyledDropzone
