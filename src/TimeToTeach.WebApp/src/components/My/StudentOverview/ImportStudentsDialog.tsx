@@ -52,6 +52,12 @@ export const ImportStudentsDialog: FunctionComponent<
     [newStudents],
   );
 
+  const handleSubmit = () => {
+    // distinct student names to make sure we dont send duplicated students to the backend
+
+    newStudents?.filter(x => existingStudents.every(existingStudent => existingStudent.firstName != x.firstName && existingStudent.lastName != ))
+  }
+
   const extractStudents = useCallback(
     async (file: File) => {
       const nameRegex = /\b[A-Z][a-z]+\s[A-Z][a-z]+\b/g;
