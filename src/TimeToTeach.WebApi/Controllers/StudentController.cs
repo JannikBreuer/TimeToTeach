@@ -26,6 +26,12 @@ public class StudentController : ApiControllerBase
         this.studentService = studentService;
     }
 
+    [HttpPost("import")]
+    public async Task<ActionResult> Import()
+    {
+
+    }
+
     [HttpPost]
     public async Task<ActionResult> Create(CreateOrUpdateStudentRequest request)
     {
