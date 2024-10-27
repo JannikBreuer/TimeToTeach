@@ -1,3 +1,13 @@
-﻿namespace TimeToTeach.Core.Models;
+﻿using TimeToTeach.Core.Models.Student;
 
-public record CreateStudent(string FirstName, string LastName, int TeacherId, List<string> ClassNames);
+namespace TimeToTeach.Core.Models;
+
+public class CreateStudent : StudentModel
+{
+    public int TeacherId { get; set; }
+
+    public CreateStudent(string firstName, string lastName, int teacherId, List<string> classNames) : base(lastName, firstName, classNames)
+    {
+        this.TeacherId = teacherId;
+    }
+}

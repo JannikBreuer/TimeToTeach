@@ -52,11 +52,34 @@ export const ImportStudentsDialog: FunctionComponent<
     [newStudents],
   );
 
-  const handleSubmit = () => {
-    // distinct student names to make sure we dont send duplicated students to the backend
+  const getUniqueStudents = useCallback((students: CreateOrUpdateStudent[]) => {
+    return students.filter(
+      (student, index, self) =>
+        index ===
+        self.findIndex(
+          (s) =>
+            s.firstName === student.firstName &&
+            s.lastName === student.lastName,
+        ),
+    );
+  }, []);
 
-    newStudents?.filter(x => existingStudents.every(existingStudent => existingStudent.firstName != x.firstName && existingStudent.lastName != ))
-  }
+  const handleSubmit = () => {
+    if (newStudents) {
+      const uniqueStudents = getUniqueStudents(newStudents);
+
+      // distinct student names to make sure we dont send duplicated students to the backend
+      const students = uniqueStudents.filter((x) =>
+        existingStudents.every(
+          (existingStudent) =>
+            existingStudent.firstName != x.firstName &&
+            existingStudent.lastName != x.lastName,
+        ),
+      );
+
+      // Todo: Send students to backend
+    }
+  };
 
   const extractStudents = useCallback(
     async (file: File) => {
@@ -69,18 +92,21 @@ export const ImportStudentsDialog: FunctionComponent<
           const names = text.match(nameRegex); // Match possible names
 
           if (names) {
-            setNewStudents(
-              names.map((x, index) => {
-                const values = x.split(' ');
+            const newStudents = names.map((x, index) => {
+              const values = x.split(' ');
 
-                return {
-                  firstName: values.slice(0, -1).join(' '),
-                  lastName: values[values.length - 1],
-                  relatedClassNames: [],
-                  id: index.toString(), // use placeholder id so we can edit the students. Ids will be removed before sending them to backend.
-                };
-              }),
-            );
+              return {
+                firstName: values.slice(0, -1).join(' '),
+                lastName: values[values.length - 1],
+                relatedClassNames: [],
+                id: index.toString(), // use placeholder id so we can edit the students. Ids will be removed before sending them to backend.
+              };
+            });
+
+            // remove duplicates
+            const uniqueStudents = getUniqueStudents(newStudents);
+
+            setNewStudents(uniqueStudents);
           }
         })
         .catch((error) => {
@@ -92,7 +118,7 @@ export const ImportStudentsDialog: FunctionComponent<
           setIsProcessingImage(false);
         });
     },
-    [createNotification],
+    [createNotification, getUniqueStudents],
   );
 
   useEffect(() => {
@@ -111,9 +137,7 @@ export const ImportStudentsDialog: FunctionComponent<
       disableSubmitButton={!submitButtonEnabled}
       isLoading={false}
       onClose={closeDialog}
-      onSubmit={() => {
-        console.log('Test');
-      }}
+      onSubmit={handleSubmit}
     >
       <Container>
         <Stack spacing={2}>

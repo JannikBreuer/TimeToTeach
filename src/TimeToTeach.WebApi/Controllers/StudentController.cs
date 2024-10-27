@@ -27,7 +27,7 @@ public class StudentController : ApiControllerBase
     }
 
     [HttpPost("import")]
-    public async Task<ActionResult> Import()
+    public async Task<ActionResult> Import(ImportStudentsRequest request)
     {
 
     }
@@ -53,7 +53,7 @@ public class StudentController : ApiControllerBase
     {
         var result = await this.studentService.GetStudentAsync(id, this.TeacherUser.Id);
 
-        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, StudentDto>));
+        return this.GetActionResultFromResult(result.Map(this.mapper.Map<Student, Models.Dtos.Student.StudentDto>));
     }
 
     [HttpGet("{id}/attendanceStatistics/courses/{courseId}")]

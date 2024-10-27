@@ -37,6 +37,38 @@ public class StudentService : IStudentService
         return new Result<Student>(student);
     }
 
+    public async Task<Result<List<Student>>> ImportStudents(ImportStudents request)
+    {
+        var distinctStudents = request.Students.DistinctBy(x => new { x.FirstName, x.LastName});
+
+        var classes = await this.unitOfWork.ClassRepository
+          .FindMultipleAsync(x => request.ClassNames.Contains(x.Name), false);
+
+        var existingStudents = (await this.unitOfWork.StudentRepository.FindMultipleIncludeClassesAsync(x => x.TeacherId == request.TeacherId && (distinctStudents.Any(y => y.FirstName == x.FirstName && y.LastName == x.LastName)), false)).ToList();
+
+        var notExistingStudents = distinctStudents.Where(x => !existingStudents.Any(y => y.FirstName == x.FirstName && y.LastName == x.LastName)).ToList();
+
+        existingStudents.ForEach(x =>
+        {
+            // Add students to the classes
+            var classesToAdd = classes.Where(c => x.Classes.All(ec => ec.Name != c.Name));
+
+            x.Classes.AddRange(classesToAdd);
+        });
+
+        var newStudents = notExistingStudents.Select(x => new Student
+        {
+            FirstName = x.FirstName,
+            LastName = x.LastName,
+            TeacherId = request.TeacherId,
+            Classes = classes
+        }).ToList();
+
+        await this.unitOfWork.StudentRepository.AddRangeAsync(newStudents);
+
+        await this.unitOfWork.SaveChangesAsync();
+    }
+
     public async Task<Result<Student>> UpdateStudentAsync(UpdateStudent request)
     {
         var studentToEdit = await this.unitOfWork.StudentRepository.FindIncludeClassesAsync(x => x.TeacherId == request.TeacherId && x.Id == request.StudentId, false);
