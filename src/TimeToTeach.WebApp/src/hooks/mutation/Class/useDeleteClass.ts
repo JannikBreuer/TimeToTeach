@@ -60,9 +60,9 @@ export const useDeleteClass = (props?: useDeleteClassProps) => {
           }
 
           oldData
-            .filter((x) => x.classes.includes(request.name))
+            .filter((x) => x.classNames.includes(request.name))
             .forEach(
-              (s) => (s.classes = s.classes.filter((c) => c != request.name)),
+              (s) => (s.classNames = s.classNames.filter((c) => c != request.name)),
             );
 
           return oldData;

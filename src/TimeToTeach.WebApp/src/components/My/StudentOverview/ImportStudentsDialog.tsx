@@ -80,17 +80,11 @@ export const ImportStudentsDialog: FunctionComponent<
     if (newStudents) {
       const uniqueStudents = getUniqueStudents(newStudents);
 
-      // distinct student names to make sure we dont send duplicated students to the backend
-      const students = uniqueStudents.filter((x) =>
-        existingStudents.every(
-          (existingStudent) =>
-            existingStudent.firstName != x.firstName &&
-            existingStudent.lastName != x.lastName,
-        ),
-      );
-
       // Todo: Handle Loading
-      importStudents({ students, classes: selectedClasses.map((x) => x.id) });
+      importStudents({
+        students: uniqueStudents,
+        classNames: selectedClasses.map((x) => x.name),
+      });
     }
   };
 
@@ -123,7 +117,10 @@ export const ImportStudentsDialog: FunctionComponent<
           }
         })
         .catch((error) => {
-          createNotification('Something went wrong', NOTIFICATION_TYPE.ERROR);
+          createNotification(
+            'Etwas ist fehlgeschlagen beim importieren',
+            NOTIFICATION_TYPE.ERROR,
+          );
 
           return null;
         })

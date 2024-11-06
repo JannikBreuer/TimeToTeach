@@ -12,8 +12,8 @@ import { ImportStudentsProps } from '../hooks/mutation/Student/useImportStudents
 
 const studentBaseUrl = '/students';
 
-export function ImportStudents(props: ImportStudentsProps) {
-  return httpClient.post<StudentWithClassNames>(`${studentBaseUrl}/import`, {
+export function importStudents(props: ImportStudentsProps) {
+  return httpClient.post(`${studentBaseUrl}/import`, {
     ...props,
   });
 }
