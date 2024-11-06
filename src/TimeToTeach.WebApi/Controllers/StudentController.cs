@@ -29,7 +29,9 @@ public class StudentController : ApiControllerBase
     [HttpPost("import")]
     public async Task<ActionResult> Import(ImportStudentsRequest request)
     {
+        var result = await this.studentService.ImportStudents(new ImportStudents(request.ClassNames, request.Students.Select(x => new StudentModel(x.LastName, x.FirstName, x.RelatedClassNames)).ToList(), this.TeacherUser.Id));
 
+        return this.GetActionResultFromResult(result);
     }
 
     [HttpPost]

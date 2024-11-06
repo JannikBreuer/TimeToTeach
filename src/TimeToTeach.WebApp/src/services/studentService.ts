@@ -8,8 +8,15 @@ import { httpClient } from '../httpClient';
 import { Student } from '../types/my/student/student';
 import { StudentWithClassNames } from '../types/my/student/studentWithClassNames';
 import { StudentAttendanceStatus } from '../types/my/student/studentAttendanceStatus';
+import { ImportStudentsProps } from '../hooks/mutation/Student/useImportStudents';
 
 const studentBaseUrl = '/students';
+
+export function ImportStudents(props: ImportStudentsProps) {
+  return httpClient.post<StudentWithClassNames>(`${studentBaseUrl}/import`, {
+    ...props,
+  });
+}
 
 export function createStudent(props: CreateStudentProps) {
   return httpClient.post<StudentWithClassNames>(studentBaseUrl, {

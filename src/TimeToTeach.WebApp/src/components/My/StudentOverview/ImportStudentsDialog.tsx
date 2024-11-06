@@ -1,5 +1,5 @@
 import { FunctionComponent, useCallback, useEffect, useState } from 'react';
-import { Box, Container, Skeleton, Stack, Typography } from '@mui/material';
+import { Backdrop, Container, Skeleton, Stack } from '@mui/material';
 import Tesseract from 'tesseract.js';
 
 import { ClassGeneralInfo } from '../../../types/my/class/classGeneralInfo';
@@ -13,6 +13,7 @@ import {
   useNotification,
 } from '../../../providers/NotificationContext';
 import { CreateOrUpdateStudent } from '../../../types/my/student/createOrUpdateStudent';
+import { useImportStudents } from '../../../hooks/mutation/Student/useImportStudents';
 
 import { StudentImportList } from './StudentImportList';
 
@@ -36,6 +37,17 @@ export const ImportStudentsDialog: FunctionComponent<
   const [selectedClasses, setSelectedClasses] = useState<ClassGeneralInfo[]>(
     [],
   );
+
+  const handleSuccessfullImport = () => {
+    createNotification(
+      'Erfoglreich die Studenten importiert',
+      NOTIFICATION_TYPE.SUCCESS,
+    );
+    closeDialog();
+  };
+
+  const { mutate: importStudents, isPending: isImportingStudents } =
+    useImportStudents({ onSuccessCallback: handleSuccessfullImport });
 
   const submitButtonEnabled =
     newStudents &&
@@ -77,7 +89,8 @@ export const ImportStudentsDialog: FunctionComponent<
         ),
       );
 
-      // Todo: Send students to backend
+      // Todo: Handle Loading
+      importStudents({ students, classes: selectedClasses.map((x) => x.id) });
     }
   };
 
@@ -166,6 +179,7 @@ export const ImportStudentsDialog: FunctionComponent<
           )}
         </Stack>
       </Container>
+      <Backdrop open={isImportingStudents} />
     </SimpleFormDialog>
   );
 };

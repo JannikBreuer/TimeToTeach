@@ -37,7 +37,8 @@ public class StudentService : IStudentService
         return new Result<Student>(student);
     }
 
-    public async Task<Result<List<Student>>> ImportStudents(ImportStudents request)
+    // Todo: Return feedback in result (maybe updated / added students)
+    public async Task<Result> ImportStudents(ImportStudents request)
     {
         var distinctStudents = request.Students.DistinctBy(x => new { x.FirstName, x.LastName});
 
@@ -67,6 +68,8 @@ public class StudentService : IStudentService
         await this.unitOfWork.StudentRepository.AddRangeAsync(newStudents);
 
         await this.unitOfWork.SaveChangesAsync();
+
+        return Result.Success();
     }
 
     public async Task<Result<Student>> UpdateStudentAsync(UpdateStudent request)

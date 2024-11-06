@@ -20,6 +20,8 @@ public interface IStudentService
 
     Task<Result<Student>> UpdateStudentAsync(UpdateStudent request);
 
+    Task<Result> ImportStudents(ImportStudents request);
+
     Task<Result<Student>> GetStudentAsync(int id, int teacherId);
 
     Task<Result<Dictionary<StudentAttendanceStatus, int>>> GetAttendanceStatisticAsync(int studentId, int courseId, int teacherId, DateOnly from, DateOnly to);
