@@ -38,7 +38,7 @@ jobs:
       - name: Copy web app build folder
         run: |
           cd src/TimeToTeach.WebApp
-          cp -r build ${{env.DOTNET_ROOT}}/webApp/build
+          cp -r dist ${{env.DOTNET_ROOT}}/webApp/build
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v3
