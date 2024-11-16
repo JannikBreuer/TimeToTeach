@@ -52,6 +52,9 @@ jobs:
     environment:
       name: 'Production'
       url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
+    permissions:
+      id-token: write #This is required for requesting the JWT
+
 
     steps:
       - name: Download artifact from build job
@@ -69,9 +72,8 @@ jobs:
 
       - name: Deploy TimeToTeach App
         id: deploy-to-webapp
-        uses: azure/webapps-deploy@v2
+        uses: azure/webapps-deploy@v3
         with:
           app-name: 'TimeToTeach'
           slot-name: 'Production'
-          publish-profile: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_564BD791673548B191D52847E3099B88 }}
           package: .
