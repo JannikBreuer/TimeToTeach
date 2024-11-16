@@ -58,6 +58,14 @@ jobs:
         uses: actions/download-artifact@v3
         with:
           name: timetoteach-app
+      
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_D19AA4571337455389DC3FD1E0DCFF41 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_E75E91481138449A9F4DB1A764C71A06 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_564BD791673548B191D52847E3099B88 }}
+
 
       - name: Deploy TimeToTeach App
         id: deploy-to-webapp
