@@ -66,7 +66,6 @@ export const StudentImportList: FunctionComponent<StudentImportListProps> = ({
       [fieldName]: newValue,
     };
 
-    console.log('Update Student');
     updateNewStudent(updateStudent);
   };
 
@@ -134,7 +133,7 @@ export const StudentImportList: FunctionComponent<StudentImportListProps> = ({
       </Box>
 
       <Alert severity="warning">
-        Studenten die bereits existieren werden, nicht nochmal importiert.
+        Studenten die bereits existieren, werden nicht nochmal importiert.
       </Alert>
     </Box>
   );

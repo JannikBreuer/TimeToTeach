@@ -44,7 +44,7 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
 
   const [selectedStudents, setSelectedStudents] = useState<
     StudentWithClassNames[]
-  >(existingStudents?.filter((s) => s.classes.includes(editClass.name)));
+  >(existingStudents?.filter((s) => s.classNames.includes(editClass.name)));
 
   const { closeDialog } = useDialog();
 
@@ -134,3 +134,4 @@ export const EditClassDialog: FunctionComponent<EditClassDialogProps> = ({
     </SimpleFormDialog>
   );
 };
+

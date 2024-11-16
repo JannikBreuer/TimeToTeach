@@ -14,17 +14,13 @@ import { CreateEditStudentDialog } from './CreateEditStudentDialog';
 
 type CreateStudentDialogProps = {
   existingClasses: ClassGeneralInfo[];
-
   existingStudents: StudentWithClassNames[];
-
   currentEditStudent: StudentWithClassNames;
 };
 
 export const EditStudentDialog: FunctionComponent<CreateStudentDialogProps> = ({
   existingClasses,
-
   existingStudents,
-
   currentEditStudent,
 }) => {
   const { closeDialog } = useDialog();

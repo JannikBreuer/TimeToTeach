@@ -1,16 +1,19 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import * as studentApi from '../../../services/studentService';
-import { StudentWithClassNames } from '../../../types/my/student/studentWithClassNames';
 import { CreateOrUpdateStudent } from '../../../types/my/student/createOrUpdateStudent';
 
 export type ImportStudentsProps = {
   students: CreateOrUpdateStudent[];
-  classes: string[];
+  classNames: string[];
 };
 
 const importStudents = async (props: ImportStudentsProps) => {
-  return (await studentApi.ImportStudents(props)).data;
+  try {
+    await studentApi.importStudents(props);
+  } catch (error) {
+    console.log();
+  }
 };
 
 type useImportStudentsProps = {
@@ -20,16 +23,16 @@ type useImportStudentsProps = {
 export const useImportStudents = (props?: useImportStudentsProps) => {
   const queryClient = useQueryClient();
 
-  return useMutation<StudentWithClassNames, string, ImportStudentsProps>({
+  return useMutation<void, unknown, ImportStudentsProps>({
     mutationFn: importStudents,
     onSuccess: () => {
       if (props?.onSuccessCallback) {
         props.onSuccessCallback();
       }
 
-      queryClient.invalidateQueries({ queryKey: ['students'] });
+      // queryClient.invalidateQueries({ queryKey: ['students'] });
 
-      queryClient.invalidateQueries({ queryKey: ['studentsByClass'] });
+      // queryClient.invalidateQueries({ queryKey: ['studentsByClass'] });
     },
   });
 };

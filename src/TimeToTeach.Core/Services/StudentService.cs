@@ -40,12 +40,13 @@ public class StudentService : IStudentService
     // Todo: Return feedback in result (maybe updated / added students)
     public async Task<Result> ImportStudents(ImportStudents request)
     {
-        var distinctStudents = request.Students.DistinctBy(x => new { x.FirstName, x.LastName});
+        var distinctStudents = request.Students.DistinctBy(x => new { x.FirstName, x.LastName}).ToList();
 
         var classes = await this.unitOfWork.ClassRepository
           .FindMultipleAsync(x => request.ClassNames.Contains(x.Name), false);
 
-        var existingStudents = (await this.unitOfWork.StudentRepository.FindMultipleIncludeClassesAsync(x => x.TeacherId == request.TeacherId && (distinctStudents.Any(y => y.FirstName == x.FirstName && y.LastName == x.LastName)), false)).ToList();
+        var existingStudents = (await this.unitOfWork.StudentRepository.FindMultipleIncludeClassesAsync(x => x.TeacherId == request.TeacherId, false))
+            .Where(x => distinctStudents.Any(y => y.FirstName == x.FirstName && y.LastName == x.LastName)).ToList();
 
         var notExistingStudents = distinctStudents.Where(x => !existingStudents.Any(y => y.FirstName == x.FirstName && y.LastName == x.LastName)).ToList();
 

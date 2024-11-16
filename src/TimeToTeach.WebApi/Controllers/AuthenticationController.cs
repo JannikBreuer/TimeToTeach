@@ -18,7 +18,7 @@ public class AuthController : ApiControllerBase
     }
 
     [HttpPost("register")]
-    public async Task<ActionResult<UserDto>> Register(UserDto request)
+    public async Task<ActionResult> Register(UserDto request)
     {
         var result = await this.authenticationService.RegisterUserAsync(request);
 
