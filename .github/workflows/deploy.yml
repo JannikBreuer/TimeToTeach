@@ -68,5 +68,5 @@ jobs:
         with:
           app-name: 'TimeToTeach'
           slot-name: 'Production'
-          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_8E5035C296BE4217A19AC6DB6B076EED }}
+          publish-profile: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_564BD791673548B191D52847E3099B88 }}
           package: .
