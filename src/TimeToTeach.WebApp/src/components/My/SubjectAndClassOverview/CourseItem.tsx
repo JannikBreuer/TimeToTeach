@@ -1,7 +1,7 @@
 import { Box, ListItemButton, ListItemText, IconButton } from '@mui/material';
-import React, { FunctionComponent } from 'react';
+import { FunctionComponent } from 'react';
 import RemoveIcon from '@mui/icons-material/Remove';
-import Tooltip from '@mui/material/Tooltip/Tooltip';
+import Tooltip from '@mui/material/Tooltip';
 
 import { useDialog } from '../../../providers/DialogContext';
 import { LinkBehavior } from '../../Common/Links/LinkBehavior';
@@ -10,17 +10,11 @@ import { routes } from '../../../routes';
 
 import { DeleteCourseDialog } from './Dialogs/DeleteCourseDialog';
 
-const classGridAreas = {
-  xs: `'className actions'`,
-};
+const classGridAreas = { xs: `'className actions'` };
 
-const classGridColumns = {
-  xs: `4fr 1fr`,
-};
+const classGridColumns = { xs: `4fr 1fr` };
 
-type CourseItemProps = {
-  course: Course;
-};
+type CourseItemProps = { course: Course };
 
 export const CourseItem: FunctionComponent<CourseItemProps> = ({ course }) => {
   const { setDialog } = useDialog();
@@ -45,6 +39,7 @@ export const CourseItem: FunctionComponent<CourseItemProps> = ({ course }) => {
           />
         </ListItemButton>
       </Box>
+
       <Box gridArea="actions">
         <Tooltip title="Remove class">
           <IconButton
@@ -53,9 +48,8 @@ export const CourseItem: FunctionComponent<CourseItemProps> = ({ course }) => {
             onClick={() => {
               setDialog({
                 dialogComponent: DeleteCourseDialog,
-                params: {
-                  course,
-                },
+
+                params: { course },
               });
             }}
           >

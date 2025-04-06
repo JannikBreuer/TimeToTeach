@@ -8,6 +8,7 @@ using Sqids;
 using TimeToTeach.Infrastructure.Extensions.Configuration;
 using TimeToTeach.Infrastructure.Storage;
 using TimeToTeach.WebApi.Json;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,10 +20,15 @@ builder.Services
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "TimeToTeach",
+        Version = "v1"
+    });
+});
 builder.Services.AddAutoMapper(typeof(Program).Assembly);
 
 var shortIdsEncoder = new SqidsEncoder<int>(new()
@@ -42,12 +48,7 @@ builder.Services.AddSpaStaticFiles(
         config.RootPath = "build";
     });
 
-var connectionString = builder.Configuration.GetConnectionString("Database");
-
-if (connectionString == null)
-{
-    throw new ConfigKeyNotFoundException("ConnectionStrings.Database");
-}
+var connectionString = builder.Configuration.GetConnectionString("Database") ?? throw new ConfigKeyNotFoundException("ConnectionStrings.Database");
 
 builder.Services.AddInfrastructureServices(connectionString, builder.Configuration.GetRequiredSection<StorageConfiguration>("Storage"));
 
