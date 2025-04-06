@@ -1,4 +1,7 @@
-name: Build and deploy TimeToTeach
+# Docs for the Azure Web Apps Deploy action: https://github.com/Azure/webapps-deploy
+# More GitHub Actions for Azure: https://github.com/Azure/actions
+
+name: Build and deploy ASP.Net Core app to Azure Web App - TimeToTeach
 
 on:
   push:
@@ -22,12 +25,12 @@ jobs:
         run: dotnet build src/TimeToTeach.WebApi/TimeToTeach.WebApi.csproj --configuration Release
 
       - name: Publish web api
-        run: dotnet publish src/TimeToTeach.WebApi/TimeToTeach.WebApi.csproj -c Release -o ${{env.DOTNET_ROOT}}/webApp
+        run: dotnet publish src/TimeToTeach.WebApi/TimeToTeach.WebApi.csproj -c Release -o <}/webApp
 
       - name: Set up Node.js
         uses: actions/setup-node@v3
         with:
-          node-version: 20.14.0
+          node-version: 18.15.0
 
       - name: Install and build web app dependencies
         run: |
@@ -38,7 +41,7 @@ jobs:
       - name: Copy web app build folder
         run: |
           cd src/TimeToTeach.WebApp
-          cp -r dist ${{env.DOTNET_ROOT}}/webApp/build
+          cp -r build ${{env.DOTNET_ROOT}}/webApp/build
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v3
@@ -52,28 +55,18 @@ jobs:
     environment:
       name: 'Production'
       url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
-    permissions:
-      id-token: write #This is required for requesting the JWT
-
 
     steps:
       - name: Download artifact from build job
         uses: actions/download-artifact@v3
         with:
           name: timetoteach-app
-      
-      - name: Login to Azure
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_D19AA4571337455389DC3FD1E0DCFF41 }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_E75E91481138449A9F4DB1A764C71A06 }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_564BD791673548B191D52847E3099B88 }}
-
 
       - name: Deploy TimeToTeach App
         id: deploy-to-webapp
-        uses: azure/webapps-deploy@v3
+        uses: azure/webapps-deploy@v2
         with:
-          app-name: 'time-to-teach'
+          app-name: 'TimeToTeach'
           slot-name: 'Production'
+          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_8E5035C296BE4217A19AC6DB6B076EED }}
           package: .

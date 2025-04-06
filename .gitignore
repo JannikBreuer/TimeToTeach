@@ -9,3 +9,4 @@ riderModule.iml
 *.sln.iml
 .vs/
 /src/TimeToTeach.WebApp/dist
+/.vs/TimeToTeach/FileContentIndex
