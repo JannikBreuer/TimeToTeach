@@ -17,9 +17,9 @@ public static class DependencyInjectionConfiguration
 {
     public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, string connectionString, StorageConfiguration storageConfiguration)
     {
-        services.AddDbContext<TimeToTeachContext>(options =>
+        services.AddEntityFrameworkNpgsql().AddDbContext<TimeToTeachContext>(options =>
         {
-            options.UseSqlServer(connectionString,
+            options.UseNpgsql(connectionString,
                 b => b.MigrationsAssembly("TimeToTeach.Migrations"));
         });
 
