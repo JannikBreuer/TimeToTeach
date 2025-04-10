@@ -1,0 +1,14 @@
+backend:
+  name: timetoteach-backend
+  serviceName: backend-service
+  port: 30001
+azurite:
+  name: azurite
+  secretName: azurite-secret
+  serviceName: azurite-service
+database:
+  name: database
+  databaseName: timetoteach
+  serviceName: database-service
+  secretName: database-secret
+  user: admin

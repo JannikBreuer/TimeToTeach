@@ -1,0 +1,3 @@
+# Ignore all Helm YAML and template files
+**/*.yaml
+**/*.tpl
