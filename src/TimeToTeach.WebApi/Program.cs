@@ -122,7 +122,7 @@ app.UseSpaStaticFiles(new StaticFileOptions
 app.UseSpa(
     spa =>
     {
-        spa.Options.SourcePath = "webapp";
+        spa.Options.SourcePath = Path.Combine(app.Environment.ContentRootPath, "webapp");
 
         // Avoid caching the index.html since it would reference old javascript files and images after deployments
         spa.Options.DefaultPageStaticFileOptions = new StaticFileOptions
