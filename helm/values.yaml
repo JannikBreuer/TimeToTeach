@@ -1,7 +1,7 @@
 backend:
   name: timetoteach-backend
   serviceName: backend-service
-  port: 30001
+  port: 8080
 azurite:
   name: azurite
   secretName: azurite-secret

@@ -45,7 +45,7 @@ builder.Services.AddSingleton(shortIdsEncoder);
 builder.Services.AddSpaStaticFiles(
     config =>
     {
-        config.RootPath = "build";
+        config.RootPath = "webapp";
     });
 
 var connectionString = builder.Configuration.GetConnectionString("Database") ?? throw new ConfigKeyNotFoundException("ConnectionStrings.Database");
@@ -102,7 +102,7 @@ app.Map(
             });
     });
 
-app.UseStaticFiles();
+                                                                                                                                                                                                                                                                                                           app.UseStaticFiles();
 
 // Serve SPA files excluding index.html
 app.UseSpaStaticFiles(new StaticFileOptions
@@ -122,8 +122,6 @@ app.UseSpaStaticFiles(new StaticFileOptions
 app.UseSpa(
     spa =>
     {
-        spa.Options.SourcePath = Path.Combine(app.Environment.ContentRootPath, "webapp");
-
         // Avoid caching the index.html since it would reference old javascript files and images after deployments
         spa.Options.DefaultPageStaticFileOptions = new StaticFileOptions
         {

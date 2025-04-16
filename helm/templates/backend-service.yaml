@@ -3,11 +3,8 @@ kind: Service
 metadata:
   name: {{ .Values.backend.serviceName }}
 spec:
-  type: NodePort
   selector:
     app: "{{ .Values.backend.name }}"
   ports:
-    - protocol: TCP
-      port: {{ .Values.backend.port }}
-      targetPort: 80
-      nodePort: {{ .Values.backend.port }}
+    - port: {{ .Values.backend.port }}
+
