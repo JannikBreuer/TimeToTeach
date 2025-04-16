@@ -29,7 +29,14 @@ export const App = () => {
       <Header />
       <Box sx={{ display: '-webkit-box', flexGrow: 1, width: '100%' }}>
         <Routes>
-          <Route element={<LandingPage />} path={routes.public.root} index />
+          <Route
+            element={
+              <Navigate
+                to={`${routes.my.root}/${routes.my.personal.root}/${routes.my.personal.subjects}`}
+              />
+            }
+            path={routes.public.root}
+          />
           <Route element={<SignIn />} path={routes.public.signIn} />
           <Route element={<SignUp />} path={routes.public.signUp} />
           {/* ---------------------------- My Section ------------------------------ */}
