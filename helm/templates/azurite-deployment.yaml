@@ -27,3 +27,10 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.azurite.secretName}}
                   key: password
+          volumeMounts:
+              - name: azurite-storage
+                mountPath: /var/lib/azurite/data
+      volumes:
+        - name: azurite-storage
+          persistentVolumeClaim:
+            claimName: {{ .Values.azurite.pvcName }}    

@@ -90,31 +90,35 @@ export const ImportStudentsDialog: FunctionComponent<
 
   const extractStudents = useCallback(
     async (file: File) => {
-      const nameRegex = /\b[A-Z][a-z]+\s[A-Z][a-z]+\b/g;
+      const nameRegex =
+        /(?<lastName>\b[A-Z][a-z]+)\,(?<firstName>[A-Z][a-z]+\b)/g;
 
       setIsProcessingImage(true);
 
       await Tesseract.recognize(file, 'deu')
         .then(({ data: { text } }) => {
-          const names = text.match(nameRegex); // Match possible names
+          const matches = text.matchAll(nameRegex); // returns an iterable of match objects
 
-          if (names) {
-            const newStudents = names.map((x, index) => {
-              const values = x.split(' ');
+          const newStudents = Array.from(matches).map((match, index) => {
+            return {
+              firstName: match.groups!.firstName,
+              lastName: match.groups!.lastName,
+              relatedClassNames: [],
+              id: index.toString(), // temporary ID
+            };
+          });
 
-              return {
-                firstName: values.slice(0, -1).join(' '),
-                lastName: values[values.length - 1],
-                relatedClassNames: [],
-                id: index.toString(), // use placeholder id so we can edit the students. Ids will be removed before sending them to backend.
-              };
-            });
+          // remove duplicates
+          const uniqueStudents = getUniqueStudents(newStudents);
 
-            // remove duplicates
-            const uniqueStudents = getUniqueStudents(newStudents);
-
-            setNewStudents(uniqueStudents);
+          if (uniqueStudents.length === 0) {
+            createNotification(
+              'Keine Studenten auf dem Bild gefunden!',
+              NOTIFICATION_TYPE.ERROR,
+            );
           }
+
+          setNewStudents(uniqueStudents);
         })
         .catch((error) => {
           createNotification(

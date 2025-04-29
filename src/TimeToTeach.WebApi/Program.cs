@@ -58,6 +58,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.ExpireTimeSpan = TimeSpan.FromHours(20);
         options.SlidingExpiration = true;
         options.Cookie.SameSite = Microsoft.AspNetCore.Http.SameSiteMode.None;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 
         options.Events.OnRedirectToAccessDenied =
             options.Events.OnRedirectToLogin = c =>
