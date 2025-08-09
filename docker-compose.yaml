@@ -1,0 +1,12 @@
+version: "3.8"
+
+services:
+  webapi:
+    image: janniksregistry.azurecr.io/time-to-teach:latest
+    restart: always
+
+    ports:
+      - "8080:8080"
+    environment:
+      ConnectionStrings__Database: "Server=db;Database=mydb;User Id=sa;Password=yourStrong(!)Password;"
+      Storage__ConnectionString: "DefaultEndpointsProtocol=https;AccountName=yourstorageaccount;AccountKey=yourstoragekey;EndpointSuffix=core.windows.net"
